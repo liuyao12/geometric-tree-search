@@ -639,6 +639,9 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
   });
   const startPointMap=new Map([...startPoints,...(requiredPointMap?.values()??[])].map(point=>[a2Key(point),point]));
   const learner=marking??new OnlineA2Marking(),markingSeed=seed?.markingPlacement??null,sums=new Map([...seedOccupancy].map(([key,entry])=>[key,entry.weight])),pointDepth=new Map([...seedOccupancy.keys()].map(key=>[key,0])),chosen=initialChosen.slice(),usedPlacements=new Set(initialChosen.map(placement=>placement.id)),exhaustedBranches=new Set();
+  // Monotone certificate markings can filter the raw geometry graph at selection time.
+  // Their updates and rollback do not invalidate the underlying geometric incidences.
+  const lateMarking=!!(maximize&&learner.lateFilter);
   const placementGeneration=placement=>{const adjacent=[...placement.occupancy.keys()].map(key=>pointDepth.get(key)).filter(Number.isFinite);return adjacent.length?Math.min(...adjacent)+1:0;};
   initialChosen.forEach(placement=>{if(!Number.isFinite(placement.generation))placement.generation=completePointGrowth?0:placementGeneration(placement);for(const [key,entry] of placement.occupancy){const next=(sums.get(key)||0)+entry.weight;if(next>targetAt(entry.point)+1e-7)throw new Error(`Initial placements exceed the t-value maximum at ${key}`);pointDepth.set(key,Math.min(pointDepth.get(key)??Infinity,placement.generation));sums.set(key,next);}});
   rebuildPatchBoundary();
@@ -695,13 +698,13 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
     return score;
   };
   const addIncidence=(index,key,candidateId)=>{if(!index.has(key))index.set(key,new Set());index.get(key).add(candidateId);};
-  const candidateMarkingKeys=placement=>typeof learner.entries==="function"?[...learner.entries(placement).keys()]:[];
+  const candidateMarkingKeys=placement=>!lateMarking&&typeof learner.entries==="function"?[...learner.entries(placement).keys()]:[];
   const rememberCandidateBeforeChange=(delta,candidateId)=>{if(delta&&!delta.candidates.has(candidateId))delta.candidates.set(candidateId,candidateLegal.has(candidateId)?candidateLegal.get(candidateId):undefined);};
   const indexCandidate=(placement,pointKey=null,delta=null)=>{
     materializePlacement(placement);
     let incidence=candidateIncidence.get(placement.id);
     if(!incidence){
-      const markingEntries=typeof learner.entries==="function"?learner.entries(placement):new Map();
+      const markingEntries=!lateMarking&&typeof learner.entries==="function"?learner.entries(placement):new Map();
       incidence={placement,frontierPoints:new Set(),occupancyKeys:new Set(placement.occupancy.keys()),markingKeys:new Set(markingEntries.keys()),markingEntries};
       candidateIncidence.set(placement.id,incidence);
       for(const key of incidence.occupancyKeys)addIncidence(candidatesByOccupancy,key,placement.id);
@@ -723,7 +726,7 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
     if(maximize&&placementFilter&&!placementFilter(placement))return false;
     if(maximize&&!completePointGrowth&&!newPoints)return false;
     if(!maximize&&(chosen.some(other=>polygonsOverlap(placement.loop,other.loop))||(seed&&polygonsOverlap(placement.loop,seed.loop))))return false;
-    return ignoreMarking||learner.compatible(placement,markingSeed?[markingSeed,...chosen]:chosen,count);
+    return ignoreMarking||lateMarking||learner.compatible(placement,markingSeed?[markingSeed,...chosen]:chosen,count);
   };
   const sharedFrontierEdge = (placement, pointKey) => {
     for (const edge of boundaryEdgesFor(placement)) {
@@ -802,7 +805,7 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
     return ids;
   };
   const updateFrontierGraphLocally=placement=>{
-    const delta={epoch:frontierGraphEpoch,points:new Map(),candidates:new Map(),memoExcluded},occupancyKeys=new Set(placement.occupancy.keys()),markingEntries=typeof learner.entries==="function"?learner.entries(placement):new Map(),markingKeys=new Set(markingEntries.keys());
+    const delta={epoch:frontierGraphEpoch,points:new Map(),candidates:new Map(),memoExcluded},occupancyKeys=new Set(placement.occupancy.keys()),markingEntries=!lateMarking&&typeof learner.entries==="function"?learner.entries(placement):new Map(),markingKeys=new Set(markingEntries.keys());
     const candidateIds=affectedCandidateIds(occupancyKeys,markingKeys),pointKeys=new Set(occupancyKeys),incidentByPoint=new Map();candidateIds.add(placement.id);
     const incidencePointsToRecheck = new Set();
     if (requireEdgeSharing) for (const edge of boundaryEdgesFor(placement)) {
@@ -961,7 +964,8 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
       nearestDistance=frontier[0].distance;
       const viable=[];
       for(const entry of frontier){
-        const legal=incrementalGraphActive?[...entry.legal.values()]:legalAt(entry.point);
+        let legal=incrementalGraphActive?[...entry.legal.values()]:legalAt(entry.point);
+        if(lateMarking)legal=legal.filter(placement=>learner.compatible(placement,chosen,true));
         if(!legal.length){if(!legalAt(entry.point,1,true).length)learner.rememberFrontierFailure?.(frontierPattern(entry.point));noteFailedPath(trackers,entry.point);emit("fail",{choice:entry.point,frontierValue:entry.value});return false;}
         if(isRequired(entry.point))viable.push({...entry,legal});
       }
@@ -1065,7 +1069,7 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
       if(options.length>1&&context.length){
         emit("learning-start",{removed:placement});
         update=await learner.learn(context,placement,{alternatives:options.filter(option=>option.id!==placement.id),failurePoint:branchTracker.failurePoint??stranded??choice,failurePoints:[...branchTracker.failurePoints.values()],failureFootprint:[...branchTracker.footprint.values()],failedBranch:branchTracker.path,frontier:branchTracker.frontier,defer:context.length<learningWarmupDepth||learner.revision>=maxMarkingRevisions,shouldStop:()=>stopToken.stop,onProgress:attempts=>emit("learning-progress",{attempts,removed:placement})});
-        if(update?.revision||update?.geometricRevision){learner.reset?.(markingSeed?[markingSeed,...context]:context);frontierGraphEpoch++;if(maximize&&!graphNeedsGlobalPlacementUpdate())rebuildFrontierGraph();emit("learn",{update,removed:placement});}
+        if(update?.revision||update?.geometricRevision){learner.reset?.(markingSeed?[markingSeed,...context]:context);if(!lateMarking){frontierGraphEpoch++;if(maximize&&!graphNeedsGlobalPlacementUpdate())rebuildFrontierGraph();}emit("learn",{update,removed:placement});}
         else if(update?.skipped)emit("learning-skip",{update,removed:placement});
       }
       if(nodes%32===0)await new Promise(requestAnimationFrame);
