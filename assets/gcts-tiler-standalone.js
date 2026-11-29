@@ -1354,7 +1354,7 @@ async function selectA2MarkingCandidates({candidates,solveOptions,validationSeed
   return{marking:selected?.marking??candidates[0],selected,candidates,validation,seeds};
 }
 
-return {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking,SparseA2Marking,polygonBoundaryEdges};
+return {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking,SparseA2Marking,OnlineA2Marking,polygonBoundaryEdges};
 })();
 // ---------- Embedded hat-rank3-marking.js ----------
 const H = (() => {
@@ -1468,19 +1468,35 @@ const MIXED_RANK3_ID = 'mixed-hat-turtle-rank3';
 function createAlternatingMarking(tiles = ['turtle'], extent = 0, {pointFilter = null} = {}) {
   extent = normalizeHatRank3Extent(extent);
   const tileSet = [...new Set(tiles)];
-  let support;
-  if (tileSet.length === 1 && tileSet[0] === 'turtle') {
-    // On all four Turtle stripes the opposite phase matches the constant sign at
-    // both original endpoints. Only the signs at odd steps along the stripe flip.
-    const constant = new FixedA2Marking(extent, {tiles: tileSet, rank: 3});
-    support = constant.support.map(entry => ({
-      ...entry, value: entry.value === 0 ? 0 : -hatKagomeValues(entry.point)[entry.component]
+  let support = [];
+  if(tileSet.includes('turtle')){
+    const constant = new FixedA2Marking(extent,{tiles:['turtle'],rank:3});
+    const identity = {tile:'turtle',orientation:{symmetry:{sign:1,permutation:[0,1,2]}},translation:[0,0,0]};
+    const wave = new Map();
+    for(const line of constant.segments(identity)){
+      const a=line.fromPoint,b=line.toPoint,delta=b.map((v,i)=>v-a[i]),N=delta.reduce(gcd);
+      const step=delta.map(v=>v/N),component=step.findIndex(v=>Math.abs(v)===2);
+      for(let k=-extent;k<=N+extent;k++){
+        const point=a.map((v,i)=>v+k*step[i]),key=point.join(',')+'|'+component;
+        const value=line.value*(Math.abs(k)%2?-1:1);
+        if(wave.has(key)&&wave.get(key)!==value)throw new Error('Inconsistent wave phases on intersecting Turtle stripes');
+        wave.set(key,value);
+      }
+    }
+    support.push(...constant.support.map(entry=>{
+      const key=entry.point.join(',')+'|'+entry.component;
+      if(entry.value!==0&&!wave.has(key))throw new Error('Missing wave sample '+key);
+      return {...entry,value:entry.value===0?0:wave.get(key)};
     }));
-  } else {
-    support = alternatingSupport(tileSet, extent);
   }
-  if (pointFilter) support = support.filter(entry => pointFilter(entry.point));
-  return new SparseA2Marking(support, {label: 'Alternating rank 3 · extent ' + extent});
+  if(tileSet.includes('hat')){
+    // Hat has no established constant rank-3 rule. Keep its established wave
+    // domain, with one fixed phase independent of the selected search set.
+    // Global reversal aligns the former mixed field with the Turtle phase.
+    support.push(...alternatingSupport(['hat'],extent).map(entry=>({...entry,value:entry.value===0?0:-entry.value})));
+  }
+  if(pointFilter)support=support.filter(entry=>pointFilter(entry.point));
+  return new SparseA2Marking(support,{label:'Alternating rank 3 · extent '+extent});
 }
 
 return {createHatRank3Marking,createAlternatingMarking};
@@ -1616,8 +1632,7 @@ function createFailureMarking(setId, extent = failureExtent(setId)) {
 return {failureExtent,createFailureMarking};
 })();
   const {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking}=E;
-  // Frozen experimental marking, learned by branch-factor optimization.
-  const GCTS_LEARNED_SUPPORT=[{"tile":"hat","point":[-1,0,1],"component":2,"value":257},{"tile":"hat","point":[-1,1,0],"component":1,"value":5},{"tile":"hat","point":[0,-1,1],"component":1,"value":8},{"tile":"hat","point":[0,0,0],"component":0,"value":10},{"tile":"hat","point":[0,0,0],"component":1,"value":11},{"tile":"hat","point":[2,-1,-1],"component":2,"value":27},{"tile":"hat","point":[0,2,-2],"component":2,"value":-8},{"tile":"hat","point":[3,-1,-2],"component":0,"value":40},{"tile":"hat","point":[3,0,-3],"component":1,"value":44},{"tile":"hat","point":[4,-1,-3],"component":1,"value":50},{"tile":"hat","point":[4,1,-5],"component":1,"value":10},{"tile":"hat","point":[5,0,-5],"component":0,"value":257},{"tile":"hat","point":[2,4,-6],"component":0,"value":8},{"tile":"hat","point":[2,4,-6],"component":2,"value":81},{"tile":"hat","point":[3,4,-7],"component":0,"value":-257},{"tile":"hat","point":[4,3,-7],"component":2,"value":87},{"tile":"hat","point":[0,4,-4],"component":2,"value":-50},{"tile":"hat","point":[-1,6,-5],"component":0,"value":-257},{"tile":"hat","point":[0,7,-7],"component":2,"value":40},{"tile":"hat","point":[1,6,-7],"component":2,"value":117},{"tile":"hat","point":[-2,6,-4],"component":0,"value":8},{"tile":"hat","point":[-2,7,-5],"component":2,"value":11},{"tile":"hat","point":[-2,2,0],"component":2,"value":144},{"tile":"hat","point":[-1,2,-1],"component":0,"value":44},{"tile":"hat","point":[-1,2,-1],"component":2,"value":44},{"tile":"turtle","point":[1,-1,0],"component":0,"value":-87},{"tile":"turtle","point":[1,0,-1],"component":2,"value":257},{"tile":"turtle","point":[-2,3,-1],"component":2,"value":177},{"tile":"turtle","point":[-1,2,-1],"component":0,"value":178},{"tile":"turtle","point":[-1,2,-1],"component":1,"value":179},{"tile":"turtle","point":[-1,2,-1],"component":2,"value":180},{"tile":"turtle","point":[-4,4,0],"component":2,"value":-50},{"tile":"turtle","point":[-3,4,-1],"component":0,"value":257},{"tile":"turtle","point":[-2,4,-2],"component":2,"value":-10},{"tile":"turtle","point":[-5,6,-1],"component":1,"value":215},{"tile":"turtle","point":[-5,6,-1],"component":2,"value":216},{"tile":"turtle","point":[-6,5,1],"component":0,"value":-50},{"tile":"turtle","point":[-6,5,1],"component":1,"value":224},{"tile":"turtle","point":[-5,4,1],"component":2,"value":-44},{"tile":"turtle","point":[-6,2,4],"component":0,"value":8},{"tile":"turtle","point":[-6,2,4],"component":2,"value":-50},{"tile":"turtle","point":[-6,3,3],"component":0,"value":247},{"tile":"turtle","point":[-5,0,5],"component":1,"value":257},{"tile":"turtle","point":[-2,-1,3],"component":2,"value":87},{"tile":"turtle","point":[-2,-2,4],"component":0,"value":280},{"tile":"turtle","point":[-2,-2,4],"component":2,"value":-10},{"tile":"turtle","point":[-1,-2,3],"component":0,"value":-257},{"tile":"turtle","point":[0,-4,4],"component":1,"value":299},{"tile":"turtle","point":[1,-3,2],"component":2,"value":8},{"tile":"turtle","point":[1,-2,1],"component":0,"value":179}];
+  // GCTS learns online from an initially empty marking; no frozen model is loaded.
   const sets={turtle:['turtle'],hat:['hat'],mixed:['turtle','hat']};
   const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
   function label(text,el){const l=mk('label');Object.assign(l.style,{display:'inline-flex',alignItems:'center',gap:'5px',font:'13px system-ui'});l.append(document.createTextNode(text),el);return l;}
@@ -1670,7 +1685,7 @@ return {failureExtent,createFailureMarking};
   const activeTiles=()=>[...new Set([...sets[set.value],...manualPatch.map(p=>p.tile)])];
   function options(){const constant=rule.querySelector('option[value="constant"]');constant.disabled=activeTiles().includes('hat');constant.title=constant.disabled?'Constant rank-3 marking is defined only for turtles':'';if(constant.disabled&&rule.value==='constant')rule.value='none';extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';}
   function markingExtent(){return Math.max(0,Math.min(9,Math.trunc(Number(extent.value)||0)));}
-  function makeMarking(){const tiles=activeTiles(),n=markingExtent();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return new E.SparseA2Marking(GCTS_LEARNED_SUPPORT.filter(m=>tiles.includes(m.tile)),{label:'GCTS experimental frozen marking'});if(rule.value==='alternating')return tiles.length===1&&tiles[0]==='hat'?H.createHatRank3Marking({extent:n,pattern:'more'}):H.createAlternatingMarking(tiles,n);return new FixedA2Marking(n,{rank:rule.value==='rank1'?1:3,tiles});}
+  function makeMarking(){const tiles=activeTiles(),n=markingExtent();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return new E.OnlineA2Marking({maxWitnessTrials:12,initialRank:3,maxRank:3});if(rule.value==='alternating')return H.createAlternatingMarking(tiles,n);return new FixedA2Marking(n,{rank:rule.value==='rank1'?1:3,tiles});}
   function fitPatch(){if(!patch.length)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of patch)for(const v of loop(p)){const [x,y]=project(v);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}cx=(x0+x1)/2;cy=(y0+y1)/2;scale=Math.max(.25,Math.min(35,(W-45)/Math.max(1,x1-x0),(HH-65)/Math.max(1,y1-y0)));}
   function path(p){ctx.beginPath();loop(p).forEach((v,i)=>{const [x,y]=screen(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();}
   function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HH);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HH);
@@ -1695,7 +1710,8 @@ return {failureExtent,createFailureMarking};
           if(rule.value==='gcts'){
             // Sparse learned sites are not assumed to lie on straight lines.
             // Show each assigned component by a small colored directional tick.
-            for(const [key,value] of entries){
+            for(const [key,entry] of entries){
+              const value=typeof entry==='number'?entry:entry.value;
               const [coord,component]=key.split('|'),p=coord.split(',').map(Number),j=Number(component);
               const d=[0,1,2].map(i=>i===j?-2:1),a=screen(p.map((v,i)=>v-.20*d[i])),b=screen(p.map((v,i)=>v+.20*d[i]));
               const hue=(Math.abs(value)*137.508+(value<0?180:0))%360;
@@ -1733,9 +1749,9 @@ return {failureExtent,createFailureMarking};
   function clear(){cancel();finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;extent.disabled=rule.value==='none';marks.disabled=rule.value==='none';manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;}running=true;button();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),allowed=sets[set.value],tiles=[...new Set([...allowed,...initial.map(p=>p.tile)])];
-    marking=makeMarking();
+    marking=makeMarking();patch=initial.slice();ghost=null;draw();
     const wait=async()=>{while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;if(!current.token.stop)await sleep(1000/Number(speed.value));while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;};
-    try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,allowReflections:true,placementFilter:p=>allowed.includes(p.tile),fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['placement','backtrack','fail'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
+    try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,allowReflections:true,placementFilter:p=>allowed.includes(p.tile),fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['start','placement','backtrack','fail','learn'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.type==='learn'?'learned marking':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
     catch(error){if(job===current){finished=true;message=error.message;}}
     finally{if(job===current){job=null;running=false;button();draw();}}
   }
