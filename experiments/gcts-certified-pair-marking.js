@@ -1,5 +1,5 @@
 // Experimental sound lifted marking. The finite-core proof is independent of learned rules.
-export function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=6,proofMillis=50,learnBatch=4}={}){
+export function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5,proofMillis=35,learnBatch=1}={}){
  const orientations=Object.fromEntries(tiles.map(t=>[t,E.tileOrientations(t,E.A2_TILE_LOOPS[t])]));
  const k=p=>p.join(","),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]);
  const sk=s=>s.sign+":"+s.permutation.join(",");
@@ -13,7 +13,7 @@ export function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFa
  const STRIDE=1048576,enc=p=>p[0]*STRIDE+p[1],dec=x=>{const q=Math.round(x/STRIDE),r=x-q*STRIDE;return [q,r,-q-r]};
  const maxLocal=Math.max(...Object.values(orientations).flatMap(os=>os.flatMap(o=>[...o.occupancy.values()].flatMap(e=>e.point.map(Math.abs)))));
  const templates=Object.values(orientations).flatMap(os=>os.flatMap(o=>[...o.occupancy.values()].map(a=>({prefix:o.tile+":"+o.index+":",anchor:enc(a.point),weight:a.weight,offsets:[...o.occupancy.values()].map(e=>[enc(sub(e.point,a.point)),e.weight])}))));
- const pairCache=new Map();
+ 
  function relative(a,b){
   const x=inv(a.orientation.symmetry),o=bySym[b.tile].get(sk(compose(x,b.orientation.symmetry)));
   if(!o)throw Error("Orientation action not closed");
@@ -110,6 +110,6 @@ export function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFa
   if(added){revision++;cache.clear();return {revision,added,certificates:certificates.size}}
   return null;
  }
- const api={entries,compatible(p,context,count=true){for(const [x,v] of entries(p)){const old=contacts.get(x);if(old&&old.value!==v){if(count)prunes++;return false}}return true},push,pop,reset(context=[]){contacts=new Map();for(const p of context)push(p)},learn,rememberFrontierFailure(){},frontierCompatible(){return true},score(){return 0},proof,certificates,stats(){return {revision,supportSites:certificates.size,certifiedPairs:certificates.size,pendingCertificates:pending.size,proofs,unknown,possible,impossible,prunes,failures:certificates.size,support:[]}},get revision(){return revision},get contacts(){return contacts}};
+ const api={lateFilter:true,entries,compatible(p,context,count=true){const blocked=contacts.get(id(p))?.value===0;if(blocked&&count)prunes++;return !blocked},push,pop,reset(context=[]){contacts=new Map();for(const p of context)push(p)},learn,rememberFrontierFailure(){},frontierCompatible(){return true},score(){return 0},proof,certificates,stats(){return {revision,supportSites:certificates.size,certifiedPairs:certificates.size,pendingCertificates:pending.size,proofs,unknown,possible,impossible,prunes,failures:certificates.size,support:[]}},get revision(){return revision},get contacts(){return contacts}};
  return api;
 }
