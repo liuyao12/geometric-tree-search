@@ -696,13 +696,13 @@ const TURTLE_LINE_DOMAINS=[{from:0,to:10},{from:2,to:8},{from:0,to:6},{from:4,to
 const TURTLE_MARK_SEGMENTS=TURTLE_LINE_DOMAINS.map((segment,index)=>({...segment,value:index?-1:1}));
 const primitiveComponent=(a,b)=>{const d=a2Sub(b,a),steps=gcd3(d[0],d[1],d[2]),step=d.map(value=>value/steps);const component=step.findIndex((value,index)=>{const other=[0,1,2].filter(i=>i!==index);return step[other[0]]===step[other[1]]&&value===-2*step[other[0]];});return component<0?0:component;};
 const extendedSegmentPoints=(a,b,extra)=>{const d=a2Sub(b,a),steps=gcd3(d[0],d[1],d[2]),step=d.map(value=>value/steps);return Array.from({length:steps+1+extra*2},(_,raw)=>a2Add(a,step.map(value=>value*(raw-extra))));};
-const HAT_LINE_DOMAINS=[{from:0,to:6},{from:2,to:10},{from:4,to:12},{from:8,to:10}];
+const HAT_LINE_DOMAINS=[{from:0,to:6,value:1},{from:2,to:10,value:-1},{from:4,to:12,value:-1},{from:8,to:10,value:-1}];
 class FixedA2Marking extends NoA2Marking{
   constructor(extension=1,{pointFilter=null,rank=3,tiles=["turtle"]}={}){
     super();this.prunes=0;this.support=[];this.contacts=new Map();this.entryCache=new Map();this.rank=rank===1?1:3;
     this.extension=extension;this.lineDomains=new Map();
     for(const tile of new Set(tiles)){
-      if(tile!=="turtle"&&(tile!=="hat"||this.rank!==1))throw new Error(`No fixed rank-${this.rank} marking for ${tile}`);
+      if(tile!=="turtle"&&tile!=="hat")throw new Error(`No fixed rank-${this.rank} marking for ${tile}`);
       const loop=A2_TILE_LOOPS[tile],origin=loop[0];
       const segments=tile==="turtle"?TURTLE_MARK_SEGMENTS:HAT_LINE_DOMAINS;
       this.lineDomains.set(tile,segments);
@@ -714,7 +714,7 @@ class FixedA2Marking extends NoA2Marking{
       }
       if(this.rank===3){
         const valuesByPoint=new Map();
-        for(const entry of this.support){const key=a2Key(entry.point);if(!valuesByPoint.has(key))valuesByPoint.set(key,new Map());valuesByPoint.get(key).set(entry.component,entry.value);}
+        for(const entry of this.support){if(entry.tile!==tile)continue;const key=a2Key(entry.point);if(!valuesByPoint.has(key))valuesByPoint.set(key,new Map());valuesByPoint.get(key).set(entry.component,entry.value);}
         for(const [key,values] of valuesByPoint){
           if([...values.values()].filter(value=>value!==0).length!==2)continue;
           const component=[0,1,2].find(index=>!values.has(index));if(component!==undefined)this.support.push({tile,point:key.split(",").map(Number),component,value:0});
@@ -724,6 +724,7 @@ class FixedA2Marking extends NoA2Marking{
     if(pointFilter)this.support=this.support.filter(entry=>pointFilter(entry.point));
   }
   segments(placement){
+    if (!this.lineDomains.has(placement.tile)) return [];
     const loop=A2_TILE_LOOPS[placement.tile],origin=loop[0];
     const transform=point=>a2Add(a2Transform(a2Sub(point,origin),placement.orientation.symmetry),placement.translation);
     return (this.lineDomains.get(placement.tile)||[]).map(segment=>{
@@ -779,6 +780,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   const pointAllowed=point=>!latticePointFilter||latticePointFilter(point);
   const desired=polygonOccupancy(boundary),seedOrigin=seed?.loop?.[0]??[0,0,0],seedOccupancy=new Map([...(seed?polygonOccupancy(seed.loop):new Map())].filter(([,entry])=>pointAllowed(a2Sub(entry.point,seedOrigin))));
   const tileDefs={};for(const tile of tiles)tileDefs[tile]=customTiles[tile]??A2_TILE_LOOPS[tile];
+  const initialOnly=new Map();
   const orientedTiles=Object.entries(tileDefs).flatMap(([tile,loop])=>tileOrientations(tile,loop)).filter(orientation=>allowReflections||permutationParity(orientation.symmetry.permutation)>0).map(orientation=>({...orientation,occupancy:new Map([...orientation.occupancy].filter(([,entry])=>pointAllowed(entry.point)))}));
   const memoRadius=Math.max(1,...orientedTiles.map(orientation=>{const points=[...orientation.occupancy.values()].map(entry=>entry.point);let diameter=1;for(const left of points)for(const right of points)diameter=Math.max(diameter,...a2Sub(left,right).map(Math.abs));return diameter;}));
   const preferredRanks=new Map(preferredPlacements.map((id,index)=>[id,index]));
@@ -829,7 +831,10 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   };
   const sameSymmetry=(left,right)=>left?.sign===right?.sign&&left?.permutation?.every((value,index)=>value===right?.permutation?.[index]);
   const initialChosen=initialPlacements.map(spec=>{
-    const orientation=orientedTiles.find(candidate=>candidate.tile===(spec.tile??"turtle")&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
+    const tile=spec.tile??"turtle";
+    if (!tileDefs[tile] && customTiles[tile] && !initialOnly.has(tile))
+      initialOnly.set(tile,tileOrientations(tile,customTiles[tile]));
+    const orientation=(initialOnly.get(tile)??orientedTiles).find(candidate=>candidate.tile===tile&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
     if(!orientation)throw new Error(`Unknown initial placement orientation for ${spec.tile??"turtle"}`);
     const translation=[...spec.translation],id=`${orientation.tile}:${orientation.index}:${a2Key(translation)}`;
     return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,generation:Number.isFinite(spec.generation)?spec.generation:null});
@@ -1473,9 +1478,9 @@ function createAlternatingMarking(tiles = ['turtle'], extent = 0, {pointFilter =
   extent = normalizeHatRank3Extent(extent);
   const tileSet = [...new Set(tiles)];
   let support = [];
-  if(tileSet.includes('turtle')){
-    const constant = new FixedA2Marking(extent,{tiles:['turtle'],rank:3});
-    const identity = {tile:'turtle',orientation:{symmetry:{sign:1,permutation:[0,1,2]}},translation:[0,0,0]};
+  for(const tile of tileSet){
+    const constant = new FixedA2Marking(extent,{tiles:[tile],rank:3});
+    const identity = {tile,orientation:{symmetry:{sign:1,permutation:[0,1,2]}},translation:[0,0,0]};
     const wave = new Map();
     for(const line of constant.segments(identity)){
       const a=line.fromPoint,b=line.toPoint,delta=b.map((v,i)=>v-a[i]),N=delta.reduce(gcd);
@@ -1483,7 +1488,7 @@ function createAlternatingMarking(tiles = ['turtle'], extent = 0, {pointFilter =
       for(let k=-extent;k<=N+extent;k++){
         const point=a.map((v,i)=>v+k*step[i]),key=point.join(',')+'|'+component;
         const value=line.value*(Math.abs(k)%2?-1:1);
-        if(wave.has(key)&&wave.get(key)!==value)throw new Error('Inconsistent wave phases on intersecting Turtle stripes');
+        if(wave.has(key)&&wave.get(key)!==value)throw new Error('Inconsistent wave phases on intersecting stripes');
         wave.set(key,value);
       }
     }
@@ -1492,12 +1497,6 @@ function createAlternatingMarking(tiles = ['turtle'], extent = 0, {pointFilter =
       if(entry.value!==0&&!wave.has(key))throw new Error('Missing wave sample '+key);
       return {...entry,value:entry.value===0?0:wave.get(key)};
     }));
-  }
-  if(tileSet.includes('hat')){
-    // Hat has no established constant rank-3 rule. Keep its established wave
-    // domain, with one fixed phase independent of the selected search set.
-    // Global reversal aligns the former mixed field with the Turtle phase.
-    support.push(...alternatingSupport(['hat'],extent).map(entry=>({...entry,value:entry.value===0?0:-entry.value})));
   }
   if(pointFilter)support=support.filter(entry=>pointFilter(entry.point));
   return new SparseA2Marking(support,{label:'Alternating rank 3 · extent '+extent});
@@ -1637,7 +1636,7 @@ return {failureExtent,createFailureMarking};
 })();
 // ---------- Embedded certified GCTS learner ----------
 // Experimental sound lifted marking. The finite-core proof is independent of learned rules.
-function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5,proofMillis=35,learnBatch=1}={}){
+function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5,proofMillis=35,learnBatch=1,seedOutlines={}}={}){
  const orientations=Object.fromEntries(tiles.map(t=>[t,E.tileOrientations(t,E.A2_TILE_LOOPS[t])]));
  const k=p=>p.join(","),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]);
  const sk=s=>s.sign+":"+s.permutation.join(",");
@@ -1649,8 +1648,9 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
  // Encode bounded local A2 coordinates exactly as integers. The proof checks
  // its coordinate bounds before using the encoding; no approximate tests.
  const STRIDE=1048576,enc=p=>p[0]*STRIDE+p[1],dec=x=>{const q=Math.round(x/STRIDE),r=x-q*STRIDE;return [q,r,-q-r]};
- const maxLocal=Math.max(...Object.values(orientations).flatMap(os=>os.flatMap(o=>[...o.occupancy.values()].flatMap(e=>e.point.map(Math.abs)))));
- const templates=Object.values(orientations).flatMap(os=>os.flatMap(o=>[...o.occupancy.values()].map(a=>({prefix:o.tile+":"+o.index+":",anchor:enc(a.point),weight:a.weight,offsets:[...o.occupancy.values()].map(e=>[enc(sub(e.point,a.point)),e.weight])}))));
+ const proofOrientations=[...Object.values(orientations).flat(),...Object.entries(seedOutlines).flatMap(([tile,loop])=>E.tileOrientations(tile,loop))];
+ const maxLocal=Math.max(...proofOrientations.flatMap(o=>[...o.occupancy.values()].flatMap(e=>e.point.map(Math.abs))));
+ const templates=proofOrientations.flatMap(o=>[...o.occupancy.values()].map(a=>({prefix:o.tile+":"+o.index+":",anchor:enc(a.point),weight:a.weight,offsets:[...o.occupancy.values()].map(e=>[enc(sub(e.point,a.point)),e.weight])})));
  
  function relative(a,b){
   const x=inv(a.orientation.symmetry),o=bySym[b.tile].get(sk(compose(x,b.orientation.symmetry)));
@@ -1705,6 +1705,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
 
  const rules=new Map(tiles.map(t=>[t,new Map()])),certificates=new Map(),tested=new Map();let contacts=new Map(),cache=new Map(),revision=0,prunes=0,proofs=0,unknown=0,possible=0,impossible=0;const pending=new Map();
  function entries(p){
+  if(!rules.has(p.tile))return [];
   const name=id(p);if(cache.has(name))return cache.get(name);const out=new Map([[name,1]]);
   for(const r of rules.get(p.tile).values()){
    const sym=p.orientation.symmetry,o=bySym[r.tile].get(sk(compose(sym,orientations[r.tile][r.index].symmetry)));
@@ -1717,7 +1718,8 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
  function push(p){for(const [x,value] of entries(p)){const old=contacts.get(x);if(old&&old.value!==value)throw Error("Certified marking conflict in accepted patch");contacts.set(x,{value,count:(old?.count||0)+1})}}
  function pop(p){for(const [x] of entries(p)){const old=contacts.get(x);if(!old)throw Error("Unbalanced marking rollback");if(old.count===1)contacts.delete(x);else contacts.set(x,{value:old.value,count:old.count-1})}}
  function learn(context,candidate,{failedBranch=[],failurePoint=null,shouldStop=()=>false}={}){
-  const patch=[...context,candidate,...failedBranch],unique=[...new Map(patch.map(p=>[id(p),p])).values()];
+  context=context.filter(p=>rules.has(p.tile));
+  const patch=[...context,candidate,...failedBranch].filter(p=>rules.has(p.tile)),unique=[...new Map(patch.map(p=>[id(p),p])).values()];
   const point=failurePoint?(typeof failurePoint==="string"?failurePoint.split(",").map(Number):failurePoint):candidate.translation;
   const distance=p=>Math.max(...sub(p.translation,point).map(Math.abs));
   const sorted=unique.sort((a,b)=>distance(a)-distance(b));
@@ -1757,11 +1759,13 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   const sets={turtle:['turtle'],hat:['hat'],mixed:['turtle','hat']};
   const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
   function label(text,el){const l=mk('label');Object.assign(l.style,{display:'inline-flex',alignItems:'center',gap:'5px',font:'13px system-ui'});l.append(document.createTextNode(text),el);return l;}
-  function radios(name,options,initial){const el=mk('div');Object.assign(el.style,{display:'flex',flexDirection:'column',gap:'4px'});el.setAttribute('role','radiogroup');for(const [value,text] of options){const input=mk('input',{type:'radio',name,value,checked:value===initial});const l=label(text,input);l.replaceChildren(input,document.createTextNode(text));el.append(l);}Object.defineProperty(el,'value',{get(){return el.querySelector('input:checked')?.value},set(v){for(const x of el.querySelectorAll('input'))x.checked=x.value===v;}});return el;}
   function dropdown(options,initial){const el=mk('select');for(const [value,text] of options)el.append(mk('option',{value,textContent:text}));el.value=initial;Object.assign(el.style,{display:'block',width:'100%',minWidth:'0',boxSizing:'border-box',margin:'0'});return el;}
   const set=dropdown([['hat','Hats'],['turtle','Turtles'],['mixed','Both']],'turtle');
-  const manual=radios('gcts-manual',[['hat','Hat'],['turtle','Turtle']],'hat');
-  const add=mk('button',{textContent:'Add'}),remove=mk('button',{textContent:'Delete selected'}),edit=mk('button',{textContent:'Edit seed'}),flip=mk('button',{textContent:'Flip'});
+  const remove=mk('button',{type:'button',title:'Delete selected tile',textContent:'🗑'});
+  remove.setAttribute('aria-label','Delete selected tile');
+  const flip=mk('button',{textContent:'Flip'});
+  const palette=line();
+  const seedButtons=[];
   const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['constant','Rank 3 constant'],['alternating','Rank 3 wave'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
   const start=mk('button',{textContent:'Start tiling'}),reset=mk('button',{textContent:'Reset'}),fit=mk('button',{textContent:'Fit'});
   const marks=mk('input',{type:'checkbox',checked:true}),grid=mk('input',{type:'checkbox',checked:true});
@@ -1778,20 +1782,47 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   const seedSummary=mk('summary',{textContent:'Add new tiles'});
   Object.assign(seedSummary.style,{cursor:'pointer',fontWeight:'600',listStyle:'revert',display:'list-item',padding:'3px 0'});
   const seedBody=mk('div');Object.assign(seedBody.style,{display:'flex',flexDirection:'column',alignItems:'stretch',gap:'6px',paddingTop:'7px'});
-  seedBody.append(manual,add,remove,flip);
+  seedBody.append(palette,line(remove,flip));
   seedControls.append(seedSummary,seedBody);
   seedControls.addEventListener('toggle',()=>{if(seedControls.open&&!editing)toEdit();if(typeof editing!=='undefined')hint.style.display=editing&&seedControls.open?'block':'none';});
   // Explicit widths prevent inherited notebook button and label styles from wrapping into columns.
-  for(const el of [add,remove,flip,edit,start,reset,fit])Object.assign(el.style,{width:'100%',boxSizing:'border-box',margin:'0'});
+  for(const el of [start,reset,fit])Object.assign(el.style,{width:'100%',boxSizing:'border-box',margin:'0'});
   ui.append(seedControls,group('Tile with',set),group('Marking',rule),label('Extent',extent),label('Show markings',marks),start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
   for(const el of ui.children){el.style.flex='0 0 auto';el.style.maxWidth='100%';el.style.boxSizing='border-box';}
   set.setAttribute('aria-label','Tile with');rule.setAttribute('aria-label','Marking');
+  let showPointValues=false;
   let W=1,HH=1,scale=24,cx=0,cy=0,dpr=1,patch=[],ghost=null,marking=null,job=null,running=false,finished=false,nodes=0,backtracks=0,message='',autoFit=true, manualPatch=[], selected=-1, editing=true;
   const project=([x,y,z])=>[(z-x)/Math.sqrt(2),(2*y-x-z)/Math.sqrt(6)];
   const screen=p=>{const [x,y]=project(p);return [W/2+(x-cx)*scale,HH/2+(y-cy)*scale];};
   const loop=p=>p.loop||p.orientation.loop.map(v=>a2Add(v,p.translation));
   const parity=p=>((p[0]>p[1])+(p[0]>p[2])+(p[1]>p[2]))%2?-1:1;
-  const orientations=Object.fromEntries(['hat','turtle'].map(t=>[t,tileOrientations(t,A2_TILE_LOOPS[t])]));
+  // The six-kite trefoil is K6-074 in the companion catalogue.
+  const axial=points=>points.map(([q,r])=>[q,r,-q-r]);
+  const star=[];
+  let sector=axial([[5,0],[3,1],[3,3],[1,3]]);
+  for(let turn=0;turn<6;turn++){
+    star.push(...sector);
+    sector=sector.map(([q,r,z])=>[-r,-z,-q]);
+  }
+  const outlines={...A2_TILE_LOOPS,
+    trefoil:axial([[-3,3],[-2,2],[-1,2],[0,0],[2,-1],[2,0],[1,1],[2,2],[1,4],[0,4],[0,3],[-2,4]]),
+    hexagon:makeHexBoundary(2),star};
+  const colors={hat:'#f5d79a',turtle:'#b6d4ef',trefoil:'#e8ae60',hexagon:'#9ec8af',star:'#c2aed9'};
+  const orientations=Object.fromEntries(Object.keys(colors).map(t=>[t,tileOrientations(t,outlines[t])]));
+  for(const tile of Object.keys(colors)){
+    const name=tile==='star'?'12-pointed star':tile;
+    const b=mk('button',{type:'button',title:'Add '+name});
+    b.setAttribute('aria-label','Add '+name);
+    const icon=mk('canvas',{width:64,height:64});
+    Object.assign(icon.style,{width:'28px',height:'28px',display:'block'});
+    const points=outlines[tile].map(project),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+    const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),k=54/Math.max(w,h);
+    const brush=icon.getContext('2d');
+    brush.beginPath();
+    points.forEach(([x,y],i)=>brush[i?'lineTo':'moveTo']((x-Math.min(...xs))*k+(64-w*k)/2,(y-Math.min(...ys))*k+(64-h*k)/2));
+    brush.closePath();brush.fillStyle=colors[tile];brush.fill();brush.strokeStyle='#344454';brush.lineWidth=2;brush.stroke();
+    b.append(icon);b.onclick=()=>addSeed(tile);palette.append(b);seedButtons.push(b);
+  }
   function seed(tile=sets[set.value][0],translation=[0,0,0]){return {tile,orientation:orientations[tile][0],translation,generation:0};}
   function snap(x,y){const q=-x/Math.sqrt(2)-y/Math.sqrt(6),r=2*y/Math.sqrt(6),z=-q-r;const f=[q,r,z],a=f.map(Math.round);let k=0;for(let i=1;i<3;i++)if(Math.abs(a[i]-f[i])>Math.abs(a[k]-f[k]))k=i;a[k]-=a.reduce((u,v)=>u+v,0);return a;}
   function world(x,y){return [cx+(x-W/2)/scale,cy+(y-HH/2)/scale];}
@@ -1804,15 +1835,24 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   function hit(x,y){for(let i=manualPatch.length-1;i>=0;i--){path(manualPatch[i]);if(ctx.isPointInPath(x*dpr,y*dpr))return i;}return -1;}
   function toEdit(){cancel();editing=true;seedControls.open=true;finished=false;nodes=backtracks=0;marking=makeMarking();refreshEdit();}
 
-  const activeTiles=()=>[...new Set([...sets[set.value],...manualPatch.map(p=>p.tile)])];
-  function options(){const constant=rule.querySelector('option[value="constant"]');constant.disabled=activeTiles().includes('hat');constant.title=constant.disabled?'Constant rank-3 marking is defined only for turtles':'';if(constant.disabled&&rule.value==='constant')rule.value='none';extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';}
+  const activeTiles=()=>[...new Set([...sets[set.value],...manualPatch.map(p=>p.tile).filter(t=>t==='hat'||t==='turtle')])];
+  const seedOutlines=()=>Object.fromEntries(manualPatch.map(p=>[p.tile,outlines[p.tile]]));
+  function options(){extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';}
   function markingExtent(){return Math.max(0,Math.min(9,Math.trunc(Number(extent.value)||0)));}
-  function makeMarking(){const tiles=activeTiles(),n=markingExtent();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles);if(rule.value==='alternating')return H.createAlternatingMarking(tiles,n);return new FixedA2Marking(n,{rank:rule.value==='rank1'?1:3,tiles});}
+  function makeMarking(){const tiles=activeTiles(),n=markingExtent();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='alternating')return H.createAlternatingMarking(tiles,n);return new FixedA2Marking(n,{rank:rule.value==='rank1'?1:3,tiles});}
   function fitPatch(){if(!patch.length)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of patch)for(const v of loop(p)){const [x,y]=project(v);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}cx=(x0+x1)/2;cy=(y0+y1)/2;scale=Math.max(.25,Math.min(35,(W-45)/Math.max(1,x1-x0),(HH-65)/Math.max(1,y1-y0)));}
   function path(p){ctx.beginPath();loop(p).forEach((v,i)=>{const [x,y]=screen(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();}
   function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HH);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HH);
     if(grid.checked&&scale>4){const radius=Math.ceil((Math.hypot(W,HH)/2)/scale)+3;const q0=Math.round(-cx/Math.sqrt(2)-cy/Math.sqrt(6)),r0=Math.round(2*cy/Math.sqrt(6));ctx.strokeStyle='#e6e8eb';ctx.lineWidth=.65;ctx.beginPath();for(let q=q0-radius;q<=q0+radius;q++)for(let r=r0-radius;r<=r0+radius;r++){const p=[q,r,-q-r],a=screen(p);if(a[0]<-scale*2||a[0]>W+scale*2||a[1]<-scale*2||a[1]>HH+scale*2)continue;for(const v of [[1,-1,0],[1,0,-1],[0,1,-1]]){const b=screen(a2Add(p,v));ctx.moveTo(...a);ctx.lineTo(...b);}}ctx.stroke();}
-    for(const [i,p] of patch.entries()){path(p);const reflected=parity(p.orientation.symmetry.permutation)<0;ctx.fillStyle=p.tile==='hat'?(reflected?'#f1b684':'#f5d79a'):(reflected?'#86afdc':'#b6d4ef');ctx.fill();ctx.strokeStyle=editing&&i===selected?'#175fba':'#344454';ctx.lineWidth=editing&&i===selected?2.5:1;ctx.stroke();}
+    for(const [i,p] of patch.entries()){path(p);const reflected=parity(p.orientation.symmetry.permutation)<0;ctx.fillStyle=p.tile==='hat'?(reflected?'#f1b684':'#f5d79a'):p.tile==='turtle'?(reflected?'#86afdc':'#b6d4ef'):colors[p.tile];ctx.fill();ctx.strokeStyle=editing&&i===selected?'#175fba':'#344454';ctx.lineWidth=editing&&i===selected?2.5:1;ctx.stroke();}
+    if(showPointValues && patch.length===1){
+      const p=patch[0];
+      ctx.font='bold 12px system-ui';ctx.fillStyle='#172e4a';ctx.strokeStyle='white';ctx.lineWidth=3;
+      for(const v of p.orientation.occupancy.values()){
+        const [x,y]=screen(a2Add(v.point,p.translation)),value=String(v.weight);
+        ctx.strokeText(value,x+3,y-3);ctx.fillText(value,x+3,y-3);
+      }
+    }
     if(marks.checked&&marking&&rule.value!=='none'){
       const blue='#2563b7',green='#23945d',width=Math.min(1.5,scale*.055);
       const waveGeometry=rule.value==='alternating'?new FixedA2Marking(markingExtent(),{rank:1,tiles:activeTiles()}):null;
@@ -1870,21 +1910,46 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     ctx.beginPath();for(const k of boundary.keys()){const [a,b]=k.split('|').map(x=>screen(x.split(',').map(Number)));ctx.moveTo(...a);ctx.lineTo(...b);}ctx.strokeStyle='#172e4a';ctx.lineWidth=Math.min(3,Math.max(.8,scale*.13));ctx.stroke();
     if(ghost){path(ghost);ctx.fillStyle='rgba(230,90,70,.25)';ctx.fill();ctx.strokeStyle='#d34838';ctx.lineWidth=2;ctx.stroke();}
     if(rule.value==='gcts')marks.title='Certified forbidden placement anchors for the most recent tile ('+(marking?.certificates?.size??0)+' learned pair rules)';else marks.title='Show tile marking';
-    const hats=patch.filter(p=>p.tile==='hat').length,turtles=patch.length-hats;status.textContent=`${patch.length} tiles · ${hats} hats · ${turtles} turtles`;notice.textContent=/^(Seed |Add a seed)/.test(message)||finished&&message!=='search ended'?message:'';
+    const counts=new Map();
+    for(const p of patch)counts.set(p.tile,(counts.get(p.tile)||0)+1);
+    const names=[...counts].map(([t,n])=>n+' '+(t==='star'?'star':t)+(n===1?'':'s'));
+    status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished&&message!=='search ended'?message:'';
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
-  function button(){if(!editing)seedControls.open=false;hint.style.display=editing&&seedControls.open?'block':'none';add.disabled=remove.disabled=flip.disabled=!editing;remove.disabled=flip.disabled=!editing||selected<0;edit.disabled=editing;start.textContent=running?'Pause':finished?'Start again':job?'Resume':'Start tiling';start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
+  function button(){if(!editing)seedControls.open=false;hint.style.display=editing&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=!editing;remove.disabled=flip.disabled=!editing||selected<0;start.textContent=running?'Pause':finished?'Start again':job?'Resume':'Start tiling';start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
   function cancel(){if(job){job.token.stop=true;job.wake?.();job=null;}running=false;}
   function clear(){cancel();finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;extent.disabled=rule.value==='none';marks.disabled=rule.value==='none';manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;}running=true;button();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),allowed=sets[set.value],tiles=[...new Set([...allowed,...initial.map(p=>p.tile)])];
+  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;}running=true;button();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=sets[set.value];
     marking=makeMarking();patch=initial.slice();ghost=null;draw();
     const wait=async()=>{while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;if(!current.token.stop)await sleep(1000/Number(speed.value));while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;};
-    try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,allowReflections:true,placementFilter:p=>allowed.includes(p.tile),fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,markingStagnationNodes:rule.value==='gcts'?Infinity:1200,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['start','placement','backtrack','fail','learn','finished'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.type==='learn'?'learned marking':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
+    try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,customTiles:seedOutlines(),allowReflections:true,fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,markingStagnationNodes:rule.value==='gcts'?Infinity:1200,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['start','placement','backtrack','fail','learn','finished'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.type==='learn'?'learned marking':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
     catch(error){if(job===current){finished=true;message=error.message;}}
     finally{if(job===current){job=null;running=false;button();draw();}}
   }
-  start.onclick=()=>{if(running){running=false;button();}else begin();};reset.onclick=clear;edit.onclick=toEdit;flip.onclick=()=>transformTile(true);remove.onclick=()=>{if(editing&&selected>=0){manualPatch.splice(selected,1);selected=-1;refreshEdit();}};add.onclick=()=>{if(!editing)return;const t=manual.value;const pos=snap(cx,cy);let p=seed(t,pos);const occupied=new Set(manualPatch.map(p=>p.translation.join(',')));const sums=new Map();for(const q of manualPatch)for(const v of q.orientation.occupancy.values()){const k=a2Add(v.point,q.translation).join(',');sums.set(k,(sums.get(k)||0)+v.weight);}while(occupied.has(p.translation.join(','))||[...p.orientation.occupancy.values()].some(v=>(sums.get(a2Add(v.point,p.translation).join(','))||0)+v.weight>12))p=seed(t,a2Add(p.translation,[1,-1,0]));manualPatch.push(p);selected=manualPatch.length-1;refreshEdit();};fit.onclick=()=>{autoFit=true;fitPatch();draw();};set.onchange=()=>{options();toEdit();};rule.onchange=extent.onchange=()=>{extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';toEdit();}; extent.oninput=()=>{if(editing)refreshEdit();else toEdit();};marks.onchange=grid.onchange=draw;
+  start.onclick=()=>{if(running){running=false;button();}else begin();};reset.onclick=clear;flip.onclick=()=>transformTile(true);remove.onclick=()=>{if(editing&&selected>=0){manualPatch.splice(selected,1);selected=-1;refreshEdit();}};
+  function addSeed(tile){
+    if(!editing)return;
+    let placement=seed(tile,snap(cx,cy));
+    const sums=new Map();
+    for(const placed of manualPatch){
+      for(const entry of placed.orientation.occupancy.values()){
+        const key=a2Add(entry.point,placed.translation).join(',');
+        sums.set(key,(sums.get(key)||0)+entry.weight);
+      }
+    }
+    const occupied=translation=>[...placement.orientation.occupancy.values()].some(entry=>{
+      const key=a2Add(entry.point,translation).join(',');
+      return (sums.get(key)||0)+entry.weight>12;
+    });
+    while(occupied(placement.translation)){
+      placement=seed(tile,a2Add(placement.translation,[1,-1,0]));
+    }
+    manualPatch.push(placement);
+    selected=manualPatch.length-1;
+    refreshEdit();fitPatch();draw();
+  }
+  fit.onclick=()=>{autoFit=true;fitPatch();draw();};set.onchange=()=>{options();toEdit();};rule.onchange=extent.onchange=()=>{extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';toEdit();}; extent.oninput=()=>{if(editing)refreshEdit();else toEdit();};marks.onchange=grid.onchange=draw;
   let drag=null;
   function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
   canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!editing)return;selected=hit(...local(e));if(selected>=0)transformTile(true);});
@@ -1893,6 +1958,17 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.i>=0&&editing)transformTile(false,[drag.x,drag.y]);drag=null;canvas.style.cursor='grab';});
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=null;canvas.style.cursor='grab';});
   canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=x/old-x/scale;cy+=y/old-y/scale;draw();},{passive:false});
+  window.gctsArticleDemo={
+    stage(name){
+      showPointValues=name==='tile';
+      set.value='turtle';
+      rule.value=({intro:'constant',tile:'constant',tiling:'none',marking:'rank1',markings:'constant',markedTiling:'constant',learning:'gcts'})[name];
+      marks.checked=rule.value!=='none';extent.value='1';clear();fitPatch();draw();
+      if(['tiling','markedTiling','learning'].includes(name))begin();
+    },
+    pause(){if(running){running=false;button();}}
+  };
+  ui.addEventListener('pointerdown',()=>{if(showPointValues){showPointValues=false;draw();}});
   options();clear();new ResizeObserver(resize).observe(area);resize();fitPatch();scale=Math.min(scale,24);draw();
   window.addEventListener('pagehide',cancel,{once:true});
 })();

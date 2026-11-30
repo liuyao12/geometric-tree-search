@@ -13,6 +13,9 @@
     #turtle-tile-set[hidden] { display: none; }
     .panel-navigation { flex-wrap: wrap; }
     .panel-tabs { flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .floating-demo:has(#widget-panel-page:not([hidden])) { position: sticky; top: 0; --demo-canvas-height: clamp(190px, 36dvh, 360px); }
+    }
   </style>
   <script>
     window.MathJax = {
@@ -60,7 +63,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=article-seeds-2'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -2647,6 +2650,9 @@
       }
       function learningPanelVisible() { return !document.getElementById('learning-panel-page').hidden; }
       function requestLearningFor(setId) { learningTileSet=setId;pendingLearningStart=setId;startPendingLearning(); }
+      const articleWidget = document.getElementById('mathbb-tiler');
+      let widgetStage = null;
+      articleWidget.addEventListener('load',()=>{widgetStage=null;syncWidgetStage();});
       function panelView(view, { manual = true } = {}) {
         if (manual) {manualPanelMode = true;if(view==='learning')requestLearningFor(selectedTileSet);}
         if (document.getElementById(`panel-${view}-tab`).getAttribute('aria-selected') === 'true') return;
@@ -2654,10 +2660,10 @@
         const widgetVisible = view === 'widget';
         const widgetPage = document.getElementById('widget-panel-page');
         if (!widgetPage.hidden && !widgetVisible) {
-          const controls = document.getElementById('mathbb-tiler').contentDocument?.querySelectorAll('button') ?? [];
-          Array.from(controls).find(button => button.textContent === 'Pause')?.click();
+          articleWidget.contentWindow?.gctsArticleDemo?.pause();
         }
         widgetPage.hidden = !widgetVisible;
+        if (widgetVisible) syncWidgetStage();
         document.getElementById('panel-widget-tab').setAttribute('aria-selected', String(widgetVisible));
         document.getElementById('panel-widget-tab').tabIndex = widgetVisible ? 0 : -1;
         document.getElementById('turtle-tile-set').hidden = widgetVisible;
@@ -2769,8 +2775,22 @@
         const setId=pendingLearningStart;pendingLearningStart=null;
         learningFrame.contentWindow.postMessage({type:'gcts-start-learning',setId,lattice:learningLattice,requestId:`article-${setId}-learning`},location.origin);
       }
+      function syncWidgetStage() {
+        if (document.getElementById('widget-panel-page').hidden) return;
+        const widget = articleWidget.contentWindow?.gctsArticleDemo;
+        if (!widget) return;
+        const trigger = window.innerHeight * 0.5;
+        let stage = 'intro';
+        for (const section of document.querySelectorAll('[data-demo-stage], #anchor-learning')) {
+          if (section.getBoundingClientRect().top <= trigger) stage = section.dataset.demoStage || 'learning';
+        }
+        if (stage === widgetStage) return;
+        widgetStage = stage;
+        widget.stage(stage);
+      }
       function syncDemoStageToScroll() {
-        if(!document.getElementById('widget-panel-page').hidden || !document.getElementById('j-panel-page').hidden)return;
+        if(!document.getElementById('widget-panel-page').hidden){syncWidgetStage();return;}
+        if(!document.getElementById('j-panel-page').hidden)return;
         // Keep a manually selected mixed or rank-three rule while the reader scrolls.
         if (manualPanelMode && (hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
         const heading = document.getElementById('anchor-learning');
