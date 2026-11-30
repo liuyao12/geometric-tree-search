@@ -1798,19 +1798,14 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   const parity=p=>((p[0]>p[1])+(p[0]>p[2])+(p[1]>p[2]))%2?-1:1;
   // The six-kite trefoil is K6-074 in the companion catalogue.
   const axial=points=>points.map(([q,r])=>[q,r,-q-r]);
-  const star=[];
-  let sector=axial([[5,0],[3,1],[3,3],[1,3]]);
-  for(let turn=0;turn<6;turn++){
-    star.push(...sector);
-    sector=sector.map(([q,r,z])=>[-r,-z,-q]);
-  }
   const outlines={...A2_TILE_LOOPS,
     trefoil:axial([[-3,3],[-2,2],[-1,2],[0,0],[2,-1],[2,0],[1,1],[2,2],[1,4],[0,4],[0,3],[-2,4]]),
-    hexagon:makeHexBoundary(2),star};
-  const colors={hat:'#f5d79a',turtle:'#b6d4ef',trefoil:'#e8ae60',hexagon:'#9ec8af',star:'#c2aed9'};
+    // The corners are six neighboring kite-grid hexagon centers.
+    hexagon:axial([[2,2],[-2,4],[-4,2],[-2,-2],[2,-4],[4,-2]])};
+  const colors={hat:'#f5d79a',turtle:'#b6d4ef',trefoil:'#e8ae60',hexagon:'#9ec8af'};
   const orientations=Object.fromEntries(Object.keys(colors).map(t=>[t,tileOrientations(t,outlines[t])]));
   for(const tile of Object.keys(colors)){
-    const name=tile==='star'?'12-pointed star':tile;
+    const name=tile;
     const b=mk('button',{type:'button',title:'Add '+name});
     b.setAttribute('aria-label','Add '+name);
     const icon=mk('canvas',{width:64,height:64});
@@ -1912,7 +1907,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     if(rule.value==='gcts')marks.title='Certified forbidden placement anchors for the most recent tile ('+(marking?.certificates?.size??0)+' learned pair rules)';else marks.title='Show tile marking';
     const counts=new Map();
     for(const p of patch)counts.set(p.tile,(counts.get(p.tile)||0)+1);
-    const names=[...counts].map(([t,n])=>n+' '+(t==='star'?'star':t)+(n===1?'':'s'));
+    const names=[...counts].map(([t,n])=>n+' '+t+(n===1?'':'s'));
     status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished&&message!=='search ended'?message:'';
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
