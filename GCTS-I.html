@@ -8,6 +8,12 @@
 
   <link rel="stylesheet" href="assets/tile-learning.css?v=20260921-domain-names">
   <link rel="stylesheet" href="assets/j-tiling-host.css?v=20261101-j30r2">
+  <style>
+    #mathbb-tiler { display: block; width: 100%; height: var(--demo-canvas-height, min(470px, 65dvh)); border: 0; }
+    #turtle-tile-set[hidden] { display: none; }
+    .panel-navigation { flex-wrap: wrap; }
+    .panel-tabs { flex-wrap: wrap; }
+  </style>
   <script>
     window.MathJax = {
       tex: {
@@ -39,17 +45,24 @@
                   <figure class="interactive-card" id="turtle-tiling-card" tabindex="0" aria-label="Draggable tiling panel">
                     <nav class="panel-navigation" aria-label="Tiling panel views">
                       <div class="panel-tabs" role="tablist" aria-label="Panel view">
-                        <button id="panel-tiling-tab" type="button" role="tab" aria-controls="tiling-panel-page" aria-selected="true">Tiling</button>
+                        <button id="panel-widget-tab" type="button" role="tab" aria-controls="widget-panel-page" aria-selected="true">Tiling</button>
+                        <button id="panel-tiling-tab" type="button" role="tab" aria-controls="tiling-panel-page" aria-selected="false" tabindex="-1">Article examples</button>
                         <button id="panel-learning-tab" type="button" role="tab" aria-controls="learning-panel-page" aria-selected="false" tabindex="-1">Learn markings</button>
                         <button id="panel-j-tab" type="button" role="tab" aria-controls="j-panel-page" aria-selected="false" tabindex="-1">4D J</button>
                       </div>
-                      <div id="turtle-tile-set" class="tile-set-options" role="radiogroup" aria-label="Tiles">
+                      <div hidden id="turtle-tile-set" class="tile-set-options" role="radiogroup" aria-label="Tiles">
                         <label><input type="radio" name="tiling-tiles" value="turtle" checked> Turtle</label>
                         <label><input type="radio" name="tiling-tiles" value="hat"> Hat</label>
                         <label><input type="radio" name="tiling-tiles" value="mixed"> Turtle + Hat</label>
                       </div>
                     </nav>
-                    <div id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
+                    <div id="widget-panel-page" role="tabpanel" aria-labelledby="panel-widget-tab">
+                      <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
+                        html,body { margin:0; height:100%; }
+                        @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js'>&lt;/script>"></iframe>
+                    </div>
+                    <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
                       <div class="toolbar-row toolbar-button-row">
                         <button type="button" id="turtle-start">Start tiling</button>
@@ -2279,7 +2292,7 @@
       if (windowResizeHandle && floatingDemo) {
         windowResizeHandle.addEventListener('pointerdown', event => {
           const cardRect = demoCard.getBoundingClientRect();
-          const canvasRect = canvas.getBoundingClientRect();
+          const canvasRect = (document.getElementById('widget-panel-page').hidden ? canvas : document.getElementById('mathbb-tiler')).getBoundingClientRect();
           demoSize = { width: cardRect.width, canvasHeight: canvasRect.height };
           windowResizing = true;
           windowResizeLast = { x: event.clientX, y: event.clientY };
@@ -2310,7 +2323,7 @@
         windowResizeHandle.addEventListener('pointercancel', stopWindowResize);
         windowResizeHandle.addEventListener('keydown', event => {
           const cardRect = demoCard.getBoundingClientRect();
-          const canvasRect = canvas.getBoundingClientRect();
+          const canvasRect = (document.getElementById('widget-panel-page').hidden ? canvas : document.getElementById('mathbb-tiler')).getBoundingClientRect();
           if (!demoSize.width) demoSize.width = cardRect.width;
           if (!demoSize.canvasHeight) demoSize.canvasHeight = canvasRect.height;
           const step = event.shiftKey ? 24 : 8;
@@ -2638,6 +2651,16 @@
         if (manual) {manualPanelMode = true;if(view==='learning')requestLearningFor(selectedTileSet);}
         if (document.getElementById(`panel-${view}-tab`).getAttribute('aria-selected') === 'true') return;
         stopTiling();
+        const widgetVisible = view === 'widget';
+        const widgetPage = document.getElementById('widget-panel-page');
+        if (!widgetPage.hidden && !widgetVisible) {
+          const controls = document.getElementById('mathbb-tiler').contentDocument?.querySelectorAll('button') ?? [];
+          Array.from(controls).find(button => button.textContent === 'Pause')?.click();
+        }
+        widgetPage.hidden = !widgetVisible;
+        document.getElementById('panel-widget-tab').setAttribute('aria-selected', String(widgetVisible));
+        document.getElementById('panel-widget-tab').tabIndex = widgetVisible ? 0 : -1;
+        document.getElementById('turtle-tile-set').hidden = widgetVisible;
         document.getElementById('tiling-panel-page').hidden = view !== 'tiling';
         document.getElementById('learning-panel-page').hidden = view !== 'learning';
         document.getElementById('j-panel-page').hidden = view !== 'j';
@@ -2660,6 +2683,7 @@
         const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:null;
         if(next===null)return;event.preventDefault();tabs[next].click();tabs[next].focus();
       });
+      document.getElementById('panel-widget-tab').onclick=()=>panelView('widget');
       document.getElementById('panel-tiling-tab').onclick=()=>panelView('tiling');
       document.getElementById('panel-learning-tab').onclick=()=>panelView('learning');
       document.getElementById('panel-j-tab').onclick=()=>{panelView('j');window.requestAnimationFrame(()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});};
@@ -2746,7 +2770,7 @@
         learningFrame.contentWindow.postMessage({type:'gcts-start-learning',setId,lattice:learningLattice,requestId:`article-${setId}-learning`},location.origin);
       }
       function syncDemoStageToScroll() {
-        if(!document.getElementById('j-panel-page').hidden)return;
+        if(!document.getElementById('widget-panel-page').hidden || !document.getElementById('j-panel-page').hidden)return;
         // Keep a manually selected mixed or rank-three rule while the reader scrolls.
         if (manualPanelMode && (hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
         const heading = document.getElementById('anchor-learning');
@@ -2796,6 +2820,7 @@
       resizeCanvas();
       syncDemoStageToScroll();
       const params=new URLSearchParams(location.search);
+      if (params.has('tiles') || params.has('marking')) panelView('tiling');
       if(params.get('rule')==='j'||params.get('view')==='j'){if(params.get('demo')==='rotation')document.getElementById('j-search-frame').src='GCTS-J-rotation.html?embedded=1&v=20261102-j-rotation';panelView('j');window.requestAnimationFrame(()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});window.addEventListener('load',()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});}
       else
       if (supportsFailureMarking(params.get('tiles')) && [null, 'failures', 'chords', 'two-chords', 'economical'].includes(params.get('marking'))) {
