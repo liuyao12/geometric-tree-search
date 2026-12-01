@@ -1881,6 +1881,56 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   function makeMarking(){const tiles=activeTiles(),n=markingExtent();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='alternating')return H.createAlternatingMarking(tiles,n);return new FixedA2Marking(n,{rank:rule.value==='rank1'?1:3,tiles});}
   function fitPatch(){if(!patch.length)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of patch)for(const v of loop(p)){const [x,y]=project(v);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}cx=(x0+x1)/2;cy=(y0+y1)/2;scale=Math.max(.25,Math.min(35,(W-45)/Math.max(1,x1-x0),(HH-65)/Math.max(1,y1-y0)));}
   function path(p){ctx.beginPath();loop(p).forEach((v,i)=>{const [x,y]=screen(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();}
+  const tooltip=mk('div',{hidden:true});
+  tooltip.setAttribute('role','tooltip');
+  Object.assign(tooltip.style,{position:'absolute',pointerEvents:'none',zIndex:2,whiteSpace:'pre-line',
+    maxWidth:'calc(100% - 12px)',background:'#192937',color:'white',padding:'5px 8px',borderRadius:'4px',font:'12px/1.4 system-ui'});
+  const hoverDot=mk('div',{hidden:true});
+  Object.assign(hoverDot.style,{position:'absolute',pointerEvents:'none',width:'8px',height:'8px',
+    border:'2px solid white',borderRadius:'50%',boxShadow:'0 0 0 1px #192937',transform:'translate(-50%,-50%)',background:'#192937'});
+  area.append(hoverDot,tooltip);
+  let hover=null;
+  function updateHover(){
+    if(!hover){tooltip.hidden=hoverDot.hidden=true;return;}
+    const point=snap(...world(...hover)),key=point.join(','),[x,y]=screen(point);
+    if(Math.hypot(x-hover[0],y-hover[1])>12){tooltip.hidden=hoverDot.hidden=true;return;}
+    const field=marks.checked?displayedMarking():null;
+    const scalar=overlay.value==='rank1',certified=overlay.value==='gcts';
+    const components=Array.from({length:scalar?1:3},()=>new Set());
+    const anchors=[];
+    let weight=0;
+    for(const p of patch){
+      const local=point.map((v,i)=>v-p.translation[i]).join(',');
+      weight+=p.orientation.occupancy.get(local)?.weight??0;
+      if(!field)continue;
+      if(certified){
+        if(p!==(editing?manualPatch[selected]:patch.at(-1)))continue;
+        for(const [id,value] of field.entries(p)){
+          const [tile,index,coord]=id.split(':');
+          if(coord===key)anchors.push(tile+' '+index+' = '+value);
+        }
+      }else{
+        const entries=field.entries(p);
+        components.forEach((values,i)=>{
+          const value=entries.get(key+'|'+i);
+          if(value!==undefined)values.add(value);
+        });
+      }
+    }
+    if(!weight && !anchors.length && !components.some(values=>values.size)){tooltip.hidden=hoverDot.hidden=true;return;}
+    let divisor=12;while(weight%divisor || 12%divisor)divisor--;
+    const fraction=divisor===12?String(weight/12):(weight/divisor)+'/'+(12/divisor);
+    const lines=['('+point.join(', ')+')   t = '+fraction];
+    if(field){
+      const values=components.map(values=>values.size?[...values].sort((a,b)=>a-b).map(v=>v>0?'+'+v:String(v)).join(' / '):'∗');
+      lines.push('m = '+(certified?(anchors.join(', ')||'∗'):scalar?values[0]:'('+values.join(', ')+')'));
+      if(!certified && components.some(values=>values.size>1))lines.push('Conflicting markings');
+    }
+    tooltip.textContent=lines.join('\n');tooltip.hidden=hoverDot.hidden=false;
+    hoverDot.style.left=x+'px';hoverDot.style.top=y+'px';
+    tooltip.style.left=Math.max(4,Math.min(x+10,W-tooltip.offsetWidth-4))+'px';
+    tooltip.style.top=Math.max(4,Math.min(y-tooltip.offsetHeight-9,HH-tooltip.offsetHeight-4))+'px';
+  }
   function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HH);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HH);
     if(grid.checked&&scale>4){const radius=Math.ceil((Math.hypot(W,HH)/2)/scale)+3;const q0=Math.round(-cx/Math.sqrt(2)-cy/Math.sqrt(6)),r0=Math.round(2*cy/Math.sqrt(6));ctx.strokeStyle='#e6e8eb';ctx.lineWidth=.65;ctx.beginPath();for(let q=q0-radius;q<=q0+radius;q++)for(let r=r0-radius;r<=r0+radius;r++){const p=[q,r,-q-r],a=screen(p);if(a[0]<-scale*2||a[0]>W+scale*2||a[1]<-scale*2||a[1]>HH+scale*2)continue;for(const v of [[1,-1,0],[1,0,-1],[0,1,-1]]){const b=screen(a2Add(p,v));ctx.moveTo(...a);ctx.lineTo(...b);}}ctx.stroke();}
     for(const [i,p] of patch.entries()){path(p);const reflected=parity(p.orientation.symmetry.permutation)<0;ctx.fillStyle=p.tile==='hat'?(reflected?'#f1b684':'#f5d79a'):p.tile==='turtle'?(reflected?'#86afdc':'#b6d4ef'):colors[p.tile];ctx.fill();ctx.strokeStyle=editing&&i===selected?'#175fba':'#344454';ctx.lineWidth=editing&&i===selected?2.5:1;ctx.stroke();}
@@ -1934,6 +1984,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     for(const p of patch)counts.set(p.tile,(counts.get(p.tile)||0)+1);
     const names=[...counts].map(([t,n])=>n+' '+t+(n===1?'':'s'));
     status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished&&message!=='search ended'?message:'';
+    updateHover();
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
   function button(){hint.style.display=editing&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!editing||selected<0;start.textContent=running?'Pause':finished?'Start again':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
@@ -1985,8 +2036,11 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   let drag=null;
   function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
   canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!editing)return;selected=hit(...local(e));if(selected>=0)transformTile(true);});
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;autoFit=false;const [x,y]=local(e);const i=editing?hit(x,y):-1;if(editing)selected=i;drag={x,y,cx,cy,i,moved:false,translation:i>=0?[...manualPatch[i].translation]:null};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';draw();button();});
-  canvas.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(!drag.moved)return;if(drag.i>=0&&editing){const delta=snap(dx/scale,dy/scale);manualPatch[drag.i]={...manualPatch[drag.i],translation:a2Add(drag.translation,delta)};refreshEdit();}else{cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;draw();}});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;hover=null;autoFit=false;const [x,y]=local(e);const i=editing?hit(x,y):-1;if(editing)selected=i;drag={x,y,cx,cy,i,moved:false,translation:i>=0?[...manualPatch[i].translation]:null};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';draw();button();});
+  canvas.addEventListener('pointerleave',()=>{hover=null;updateHover();});
+  canvas.addEventListener('pointermove',e=>{if(!drag){
+    hover=e.pointerType==='touch'?null:local(e);updateHover();return;
+  }const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(!drag.moved)return;if(drag.i>=0&&editing){const delta=snap(dx/scale,dy/scale);manualPatch[drag.i]={...manualPatch[drag.i],translation:a2Add(drag.translation,delta)};refreshEdit();}else{cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;draw();}});
   canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.i>=0&&editing)transformTile(false,[drag.x,drag.y]);drag=null;canvas.style.cursor='grab';});
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=null;canvas.style.cursor='grab';});
   canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=x/old-x/scale;cy+=y/old-y/scale;draw();},{passive:false});
