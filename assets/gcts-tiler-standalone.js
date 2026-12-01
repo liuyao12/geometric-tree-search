@@ -830,14 +830,14 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
     return cacheCandidates(pointKey,[...dedup.values()]);
   };
   const sameSymmetry=(left,right)=>left?.sign===right?.sign&&left?.permutation?.every((value,index)=>value===right?.permutation?.[index]);
-  const initialChosen=initialPlacements.map(spec=>{
+  const initialChosen=initialPlacements.map((spec,index)=>{
     const tile=spec.tile??"turtle";
     if (!tileDefs[tile] && customTiles[tile] && !initialOnly.has(tile))
       initialOnly.set(tile,tileOrientations(tile,customTiles[tile]));
     const orientation=(initialOnly.get(tile)??orientedTiles).find(candidate=>candidate.tile===tile&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
     if(!orientation)throw new Error(`Unknown initial placement orientation for ${spec.tile??"turtle"}`);
     const translation=[...spec.translation],id=`${orientation.tile}:${orientation.index}:${a2Key(translation)}`;
-    return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,generation:Number.isFinite(spec.generation)?spec.generation:null});
+    return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,introducedAt:spec.introducedAt??(fixedInitialPlacements?0:index+1),generation:Number.isFinite(spec.generation)?spec.generation:null});
   });
   const startPointMap=new Map([...startPoints,...(requiredPointMap?.values()??[])].map(point=>[a2Key(point),point]));
   const learner=marking??new OnlineA2Marking(),markingSeed=seed?.markingPlacement??null,sums=new Map([...seedOccupancy].map(([key,entry])=>[key,entry.weight])),pointDepth=new Map([...seedOccupancy.keys()].map(key=>[key,0])),chosen=initialChosen.slice(),usedPlacements=new Set(initialChosen.map(placement=>placement.id)),exhaustedBranches=new Set();
@@ -845,7 +845,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   // Their updates and rollback do not invalidate the underlying geometric incidences.
   const lateMarking=!!(maximize&&learner.lateFilter);
   const placementGeneration=placement=>{const adjacent=[...placement.occupancy.keys()].map(key=>pointDepth.get(key)).filter(Number.isFinite);return adjacent.length?Math.min(...adjacent)+1:0;};
-  initialChosen.forEach(placement=>{if(!Number.isFinite(placement.generation))placement.generation=completePointGrowth?0:placementGeneration(placement);for(const [key,entry] of placement.occupancy){const next=(sums.get(key)||0)+entry.weight;if(next>targetAt(entry.point)+1e-7)throw new Error(`Initial placements exceed the t-value maximum at ${key}`);pointDepth.set(key,Math.min(pointDepth.get(key)??Infinity,placement.generation));sums.set(key,next);}});
+  initialChosen.forEach(placement=>{if(!Number.isFinite(placement.generation))placement.generation=completePointGrowth && placement.introducedAt===0?0:placementGeneration(placement);for(const [key,entry] of placement.occupancy){const next=(sums.get(key)||0)+entry.weight;if(next>targetAt(entry.point)+1e-7)throw new Error(`Initial placements exceed the t-value maximum at ${key}`);pointDepth.set(key,Math.min(pointDepth.get(key)??Infinity,placement.generation));sums.set(key,next);}});
   rebuildPatchBoundary();
   for(const key of startPointMap.keys()){if(!sums.has(key))sums.set(key,0);pointDepth.set(key,0);}let nodes=0,backtracks=0,exactMemoPrunes=0,best=initialChosen.slice(),bestFilled=0,lastImprovementNode=0;
   // Track when a point first entered the current board independently of its
@@ -861,7 +861,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
     if (!maximize) for (const key of desired.keys()) pointIntroducedAt.set(key, 0);
     for(const key of seedOccupancy.keys())pointIntroducedAt.set(key,0);
     for(const key of startPointMap.keys())pointIntroducedAt.set(key,0);
-    chosen.forEach((placement,index)=>recordPointIntroductions(placement,fixedInitialPlacements?0:index+1));
+    chosen.forEach(placement=>recordPointIntroductions(placement,placement.introducedAt));
   };
   rebuildPointIntroductions();
   const frontierPattern=(pointKey,additions=null)=>{
@@ -1228,19 +1228,21 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
       if(usedPlacements.has(placement.id)||!learner.compatible(placement,markingSeed?[markingSeed,...chosen]:chosen))continue;
       materializePlacement(placement);
       placement.generation=placementGeneration(placement);
+      placement.introducedAt=Math.max(chosen.length,chosen.at(-1)?.introducedAt??0)+1;
       if(maximize&&[...placement.occupancy].some(([key,entry])=>isRequired(key)&&(sums.get(key)||0)+entry.weight<targetAt(entry.point)-1e-7&&!learner.frontierCompatible?.(frontierPattern(key,placement.occupancy))))continue;
       emit("trial",{candidate:placement,choice,...choiceInfo});
       if(animationDelayMs>0)await new Promise(resolve=>setTimeout(resolve,animationDelayMs));
       const context=chosen.slice(),candidateContacts=new Set(placement.occupancy.keys());
       const branchTracker={rootDepth:chosen.length,path:[],failurePoint:null,failurePoints:new Map(),footprint:new Map(),frontier:context.filter(prior=>[...prior.occupancy.keys()].some(key=>candidateContacts.has(key)))},childTrackers=[...trackers,branchTracker];
       nodes++;chosen.push(placement);usedPlacements.add(placement.id);learner.push?.(placement);for(const [key,e] of placement.occupancy){pointDepth.set(key,Math.min(pointDepth.get(key)??Infinity,placement.generation));sums.set(key,(sums.get(key)||0)+e.weight);}
-      recordPointIntroductions(placement,chosen.length);
+      recordPointIntroductions(placement,placement.introducedAt);
       updatePatchBoundary(placement,1);
       const frontierGraphDelta=updateGraphAfterPlacement(placement);
       if(maximize&&frontierGraphDelta)frontierGraphDeltaStack.push(frontierGraphDelta);
       noteFailedPath(childTrackers);
       const filled=filledWeight();if(!maximize&&filled>bestFilled){bestFilled=filled;best=chosen.slice();}
       emit("placement",{choice,...choiceInfo});await new Promise(requestAnimationFrame);
+      if(stopToken.waitIfPaused)await stopToken.waitIfPaused();
       // A placement can strand a different point than the one it just filled.
       // Detect that local certificate immediately instead of burying it beneath
       // thousands of unrelated outward moves.
@@ -1274,7 +1276,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
         if(update?.revision||update?.geometricRevision){learner.reset?.(markingSeed?[markingSeed,...context]:context);if(!lateMarking){frontierGraphEpoch++;if(maximize&&!graphNeedsGlobalPlacementUpdate())rebuildFrontierGraph();}emit("learn",{update,removed:placement});}
         else if(update?.skipped)emit("learning-skip",{update,removed:placement});
       }
-      if(nodes%32===0)await new Promise(requestAnimationFrame);
+      if(nodes%32===0){await new Promise(requestAnimationFrame);if(stopToken.waitIfPaused)await stopToken.waitIfPaused();}
     }
     return false;
   }
@@ -1790,7 +1792,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   const seedBody=mk('div');Object.assign(seedBody.style,{display:'flex',flexDirection:'column',alignItems:'stretch',gap:'6px',paddingTop:'7px'});
   seedBody.append(palette,line(remove));
   seedControls.append(seedSummary,seedBody);
-  seedControls.addEventListener('toggle',()=>{hint.style.display=editing&&seedControls.open?'block':'none';});
+  seedControls.addEventListener('toggle',()=>{hint.style.display=!running&&seedControls.open?'block':'none';});
   // Explicit widths prevent inherited notebook button and label styles from wrapping into columns.
   for(const el of [start,reset,fit])Object.assign(el.style,{width:'100%',boxSizing:'border-box',margin:'0'});
   ui.append(seedControls,group('Tile with',tileChoices),group('Search marking',rule),label('Extent',extent),label('Show markings',marks),overlay,start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
@@ -1830,11 +1832,31 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   function world(x,y){return [cx+(x-W/2)/scale,cy+(y-HH/2)/scale];}
   function validateSeed(checkMarks=true){const sums=new Map(),ms=new Map();for(const p of manualPatch){for(const v of p.orientation.occupancy.values()){const k=a2Add(v.point,p.translation).join(',');const n=(sums.get(k)||0)+v.weight;if(n>12)return 'Seed tiles overlap';sums.set(k,n);}if(checkMarks&&marking?.entries){for(const [k,v] of marking.entries(p)){if(ms.has(k)&&ms.get(k)!==v)return 'Seed markings disagree';ms.set(k,v);}}}return '';}
   function refreshEdit(){patch=manualPatch.slice();ghost=null;options();marking=makeMarking();message=validateSeed();draw();button();}
-  function transformTile(flipIt,pivot=null){if(!editing||selected<0)return;const p=manualPatch[selected],s=p.orientation.symmetry;const perm=flipIt?[s.permutation[2],s.permutation[1],s.permutation[0]]:[s.permutation[1],s.permutation[2],s.permutation[0]],sign=flipIt?s.sign:-s.sign;const o=orientations[p.tile].find(o=>o.symmetry.sign===sign&&o.symmetry.permutation.every((v,i)=>v===perm[i]));if(o){let translation=p.translation;if(pivot&&!flipIt){const [px,py]=world(...pivot),[tx,ty]=project(p.translation);const dx=tx-px,dy=ty-py;// determine actual 60° direction from the lattice rotation
+  function transformTile(flipIt,pivot=null){if(!editSelected())return;const p=manualPatch[selected],s=p.orientation.symmetry;const perm=flipIt?[s.permutation[2],s.permutation[1],s.permutation[0]]:[s.permutation[1],s.permutation[2],s.permutation[0]],sign=flipIt?s.sign:-s.sign;const o=orientations[p.tile].find(o=>o.symmetry.sign===sign&&o.symmetry.permutation.every((v,i)=>v===perm[i]));if(o){let translation=p.translation;if(pivot&&!flipIt){const [px,py]=world(...pivot),[tx,ty]=project(p.translation);const dx=tx-px,dy=ty-py;// determine actual 60° direction from the lattice rotation
       const v=[1,-1,0],w=[-v[1],-v[2],-v[0]],u2=project(v),w2=project(w),cos=(u2[0]*w2[0]+u2[1]*w2[1])/2,sin=(u2[0]*w2[1]-u2[1]*w2[0])/2;
       translation=snap(px+cos*dx-sin*dy,py+sin*dx+cos*dy);}
       manualPatch[selected]={...p,orientation:o,translation};refreshEdit();}}
-  function hit(x,y){for(let i=manualPatch.length-1;i>=0;i--){path(manualPatch[i]);if(!manualPatch[i].automatic && ctx.isPointInPath(x*dpr,y*dpr))return i;}return -1;}
+  function canSelect(i){
+    return !running && i>=0 && (i===patch.length-1 || (i<manualPatch.length && !manualPatch[i].automatic));
+  }
+  function hit(x,y){
+    for(let i=patch.length-1;i>=0;i--){
+      if(!canSelect(i))continue;
+      path(patch[i]);
+      if(ctx.isPointInPath(x*dpr,y*dpr))return i;
+    }
+    return -1;
+  }
+  function editSelected(){
+    if(!canSelect(selected))return false;
+    const i=selected;
+    editCurrentPatch();
+    selected=i;
+    const tile=manualPatch[i];
+    tile.automatic=false;
+    if(tile.introducedAt>0)tile.generation=null;
+    return true;
+  }
   function toEdit(){cancel();editing=true;seedControls.open=true;finished=false;nodes=backtracks=0;marking=makeMarking();refreshEdit();}
 
   function editCurrentPatch(){
@@ -1842,7 +1864,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     // Existing placements become the fixed prefix of the edited search.
     // Only hand-placed pieces remain selectable and outlined.
     manualPatch=patch.map((p,i)=>({
-      tile:p.tile,orientation:p.orientation,translation:[...p.translation],generation:p.generation,
+      tile:p.tile,orientation:p.orientation,translation:[...p.translation],generation:p.generation,introducedAt:p.introducedAt,
       automatic:i>=manualPatch.length || !!manualPatch[i].automatic
     }));
     cancel();
@@ -1978,6 +2000,11 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
       if(p.automatic)continue;
       path(p);ctx.stroke();
     }
+    if(canSelect(selected)){
+      path(patch[selected]);
+      ctx.fillStyle='rgba(255,206,62,.26)';ctx.fill();
+      ctx.strokeStyle='#7936b0';ctx.lineWidth=3;ctx.stroke();
+    }
     if(ghost){path(ghost);ctx.fillStyle='rgba(230,90,70,.25)';ctx.fill();ctx.strokeStyle='#d34838';ctx.lineWidth=2;ctx.stroke();}
     if(overlay.value==='gcts')marks.title='Certified forbidden placement anchors for the most recent tile ('+(marking?.certificates?.size??0)+' learned pair rules)';else marks.title='Show tile marking';
     const counts=new Map();
@@ -1987,18 +2014,31 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     updateHover();
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
-  function button(){hint.style.display=editing&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!editing||selected<0;start.textContent=running?'Pause':finished?'Start again':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
+  function button(){hint.style.display=!running&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!canSelect(selected);start.textContent=running?'Pause':finished?'Start again':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
   function cancel(){if(job){job.token.stop=true;job.wake?.();job=null;}running=false;}
   function clear(){cancel();continuedPatch=false;finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;seedControls.open=false;}running=true;button();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=allowedTiles();
+  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;seedControls.open=false;}running=true;selected=-1;button();draw();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=allowedTiles();
     marking=makeMarking();patch=initial.slice();ghost=null;draw();
-    const wait=async()=>{while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;if(!current.token.stop)await sleep(1000/Number(speed.value));while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;};
+    current.token.waitIfPaused=async()=>{
+      while(!running&&!current.token.stop)await new Promise(resolve=>current.wake=resolve);
+      current.wake=null;
+    };
+    const wait=async()=>{
+      await current.token.waitIfPaused();
+      if(!current.token.stop)await sleep(1000/Number(speed.value));
+      await current.token.waitIfPaused();
+    };
     try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,customTiles:seedOutlines(),allowReflections:true,fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,markingStagnationNodes:rule.value==='gcts'?Infinity:1200,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['start','placement','backtrack','fail','learn','finished'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.type==='learn'?'learned marking':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
     catch(error){if(job===current){finished=true;message=error.message;}}
     finally{if(job===current){job=null;running=false;button();draw();}}
   }
-  start.onclick=()=>{if(running){running=false;button();}else begin();};reset.onclick=clear;remove.onclick=()=>{if(editing&&selected>=0){manualPatch.splice(selected,1);selected=-1;refreshEdit();}};
+  function pause(){
+    if(!running)return;
+    running=false;selected=patch.length-1;seedControls.open=true;
+    ghost=null;button();draw();
+  }
+  start.onclick=()=>{if(running)pause();else begin();};reset.onclick=clear;remove.onclick=()=>{if(editSelected()){manualPatch.splice(selected,1);selected=-1;refreshEdit();}};
   function addSeed(tile){
     if(running)return;
     editCurrentPatch();
@@ -2017,7 +2057,10 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     while(occupied(placement.translation)){
       placement=seed(tile,a2Add(placement.translation,[1,-1,0]));
     }
-    if(continuedPatch)placement.generation=1+Math.max(0,...manualPatch.map(p=>p.generation||0));
+    if(continuedPatch){
+      placement.introducedAt=Math.max(manualPatch.length,manualPatch.at(-1)?.introducedAt??0)+1;
+      placement.generation=null;
+    }
     manualPatch.push(placement);
     selected=manualPatch.length-1;
     refreshEdit();fitPatch();draw();
@@ -2035,13 +2078,13 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   grid.onchange=draw;
   let drag=null;
   function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
-  canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!editing)return;selected=hit(...local(e));if(selected>=0)transformTile(true);});
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;hover=null;autoFit=false;const [x,y]=local(e);const i=editing?hit(x,y):-1;if(editing)selected=i;drag={x,y,cx,cy,i,moved:false,translation:i>=0?[...manualPatch[i].translation]:null};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';draw();button();});
+  canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(running)return;selected=hit(...local(e));if(selected>=0)transformTile(true);});
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;hover=null;autoFit=false;const [x,y]=local(e);const i=hit(x,y);if(!running)selected=i;drag={x,y,cx,cy,i,moved:false,translation:i>=0?[...patch[i].translation]:null};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';draw();button();});
   canvas.addEventListener('pointerleave',()=>{hover=null;updateHover();});
   canvas.addEventListener('pointermove',e=>{if(!drag){
     hover=e.pointerType==='touch'?null:local(e);updateHover();return;
-  }const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(!drag.moved)return;if(drag.i>=0&&editing){const delta=snap(dx/scale,dy/scale);manualPatch[drag.i]={...manualPatch[drag.i],translation:a2Add(drag.translation,delta)};refreshEdit();}else{cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;draw();}});
-  canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.i>=0&&editing)transformTile(false,[drag.x,drag.y]);drag=null;canvas.style.cursor='grab';});
+  }const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(!drag.moved)return;if(drag.i>=0 && editSelected()){const delta=snap(dx/scale,dy/scale);manualPatch[drag.i]={...manualPatch[drag.i],translation:a2Add(drag.translation,delta)};refreshEdit();}else{cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;draw();}});
+  canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.i>=0&&!running)transformTile(false,[drag.x,drag.y]);drag=null;canvas.style.cursor='grab';});
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=null;canvas.style.cursor='grab';});
   canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=x/old-x/scale;cy+=y/old-y/scale;draw();},{passive:false});
   window.gctsArticleDemo={
@@ -2052,7 +2095,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
       followRule();marks.checked=rule.value!=='none';extent.value='1';clear();fitPatch();draw();
       if(['tiling','markedTiling','learning'].includes(name))begin();
     },
-    pause(){if(running){running=false;button();}}
+    pause
   };
   ui.addEventListener('pointerdown',event=>{if(showPointValues&&!seedSummary.contains(event.target)){showPointValues=false;draw();}});
   options();clear();new ResizeObserver(resize).observe(area);resize();fitPatch();scale=Math.min(scale,24);draw();
