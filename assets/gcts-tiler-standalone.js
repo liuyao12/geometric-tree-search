@@ -770,7 +770,7 @@ function learnA2ClusterProposals(placements,{maxDistance=12,window=16}={}){
 }
 
 
-async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedInitialPlacements=false,completePointGrowth=false,requiredPoints=null,requireViableFrontier=false,allowReflections=true,startPoints=[],tiles=["hat"],customTiles={},maximize=false,targetPlacements=500,preferredPlacements=[],clusterProposals=[],placementFilter=null,latticePointFilter=null,pointTarget=null,nodeLimit=250000,animationDelayMs=0,learningWarmupDepth=0,maxMarkingRevisions=Infinity,markingStagnationNodes=1200,randomSeed=1,branchPolicy="oldest-frontier",requireEdgeSharing=false,marking=null,auditFrontierGraph=false,waitForSearchDemand=null,onEvent=()=>{},stopToken={stop:false}}){
+async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedInitialPlacements=false,interactiveGrowth=false,onViableFrontier=null,completePointGrowth=false,requiredPoints=null,requireViableFrontier=false,allowReflections=true,startPoints=[],tiles=["hat"],customTiles={},maximize=false,targetPlacements=500,preferredPlacements=[],clusterProposals=[],placementFilter=null,latticePointFilter=null,pointTarget=null,nodeLimit=250000,animationDelayMs=0,learningWarmupDepth=0,maxMarkingRevisions=Infinity,markingStagnationNodes=1200,randomSeed=1,branchPolicy="oldest-frontier",requireEdgeSharing=false,marking=null,auditFrontierGraph=false,waitForSearchDemand=null,onEvent=()=>{},stopToken={stop:false}}){
   if(requiredPoints!==null&&(!maximize||!completePointGrowth||!Array.isArray(requiredPoints)||requiredPoints.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isSafeInteger)||p.reduce((s,v)=>s+v,0)!==0)))throw new Error("Finite required points need complete point growth and integer A2 coordinates");
   if(requireViableFrontier&&requiredPoints===null)throw new Error("Viable frontier checks need finite required points");
   const requiredPointMap=requiredPoints===null?null:new Map(requiredPoints.map(p=>[a2Key(p),p]));
@@ -837,7 +837,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
     const orientation=(initialOnly.get(tile)??orientedTiles).find(candidate=>candidate.tile===tile&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
     if(!orientation)throw new Error(`Unknown initial placement orientation for ${spec.tile??"turtle"}`);
     const translation=[...spec.translation],id=`${orientation.tile}:${orientation.index}:${a2Key(translation)}`;
-    return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,introducedAt:spec.introducedAt??(fixedInitialPlacements?0:index+1),generation:Number.isFinite(spec.generation)?spec.generation:null});
+    return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,automatic:!!spec.automatic,introducedAt:spec.introducedAt??(fixedInitialPlacements?0:index+1),generation:Number.isFinite(spec.generation)?spec.generation:null});
   });
   const startPointMap=new Map([...startPoints,...(requiredPointMap?.values()??[])].map(point=>[a2Key(point),point]));
   const learner=marking??new OnlineA2Marking(),markingSeed=seed?.markingPlacement??null,sums=new Map([...seedOccupancy].map(([key,entry])=>[key,entry.weight])),pointDepth=new Map([...seedOccupancy.keys()].map(key=>[key,0])),chosen=initialChosen.slice(),usedPlacements=new Set(initialChosen.map(placement=>placement.id)),exhaustedBranches=new Set();
@@ -1162,7 +1162,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
         const missing=[...direct].filter(id=>!incremental.has(id)),extra=[...incremental].filter(id=>!direct.has(id));
         if(missing.length||extra.length)throw new Error(`Frontier graph divergence at ${entry.point}: missing ${missing.slice(0,3).join(",")}; extra ${extra.slice(0,3).join(",")}`);
       }
-      if(!frontier.length)return true;
+      if(!frontier.length)return !interactiveGrowth;
       nearestDistance=frontier[0].distance;
       const viable=[];
       for(const entry of frontier){
@@ -1173,6 +1173,8 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
       }
       // Completing the core is only a success after all exposed points pass.
       if(coreComplete&&requireViableFrontier){emit("frontier-viable",{frontierPoints:frontier.length});return true;}
+      if(onViableFrontier)await onViableFrontier(minimumFrontierGeneration);
+      if(stopToken.stop)return "unknown";
       // A growth checkpoint must pass the whole-frontier dead-point scan.
       if(!requiredPointMap&&chosen.length>=targetPlacements)return true;
       const byGeneration=(left,right)=>left.introduced-right.introduced||left.legal.length-right.legal.length||left.distance-right.distance||right.value-left.value||left.norm-right.norm||lexicalCompare(left.point,right.point);
@@ -1285,9 +1287,14 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   // A retained live patch is a provisional search prefix, not a frozen
   // boundary condition. If it cannot continue under a newly selected mode,
   // unwind its newest placement and resume from the preceding graph state.
-  while(!fixedInitialPlacements&&result===false&&chosen.length&&initialChosen.length&&!stopToken.stop){
-    const removed=chosen[chosen.length-1],context=chosen.slice(0,-1);rememberExhaustedBranch(removed,context);
-    chosen.pop();usedPlacements.delete(removed.id);learner.pop?.(removed);backtracks++;
+  while(result===false&&chosen.length&&initialChosen.length&&!stopToken.stop){
+    const index=interactiveGrowth?chosen.findLastIndex(p=>p.automatic):fixedInitialPlacements?-1:chosen.length-1;
+    if(index<0)break;
+    if(waitForSearchDemand)await waitForSearchDemand();
+    if(stopToken.stop){result="unknown";break;}
+    const removed=chosen[index],context=chosen.filter((_,i)=>i!==index);
+    rememberExhaustedBranch(removed,context);
+    chosen.splice(index,1);usedPlacements.delete(removed.id);learner.pop?.(removed);backtracks++;
     sums.clear();pointDepth.clear();for(const [key,e] of seedOccupancy){sums.set(key,e.weight);pointDepth.set(key,0);}chosen.forEach(placement=>{for(const [key,e] of placement.occupancy){pointDepth.set(key,Math.min(pointDepth.get(key)??Infinity,placement.generation));sums.set(key,(sums.get(key)||0)+e.weight);}});for(const key of startPointMap.keys()){if(!sums.has(key))sums.set(key,0);pointDepth.set(key,0);}
     rebuildPatchBoundary();rebuildPointIntroductions();rebuildFrontierGenerations();frontierGraphEpoch++;if(maximize&&!graphNeedsGlobalPlacementUpdate())rebuildFrontierGraph();emit("backtrack",{removed,reason:"retained-prefix"});
     result=await search(chosen.length);
@@ -1305,7 +1312,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
     result=await search(initialDepth);
     if(result===false&&nodes===nodesBeforeRestart){emit("memo-fixed-point",{reason:"all-root-options-memoized"});break;}
   }
-  if(result!==true){
+  if(result!==true&&!interactiveGrowth){
     chosen.splice(0,chosen.length,...best);sums.clear();pointDepth.clear();
     for(const [key,e] of seedOccupancy){sums.set(key,e.weight);pointDepth.set(key,0);}
     for(const p of chosen)for(const [key,e] of p.occupancy){sums.set(key,(sums.get(key)||0)+e.weight);pointDepth.set(key,Math.min(pointDepth.get(key)??Infinity,p.generation));}
@@ -1798,7 +1805,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   ui.append(seedControls,group('Tile with',tileChoices),group('Search marking',rule),label('Extent',extent),label('Show markings',marks),overlay,start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
   for(const el of ui.children){el.style.flex='0 0 auto';el.style.maxWidth='100%';el.style.boxSizing='border-box';}
   rule.setAttribute('aria-label','Marking');
-  let continuedPatch=false;
+  let continuedPatch=false,nextCoronaPause=3;
   let showPointValues=false;
   let W=1,HH=1,scale=24,cx=0,cy=0,dpr=1,patch=[],ghost=null,marking=null,job=null,running=false,finished=false,nodes=0,backtracks=0,message='',autoFit=true, manualPatch=[], selected=-1, editing=true;
   const project=([x,y,z])=>[(z-x)/Math.sqrt(2),(2*y-x-z)/Math.sqrt(6)];
@@ -1837,7 +1844,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
       translation=snap(px+cos*dx-sin*dy,py+sin*dx+cos*dy);}
       manualPatch[selected]={...p,orientation:o,translation};refreshEdit();}}
   function canSelect(i){
-    return !running && i>=0 && (i===patch.length-1 || (i<manualPatch.length && !manualPatch[i].automatic));
+    return !running && i>=0 && (i===patch.length-1 || (editing?!patch[i].automatic:patch[i].automatic===false));
   }
   function hit(x,y){
     for(let i=patch.length-1;i>=0;i--){
@@ -1863,9 +1870,9 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     if(editing)return;
     // Existing placements become the fixed prefix of the edited search.
     // Only hand-placed pieces remain selectable and outlined.
-    manualPatch=patch.map((p,i)=>({
+    manualPatch=patch.map(p=>({
       tile:p.tile,orientation:p.orientation,translation:[...p.translation],generation:p.generation,introducedAt:p.introducedAt,
-      automatic:i>=manualPatch.length || !!manualPatch[i].automatic
+      automatic:p.automatic!==false
     }));
     cancel();
     editing=true;finished=false;continuedPatch=true;selected=-1;
@@ -2010,15 +2017,37 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     const counts=new Map();
     for(const p of patch)counts.set(p.tile,(counts.get(p.tile)||0)+1);
     const names=[...counts].map(([t,n])=>n+' '+t+(n===1?'':'s'));
-    status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished&&message!=='search ended'?message:'';
+    status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished||(!running&&message.startsWith('Corona '))?message:'';
     updateHover();
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
-  function button(){hint.style.display=!running&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!canSelect(selected);start.textContent=running?'Pause':finished?'Start again':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
+  function button(){hint.style.display=!running&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!canSelect(selected);start.textContent=running?'Pause':finished?'Restart from seed':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
   function cancel(){if(job){job.token.stop=true;job.wake?.();job=null;}running=false;}
-  function clear(){cancel();continuedPatch=false;finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
+  function clear(){cancel();continuedPatch=false;nextCoronaPause=3;finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
+  // Later contacts can shorten a tile's distance from the seed. Check the
+  // actual contact layers before announcing a completed geometric corona.
+  function coronaComplete(placements,depth){
+    const sites=new Map();
+    for(const p of placements)for(const [key,entry] of p.occupancy){
+      if(!sites.has(key))sites.set(key,{weight:0,tiles:[]});
+      const site=sites.get(key);site.weight+=entry.weight;site.tiles.push(p);
+    }
+    let layer=placements.filter(p=>p.generation===0);
+    if(!layer.length)return false;
+    const seen=new Set(layer);
+    for(let i=0;i<depth;i++){
+      const next=[];
+      for(const p of layer)for(const key of p.occupancy.keys()){
+        const site=sites.get(key);
+        if(site.weight!==12)return false;
+        for(const neighbor of site.tiles)if(!seen.has(neighbor)){seen.add(neighbor);next.push(neighbor);}
+      }
+      layer=next;
+    }
+    return true;
+  }
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;seedControls.open=false;}running=true;selected=-1;button();draw();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=allowedTiles();
+  async function begin(){if(finished){nextCoronaPause=3;toEdit();}if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;seedControls.open=false;}running=true;message='';selected=-1;button();draw();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=allowedTiles();
     marking=makeMarking();patch=initial.slice();ghost=null;draw();
     current.token.waitIfPaused=async()=>{
       while(!running&&!current.token.stop)await new Promise(resolve=>current.wake=resolve);
@@ -2029,8 +2058,35 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
       if(!current.token.stop)await sleep(1000/Number(speed.value));
       await current.token.waitIfPaused();
     };
-    try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,customTiles:seedOutlines(),allowReflections:true,fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,markingStagnationNodes:rule.value==='gcts'?Infinity:1200,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['start','placement','backtrack','fail','learn','finished'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.type==='learn'?'learned marking':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
-    catch(error){if(job===current){finished=true;message=error.message;}}
+    try{
+      const result=await solveA2Tiling({
+        boundary:[],initialPlacements:initial,tiles,customTiles:seedOutlines(),allowReflections:true,
+        fixedInitialPlacements:true,interactiveGrowth:true,completePointGrowth:true,maximize:true,
+        targetPlacements:Infinity,nodeLimit:Infinity,markingStagnationNodes:Infinity,marking,
+        branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,
+        stopToken:current.token,waitForSearchDemand:wait,
+        onViableFrontier:async generation=>{
+          if(job!==current || generation===null || generation<nextCoronaPause)return;
+          const milestone=nextCoronaPause;
+          if(!coronaComplete(patch,milestone))return;
+          nextCoronaPause=milestone+2;
+          message='Corona '+milestone+' complete';
+          pause();
+          await current.token.waitIfPaused();
+        },
+        onEvent:e=>{
+          if(job!==current)return;
+          nodes=e.nodes;backtracks=e.backtracks;
+          if(!['start','placement','backtrack','fail','learn','finished'].includes(e.type))return;
+          patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;
+          if(autoFit)fitPatch();draw();
+        }
+      });
+      if(job===current && result.result==='no'){
+        manualPatch=manualPatch.filter(p=>!p.automatic);
+        finished=true;message='All branches exhausted at the fixed seed.';
+      }
+    }catch(error){if(job===current){finished=true;message='Search interrupted: '+error.message;}}
     finally{if(job===current){job=null;running=false;button();draw();}}
   }
   function pause(){
