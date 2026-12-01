@@ -805,7 +805,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   };
   const frontierGraph=new Map(),frontierGraphDeltaStack=[],candidateIncidence=new Map(),candidateLegal=new Map(),candidatesByOccupancy=new Map(),candidatesByMarking=new Map();
   let frontierGraphEpoch=0,frontierGraphFullBuilds=0,frontierGraphLocalUpdates=0,frontierGraphPointRevalidations=0,frontierGraphCandidateRevalidations=0,frontierGraphEdgeRevalidations=0;
-  const cacheCandidates=(key,value)=>{if(candidateCache.size>=1024&&!candidateCache.has(key))candidateCache.delete(candidateCache.keys().next().value);candidateCache.set(key,value);return value;};
+  const cacheCandidates=(key,value)=>{if(candidateCache.size>=(interactiveGrowth?48:1024)&&!candidateCache.has(key))candidateCache.delete(candidateCache.keys().next().value);candidateCache.set(key,value);return value;};
   const materializePlacement=placement=>{
     if(placement.occupancy&&placement.loop)return placement;
     placement.occupancy=new Map([...placement.orientation.occupancy.values()].map(entry=>{const point=a2Add(entry.point,placement.translation);return[a2Key(point),{point,weight:entry.weight}]}));
@@ -909,6 +909,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
       const markingEntries=!lateMarking&&typeof learner.entries==="function"?learner.entries(placement):new Map();
       incidence={placement,frontierPoints:new Set(),occupancyKeys:new Set(placement.occupancy.keys()),markingKeys:new Set(markingEntries.keys()),markingEntries};
       candidateIncidence.set(placement.id,incidence);
+      delta?.newIncidences?.push(placement.id);
       for(const key of incidence.occupancyKeys)addIncidence(candidatesByOccupancy,key,placement.id);
       for(const key of incidence.markingKeys)addIncidence(candidatesByMarking,key,placement.id);
     }
@@ -985,8 +986,26 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   const rememberPointBeforeChange=(delta,pointKey)=>{if(delta&&!delta.points.has(pointKey))delta.points.set(pointKey,cloneFrontierOption(frontierGraph.get(pointKey)));};
   const initializeFrontierPoint=(pointKey,meta=frontierMeta(pointKey),delta=null)=>{
     if(!meta)return null;
-    const candidates=candidatesForPoint(pointKey),legal=new Map();
-    for(const placement of candidates){
+    const candidates=[],legal=new Map();
+    for(const raw of candidatesForPoint(pointKey)){
+      let placement=raw;
+      if(interactiveGrowth){
+        // Capacity only decreases on descent. A candidate already over capacity
+        // cannot gain an incidence until rollback restores the parent's domain.
+        if(candidateLegal.get(raw.id)===false)continue;
+        const existing=candidateIncidence.get(raw.id);
+        if(existing)placement=existing.placement;
+        else{
+          let fits=true;
+          for(const entry of raw.orientation.occupancy.values()){
+            const point=a2Add(entry.point,raw.translation);
+            if((sums.get(a2Key(point))||0)+entry.weight>targetAt(point)){fits=false;break;}
+          }
+          if(!fits)continue;
+          placement={...raw};
+        }
+      }
+      candidates.push(placement);
       indexCandidate(placement,pointKey,delta);frontierGraphEdgeRevalidations++;
       if(candidateLegal.get(placement.id)&&!memoExcluded.has(placement.id)&&sharesFrontierEdge(placement,pointKey))legal.set(placement.id,placement);
     }
@@ -1007,7 +1026,7 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
     return ids;
   };
   const updateFrontierGraphLocally=placement=>{
-    const delta={epoch:frontierGraphEpoch,points:new Map(),candidates:new Map(),memoExcluded},occupancyKeys=new Set(placement.occupancy.keys()),markingEntries=!lateMarking&&typeof learner.entries==="function"?learner.entries(placement):new Map(),markingKeys=new Set(markingEntries.keys());
+    const delta={epoch:frontierGraphEpoch,points:new Map(),candidates:new Map(),newIncidences:interactiveGrowth?[]:null,memoExcluded},occupancyKeys=new Set(placement.occupancy.keys()),markingEntries=!lateMarking&&typeof learner.entries==="function"?learner.entries(placement):new Map(),markingKeys=new Set(markingEntries.keys());
     const candidateIds=affectedCandidateIds(occupancyKeys,markingKeys),pointKeys=new Set(occupancyKeys),incidentByPoint=new Map();candidateIds.add(placement.id);
     const incidencePointsToRecheck = new Set();
     if (requireEdgeSharing) for (const edge of boundaryEdgesFor(placement)) {
@@ -1075,6 +1094,15 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
     memoExcluded = delta.memoExcluded;
     for(const [key,option] of delta.points){if(option)frontierGraph.set(key,option);else frontierGraph.delete(key);}
     for(const [candidateId,legal] of delta.candidates){if(legal===undefined)candidateLegal.delete(candidateId);else candidateLegal.set(candidateId,legal);}
+    for(const id of delta.newIncidences??[]){
+      const incidence=candidateIncidence.get(id);
+      for(const [keys,index] of [[incidence.occupancyKeys,candidatesByOccupancy],[incidence.markingKeys,candidatesByMarking]]){
+        for(const key of keys){
+          const ids=index.get(key);ids.delete(id);if(!ids.size)index.delete(key);
+        }
+      }
+      candidateIncidence.delete(id);
+    }
   };
   const graphNeedsGlobalPlacementUpdate=()=>learner instanceof OnlineA2Marking&&!learner.fixedLive;
   const updateGraphAfterPlacement=placement=>{
