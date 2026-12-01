@@ -1756,14 +1756,16 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
 
   const {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking}=E;
   // GCTS learns online from an initially empty marking; no frozen model is loaded.
-  const sets={turtle:['turtle'],hat:['hat'],mixed:['turtle','hat']};
   const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
   function label(text,el){const l=mk('label');Object.assign(l.style,{display:'inline-flex',alignItems:'center',gap:'5px',font:'13px system-ui'});l.append(document.createTextNode(text),el);return l;}
-  function dropdown(options,initial){const el=mk('select');for(const [value,text] of options)el.append(mk('option',{value,textContent:text}));el.value=initial;Object.assign(el.style,{display:'block',width:'100%',minWidth:'0',boxSizing:'border-box',margin:'0'});return el;}
-  const set=dropdown([['hat','Hats'],['turtle','Turtles'],['mixed','Both']],'turtle');
+  const hats=mk('input',{type:'checkbox'});
+  const turtles=mk('input',{type:'checkbox',checked:true});
+  const tileChoices=line(label('Hats',hats),label('Turtles',turtles));
+  tileChoices.setAttribute('role','group');
+  tileChoices.setAttribute('aria-label','Tile with');
+  const allowedTiles=()=>[...(turtles.checked?['turtle']:[]),...(hats.checked?['hat']:[])];
   const remove=mk('button',{type:'button',title:'Delete selected tile',textContent:'🗑'});
   remove.setAttribute('aria-label','Delete selected tile');
-  const flip=mk('button',{textContent:'Flip'});
   const palette=line();
   const seedButtons=[];
   const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['constant','Rank 3 constant'],['alternating','Rank 3 wave'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
@@ -1782,14 +1784,15 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   const seedSummary=mk('summary',{textContent:'Add new tiles'});
   Object.assign(seedSummary.style,{cursor:'pointer',fontWeight:'600',listStyle:'revert',display:'list-item',padding:'3px 0'});
   const seedBody=mk('div');Object.assign(seedBody.style,{display:'flex',flexDirection:'column',alignItems:'stretch',gap:'6px',paddingTop:'7px'});
-  seedBody.append(palette,line(remove,flip));
+  seedBody.append(palette,line(remove));
   seedControls.append(seedSummary,seedBody);
-  seedControls.addEventListener('toggle',()=>{if(seedControls.open&&!editing)toEdit();if(typeof editing!=='undefined')hint.style.display=editing&&seedControls.open?'block':'none';});
+  seedControls.addEventListener('toggle',()=>{hint.style.display=editing&&seedControls.open?'block':'none';});
   // Explicit widths prevent inherited notebook button and label styles from wrapping into columns.
   for(const el of [start,reset,fit])Object.assign(el.style,{width:'100%',boxSizing:'border-box',margin:'0'});
-  ui.append(seedControls,group('Tile with',set),group('Marking',rule),label('Extent',extent),label('Show markings',marks),start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
+  ui.append(seedControls,group('Tile with',tileChoices),group('Marking',rule),label('Extent',extent),label('Show markings',marks),start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
   for(const el of ui.children){el.style.flex='0 0 auto';el.style.maxWidth='100%';el.style.boxSizing='border-box';}
-  set.setAttribute('aria-label','Tile with');rule.setAttribute('aria-label','Marking');
+  rule.setAttribute('aria-label','Marking');
+  let continuedPatch=false;
   let showPointValues=false;
   let W=1,HH=1,scale=24,cx=0,cy=0,dpr=1,patch=[],ghost=null,marking=null,job=null,running=false,finished=false,nodes=0,backtracks=0,message='',autoFit=true, manualPatch=[], selected=-1, editing=true;
   const project=([x,y,z])=>[(z-x)/Math.sqrt(2),(2*y-x-z)/Math.sqrt(6)];
@@ -1818,7 +1821,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     brush.closePath();brush.fillStyle=colors[tile];brush.fill();brush.strokeStyle='#344454';brush.lineWidth=2;brush.stroke();
     b.append(icon);b.onclick=()=>addSeed(tile);palette.append(b);seedButtons.push(b);
   }
-  function seed(tile=sets[set.value][0],translation=[0,0,0]){return {tile,orientation:orientations[tile][0],translation,generation:0};}
+  function seed(tile=allowedTiles()[0]??'turtle',translation=[0,0,0]){return {tile,orientation:orientations[tile][0],translation,generation:0};}
   function snap(x,y){const q=-x/Math.sqrt(2)-y/Math.sqrt(6),r=2*y/Math.sqrt(6),z=-q-r;const f=[q,r,z],a=f.map(Math.round);let k=0;for(let i=1;i<3;i++)if(Math.abs(a[i]-f[i])>Math.abs(a[k]-f[k]))k=i;a[k]-=a.reduce((u,v)=>u+v,0);return a;}
   function world(x,y){return [cx+(x-W/2)/scale,cy+(y-HH/2)/scale];}
   function validateSeed(checkMarks=true){const sums=new Map(),ms=new Map();for(const p of manualPatch){for(const v of p.orientation.occupancy.values()){const k=a2Add(v.point,p.translation).join(',');const n=(sums.get(k)||0)+v.weight;if(n>12)return 'Seed tiles overlap';sums.set(k,n);}if(checkMarks&&marking?.entries){for(const [k,v] of marking.entries(p)){if(ms.has(k)&&ms.get(k)!==v)return 'Seed markings disagree';ms.set(k,v);}}}return '';}
@@ -1827,10 +1830,21 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
       const v=[1,-1,0],w=[-v[1],-v[2],-v[0]],u2=project(v),w2=project(w),cos=(u2[0]*w2[0]+u2[1]*w2[1])/2,sin=(u2[0]*w2[1]-u2[1]*w2[0])/2;
       translation=snap(px+cos*dx-sin*dy,py+sin*dx+cos*dy);}
       manualPatch[selected]={...p,orientation:o,translation};refreshEdit();}}
-  function hit(x,y){for(let i=manualPatch.length-1;i>=0;i--){path(manualPatch[i]);if(ctx.isPointInPath(x*dpr,y*dpr))return i;}return -1;}
+  function hit(x,y){for(let i=manualPatch.length-1;i>=0;i--){path(manualPatch[i]);if(!manualPatch[i].automatic && ctx.isPointInPath(x*dpr,y*dpr))return i;}return -1;}
   function toEdit(){cancel();editing=true;seedControls.open=true;finished=false;nodes=backtracks=0;marking=makeMarking();refreshEdit();}
 
-  const activeTiles=()=>[...new Set([...sets[set.value],...manualPatch.map(p=>p.tile).filter(t=>t==='hat'||t==='turtle')])];
+  function editCurrentPatch(){
+    if(editing)return;
+    // Existing placements become the fixed prefix of the edited search.
+    // Only hand-placed pieces remain selectable and outlined.
+    manualPatch=patch.map((p,i)=>({
+      tile:p.tile,orientation:p.orientation,translation:[...p.translation],generation:p.generation,
+      automatic:i>=manualPatch.length || !!manualPatch[i].automatic
+    }));
+    cancel();
+    editing=true;finished=false;continuedPatch=true;selected=-1;
+  }
+  const activeTiles=()=>[...new Set([...allowedTiles(),...manualPatch.map(p=>p.tile).filter(t=>t==='hat'||t==='turtle')])];
   const seedOutlines=()=>Object.fromEntries(manualPatch.map(p=>[p.tile,outlines[p.tile]]));
   function options(){extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';}
   function markingExtent(){return Math.max(0,Math.min(9,Math.trunc(Number(extent.value)||0)));}
@@ -1900,9 +1914,11 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
       }
       ctx.lineCap='butt';
     }
-    // Draw the exterior boundary of the entire initial patch above all tiles.
-    const boundary=new Map();for(const p of manualPatch)for(const e of E.polygonBoundaryEdges(loop(p))){const n=(boundary.get(e.key)||0)+e.direction;if(n)boundary.set(e.key,n);else boundary.delete(e.key);}
-    ctx.beginPath();for(const k of boundary.keys()){const [a,b]=k.split('|').map(x=>screen(x.split(',').map(Number)));ctx.moveTo(...a);ctx.lineTo(...b);}ctx.strokeStyle='#172e4a';ctx.lineWidth=Math.min(3,Math.max(.8,scale*.13));ctx.stroke();
+    ctx.strokeStyle='#172e4a';ctx.lineWidth=Math.max(2,Math.min(3,scale*.13));
+    for(const p of manualPatch){
+      if(p.automatic)continue;
+      path(p);ctx.stroke();
+    }
     if(ghost){path(ghost);ctx.fillStyle='rgba(230,90,70,.25)';ctx.fill();ctx.strokeStyle='#d34838';ctx.lineWidth=2;ctx.stroke();}
     if(rule.value==='gcts')marks.title='Certified forbidden placement anchors for the most recent tile ('+(marking?.certificates?.size??0)+' learned pair rules)';else marks.title='Show tile marking';
     const counts=new Map();
@@ -1911,20 +1927,21 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished&&message!=='search ended'?message:'';
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
-  function button(){if(!editing)seedControls.open=false;hint.style.display=editing&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=!editing;remove.disabled=flip.disabled=!editing||selected<0;start.textContent=running?'Pause':finished?'Start again':job?'Resume':'Start tiling';start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
+  function button(){hint.style.display=editing&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!editing||selected<0;start.textContent=running?'Pause':finished?'Start again':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
   function cancel(){if(job){job.token.stop=true;job.wake?.();job=null;}running=false;}
-  function clear(){cancel();finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;extent.disabled=rule.value==='none';marks.disabled=rule.value==='none';manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
+  function clear(){cancel();continuedPatch=false;finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;extent.disabled=rule.value==='none';marks.disabled=rule.value==='none';manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;}running=true;button();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=sets[set.value];
+  async function begin(){if(finished)toEdit();if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;seedControls.open=false;}running=true;button();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=allowedTiles();
     marking=makeMarking();patch=initial.slice();ghost=null;draw();
     const wait=async()=>{while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;if(!current.token.stop)await sleep(1000/Number(speed.value));while(!running&&!current.token.stop)await new Promise(r=>current.wake=r);current.wake=null;};
     try{await solveA2Tiling({boundary:makeHexBoundary(220),initialPlacements:initial,tiles,customTiles:seedOutlines(),allowReflections:true,fixedInitialPlacements:true,completePointGrowth:true,maximize:true,targetPlacements:1000,nodeLimit:1000000,marking,markingStagnationNodes:rule.value==='gcts'?Infinity:1200,branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,stopToken:current.token,waitForSearchDemand:wait,onEvent:e=>{if(job!==current)return;nodes=e.nodes;backtracks=e.backtracks;if(['start','placement','backtrack','fail','learn','finished'].includes(e.type)){patch=e.placements;ghost=e.type==='backtrack'?e.removed:null;message=e.type==='backtrack'?'backtracking':e.type==='fail'?'dead frontier':e.type==='learn'?'learned marking':e.forced?'forced move':'growing';if(autoFit)fitPatch();draw();}}});if(job===current){finished=true;message='search ended';}}
     catch(error){if(job===current){finished=true;message=error.message;}}
     finally{if(job===current){job=null;running=false;button();draw();}}
   }
-  start.onclick=()=>{if(running){running=false;button();}else begin();};reset.onclick=clear;flip.onclick=()=>transformTile(true);remove.onclick=()=>{if(editing&&selected>=0){manualPatch.splice(selected,1);selected=-1;refreshEdit();}};
+  start.onclick=()=>{if(running){running=false;button();}else begin();};reset.onclick=clear;remove.onclick=()=>{if(editing&&selected>=0){manualPatch.splice(selected,1);selected=-1;refreshEdit();}};
   function addSeed(tile){
-    if(!editing)return;
+    if(running)return;
+    editCurrentPatch();
     let placement=seed(tile,snap(cx,cy));
     const sums=new Map();
     for(const placed of manualPatch){
@@ -1940,11 +1957,19 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     while(occupied(placement.translation)){
       placement=seed(tile,a2Add(placement.translation,[1,-1,0]));
     }
+    if(continuedPatch)placement.generation=1+Math.max(0,...manualPatch.map(p=>p.generation||0));
     manualPatch.push(placement);
     selected=manualPatch.length-1;
     refreshEdit();fitPatch();draw();
   }
-  fit.onclick=()=>{autoFit=true;fitPatch();draw();};set.onchange=()=>{options();toEdit();};rule.onchange=extent.onchange=()=>{extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';toEdit();}; extent.oninput=()=>{if(editing)refreshEdit();else toEdit();};marks.onchange=grid.onchange=draw;
+  fit.onclick=()=>{autoFit=true;fitPatch();draw();};
+  hats.onchange=turtles.onchange=()=>{
+    const wasRunning=running;
+    editCurrentPatch();
+    refreshEdit();
+    if(wasRunning && allowedTiles().length)begin();
+  };
+  rule.onchange=extent.onchange=()=>{extent.disabled=rule.value==='none'||rule.value==='gcts';marks.disabled=rule.value==='none';toEdit();}; extent.oninput=()=>{if(editing)refreshEdit();else toEdit();};marks.onchange=grid.onchange=draw;
   let drag=null;
   function local(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
   canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!editing)return;selected=hit(...local(e));if(selected>=0)transformTile(true);});
@@ -1956,14 +1981,14 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   window.gctsArticleDemo={
     stage(name){
       showPointValues=name==='tile';
-      set.value='turtle';
+      turtles.checked=true;hats.checked=false;
       rule.value=({intro:'constant',tile:'constant',tiling:'none',marking:'rank1',markings:'constant',markedTiling:'constant',learning:'gcts'})[name];
       marks.checked=rule.value!=='none';extent.value='1';clear();fitPatch();draw();
       if(['tiling','markedTiling','learning'].includes(name))begin();
     },
     pause(){if(running){running=false;button();}}
   };
-  ui.addEventListener('pointerdown',()=>{if(showPointValues){showPointValues=false;draw();}});
+  ui.addEventListener('pointerdown',event=>{if(showPointValues&&!seedSummary.contains(event.target)){showPointValues=false;draw();}});
   options();clear();new ResizeObserver(resize).observe(area);resize();fitPatch();scale=Math.min(scale,24);draw();
   window.addEventListener('pagehide',cancel,{once:true});
 })();
