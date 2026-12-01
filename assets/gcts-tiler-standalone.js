@@ -1834,7 +1834,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   for(const el of ui.children){el.style.flex='0 0 auto';el.style.maxWidth='100%';el.style.boxSizing='border-box';}
   rule.setAttribute('aria-label','Marking');
   let continuedPatch=false,nextCoronaPause=3;
-  let showPointValues=false;
+  let countedPatch,completedCoronas=0;
   let W=1,HH=1,scale=24,cx=0,cy=0,dpr=1,patch=[],ghost=null,marking=null,job=null,running=false,finished=false,nodes=0,backtracks=0,message='',autoFit=true, manualPatch=[], selected=-1, editing=true;
   const project=([x,y,z])=>[(z-x)/Math.sqrt(2),(2*y-x-z)/Math.sqrt(6)];
   const screen=p=>{const [x,y]=project(p);return [W/2+(x-cx)*scale,HH/2+(y-cy)*scale];};
@@ -1862,7 +1862,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     brush.closePath();brush.fillStyle=colors[tile];brush.fill();brush.strokeStyle='#344454';brush.lineWidth=2;brush.stroke();
     b.append(icon);b.onclick=()=>addSeed(tile);palette.append(b);seedButtons.push(b);
   }
-  function seed(tile=allowedTiles()[0]??'turtle',translation=[0,0,0]){return {tile,orientation:orientations[tile][0],translation,generation:0};}
+  function seed(tile=allowedTiles()[0]??'turtle',translation=[0,0,0]){return {tile,orientation:orientations[tile][0],translation,generation:0,automatic:false};}
   function snap(x,y){const q=-x/Math.sqrt(2)-y/Math.sqrt(6),r=2*y/Math.sqrt(6),z=-q-r;const f=[q,r,z],a=f.map(Math.round);let k=0;for(let i=1;i<3;i++)if(Math.abs(a[i]-f[i])>Math.abs(a[k]-f[k]))k=i;a[k]-=a.reduce((u,v)=>u+v,0);return a;}
   function world(x,y){return [cx+(x-W/2)/scale,cy+(y-HH/2)/scale];}
   function validateSeed(checkMarks=true){const sums=new Map(),ms=new Map();for(const p of manualPatch){for(const v of p.orientation.occupancy.values()){const k=a2Add(v.point,p.translation).join(',');const n=(sums.get(k)||0)+v.weight;if(n>12)return 'Seed tiles overlap';sums.set(k,n);}if(checkMarks&&marking?.entries){for(const [k,v] of marking.entries(p)){if(ms.has(k)&&ms.get(k)!==v)return 'Seed markings disagree';ms.set(k,v);}}}return '';}
@@ -2006,14 +2006,6 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HH);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HH);
     if(grid.checked&&scale>4){const radius=Math.ceil((Math.hypot(W,HH)/2)/scale)+3;const q0=Math.round(-cx/Math.sqrt(2)-cy/Math.sqrt(6)),r0=Math.round(2*cy/Math.sqrt(6));ctx.strokeStyle='#e6e8eb';ctx.lineWidth=.65;ctx.beginPath();for(let q=q0-radius;q<=q0+radius;q++)for(let r=r0-radius;r<=r0+radius;r++){const p=[q,r,-q-r],a=screen(p);if(a[0]<-scale*2||a[0]>W+scale*2||a[1]<-scale*2||a[1]>HH+scale*2)continue;for(const v of [[1,-1,0],[1,0,-1],[0,1,-1]]){const b=screen(a2Add(p,v));ctx.moveTo(...a);ctx.lineTo(...b);}}ctx.stroke();}
     for(const [i,p] of patch.entries()){path(p);const reflected=parity(p.orientation.symmetry.permutation)<0;ctx.fillStyle=p.tile==='hat'?(reflected?'#f1b684':'#f5d79a'):p.tile==='turtle'?(reflected?'#86afdc':'#b6d4ef'):colors[p.tile];ctx.fill();ctx.strokeStyle=editing&&i===selected?'#175fba':'#344454';ctx.lineWidth=editing&&i===selected?2.5:1;ctx.stroke();}
-    if(showPointValues && patch.length===1){
-      const p=patch[0];
-      ctx.font='bold 12px system-ui';ctx.fillStyle='#172e4a';ctx.strokeStyle='white';ctx.lineWidth=3;
-      for(const v of p.orientation.occupancy.values()){
-        const [x,y]=screen(a2Add(v.point,p.translation)),value=String(v.weight);
-        ctx.strokeText(value,x+3,y-3);ctx.fillText(value,x+3,y-3);
-      }
-    }
     if(marks.checked){
       const field=displayedMarking();
       ctx.lineCap='butt';ctx.lineWidth=Math.max(1,Math.min(2.8,scale*.095));
@@ -2057,37 +2049,55 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     }
     if(ghost){path(ghost);ctx.fillStyle='rgba(230,90,70,.25)';ctx.fill();ctx.strokeStyle='#d34838';ctx.lineWidth=2;ctx.stroke();}
     if(overlay.value==='gcts')marks.title='Certified forbidden placement anchors for the most recent tile ('+(marking?.certificates?.size??0)+' learned pair rules)';else marks.title='Show tile marking';
+    if(countedPatch!==patch){
+      completedCoronas=countCoronas(patch);
+      countedPatch=patch;
+    }
     const counts=new Map();
-    for(const p of patch)counts.set(p.tile,(counts.get(p.tile)||0)+1);
-    const names=[...counts].map(([t,n])=>n+' '+t+(n===1?'':'s'));
-    status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished||(!running&&(message.startsWith('Corona ')||message.startsWith('Canvas limit:')))?message:'';
+    for(const p of patch)if(p.automatic!==false)counts.set(p.tile,(counts.get(p.tile)||0)+1);
+    if(!counts.size){
+      const tiles=allowedTiles();
+      counts.set(tiles.length===1?tiles[0]:'tile',0);
+    }
+    const names=[...counts].map(([tile,n])=>n+' '+tile+(n===1?'':'s'));
+    names.push(completedCoronas+' '+(completedCoronas===1?'corona':'coronas'));
+    status.textContent=names.join(' · ');
+    notice.textContent=/^(Seed |Add a seed)/.test(message)||finished||(!running&&(message.startsWith('Corona ')||message.startsWith('Canvas limit:')))?message:'';
     updateHover();
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
   function button(){hint.style.display=!running&&seedControls.open?'block':'none';for(const b of seedButtons)b.disabled=running;remove.disabled=!canSelect(selected);start.textContent=running?'Pause':finished?'Restart from seed':(job||continuedPatch)?'Resume':'Start tiling';start.disabled=!running&&!allowedTiles().length;start.style.background=running?'#d9534f':'#4a90d9';start.style.color='#fff';}
   function cancel(){if(job){job.token.stop=true;job.wake?.();job=null;}running=false;}
   function clear(){cancel();continuedPatch=false;nextCoronaPause=3;finished=false;editing=true;seedControls.open=true;nodes=backtracks=0;ghost=null;manualPatch=[seed()];options();marking=makeMarking();selected=0;patch=manualPatch.slice();autoFit=false;cx=cy=0;scale=24;refreshEdit();}
-  // Later contacts can shorten a tile's distance from the seed. Check the
-  // actual contact layers before announcing a completed geometric corona.
-  function coronaComplete(placements,depth){
-    const sites=new Map();
-    for(const p of placements)for(const [key,entry] of p.occupancy){
-      if(!sites.has(key))sites.set(key,{weight:0,tiles:[]});
-      const site=sites.get(key);site.weight+=entry.weight;site.tiles.push(p);
-    }
+  // The first contact layer with an unfilled lattice point is the outer
+  // frontier. Its distance from the seed counts the complete inner coronas.
+  function countCoronas(placements){
     let layer=placements.filter(p=>p.generation===0);
-    if(!layer.length)return false;
+    if(!layer.length)return 0;
+    const sites=new Map(),tileSites=new Map();
+    for(const p of placements){
+      const occupied=[];
+      for(const e of p.orientation.occupancy.values()){
+        const key=a2Add(e.point,p.translation).join(',');
+        let site=sites.get(key);
+        if(!site){site={weight:0,tiles:[]};sites.set(key,site);}
+        site.weight+=e.weight;site.tiles.push(p);occupied.push(site);
+      }
+      tileSites.set(p,occupied);
+    }
     const seen=new Set(layer);
-    for(let i=0;i<depth;i++){
+    let complete=0;
+    while(layer.length){
       const next=[];
-      for(const p of layer)for(const key of p.occupancy.keys()){
-        const site=sites.get(key);
-        if(site.weight!==12)return false;
+      for(const p of layer)for(const site of tileSites.get(p)){
+        if(site.weight!==12)return complete;
         for(const neighbor of site.tiles)if(!seen.has(neighbor)){seen.add(neighbor);next.push(neighbor);}
       }
+      if(!next.length)return complete;
+      complete++;
       layer=next;
     }
-    return true;
+    return complete;
   }
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   async function begin(){if(finished){nextCoronaPause=3;toEdit();}if(!job){if(!manualPatch.length){message='Add a seed tile first';draw();return;}const invalid=validateSeed();if(invalid){message=invalid;draw();return;}editing=false;autoFit=true;seedControls.open=false;}running=true;message='';selected=-1;button();draw();if(job){job.wake?.();return;}const current={token:{stop:false},wake:null};job=current;const initial=manualPatch.slice(),tiles=allowedTiles();
@@ -2111,7 +2121,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
         onViableFrontier:async generation=>{
           if(job!==current)return;
           const reasons=[];
-          if(generation!==null && generation>=nextCoronaPause && coronaComplete(patch,nextCoronaPause)){
+          if(generation!==null && generation>=nextCoronaPause && completedCoronas>=nextCoronaPause){
             reasons.push('Corona '+nextCoronaPause+' complete');
             nextCoronaPause+=2;
           }
@@ -2200,7 +2210,6 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=x/old-x/scale;cy+=y/old-y/scale;draw();},{passive:false});
   window.gctsArticleDemo={
     stage(name){
-      showPointValues=name==='tile';
       turtles.checked=true;hats.checked=false;
       rule.value=({intro:'constant',tile:'constant',tiling:'none',marking:'rank1',markings:'constant',markedTiling:'constant',learning:'gcts'})[name];
       followRule();marks.checked=rule.value!=='none';extent.value='1';clear();fitPatch();draw();
@@ -2208,7 +2217,6 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     },
     pause
   };
-  ui.addEventListener('pointerdown',event=>{if(showPointValues&&!seedSummary.contains(event.target)){showPointValues=false;draw();}});
   options();clear();new ResizeObserver(resize).observe(area);resize();fitPatch();scale=Math.min(scale,24);draw();
   window.addEventListener('pagehide',cancel,{once:true});
 })();
