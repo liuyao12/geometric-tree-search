@@ -1936,7 +1936,22 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   }
   function markingExtent(){return Math.max(0,Math.min(9,Math.trunc(Number(extent.value)||0)));}
   function makeMarking(){const tiles=activeTiles(),n=markingExtent();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='alternating')return H.createAlternatingMarking(tiles,n);return new FixedA2Marking(n,{rank:rule.value==='rank1'?1:3,tiles});}
-  function fitPatch(){if(!patch.length)return;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;for(const p of patch)for(const v of loop(p)){const [x,y]=project(v);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}cx=(x0+x1)/2;cy=(y0+y1)/2;scale=Math.max(.25,Math.min(35,(W-45)/Math.max(1,x1-x0),(HH-65)/Math.max(1,y1-y0)));}
+  function patchView(){
+    let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+    for(const p of patch)for(const v of loop(p)){
+      const [x,y]=project(v);
+      left=Math.min(left,x);right=Math.max(right,x);
+      top=Math.min(top,y);bottom=Math.max(bottom,y);
+    }
+    const fittedScale=Math.min((W-45)/Math.max(1,right-left),(HH-65)/Math.max(1,bottom-top));
+    return {x:(left+right)/2,y:(top+bottom)/2,scale:fittedScale};
+  }
+  let fittedView;
+  function fitPatch(){
+    if(!patch.length)return;
+    fittedView=patchView();
+    cx=fittedView.x;cy=fittedView.y;scale=Math.max(.25,Math.min(35,fittedView.scale));
+  }
   function path(p){ctx.beginPath();loop(p).forEach((v,i)=>{const [x,y]=screen(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();}
   const tooltip=mk('div',{hidden:true});
   tooltip.setAttribute('role','tooltip');
@@ -2045,7 +2060,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     const counts=new Map();
     for(const p of patch)counts.set(p.tile,(counts.get(p.tile)||0)+1);
     const names=[...counts].map(([t,n])=>n+' '+t+(n===1?'':'s'));
-    status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished||(!running&&message.startsWith('Corona '))?message:'';
+    status.textContent=patch.length+' '+(patch.length===1?'tile':'tiles')+(names.length?' · '+names.join(' · '):'')+(showPointValues?' · point weights in twelfths':'');notice.textContent=/^(Seed |Add a seed)/.test(message)||finished||(!running&&(message.startsWith('Corona ')||message.startsWith('Canvas limit:')))?message:'';
     updateHover();
   }
   function resize(){const r=area.getBoundingClientRect();W=Math.max(1,r.width);HH=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(HH*dpr);if(autoFit)fitPatch();draw();}
@@ -2094,11 +2109,23 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
         branchPolicy:'oldest-frontier',requireEdgeSharing:true,randomSeed:1,
         stopToken:current.token,waitForSearchDemand:wait,
         onViableFrontier:async generation=>{
-          if(job!==current || generation===null || generation<nextCoronaPause)return;
-          const milestone=nextCoronaPause;
-          if(!coronaComplete(patch,milestone))return;
-          nextCoronaPause=milestone+2;
-          message='Corona '+milestone+' complete';
+          if(job!==current)return;
+          const reasons=[];
+          if(generation!==null && generation>=nextCoronaPause && coronaComplete(patch,nextCoronaPause)){
+            reasons.push('Corona '+nextCoronaPause+' complete');
+            nextCoronaPause+=2;
+          }
+          // One shortest lattice edge measures sqrt(2) in projected coordinates.
+          // Use the whole-patch fit even when the reader is zoomed in.
+          if(!current.screenLimitReached && W>45 && HH>65 && patch.length>1){
+            const view=autoFit?fittedView:patchView();
+            if(view.scale*Math.SQRT2<4){
+              reasons.push('Canvas limit: tile edges would be under 4 px. Resume to keep growing.');
+              current.screenLimitReached=true;
+            }
+          }
+          if(!reasons.length)return;
+          message=reasons.join(' · ');
           pause();
           await current.token.waitIfPaused();
         },
