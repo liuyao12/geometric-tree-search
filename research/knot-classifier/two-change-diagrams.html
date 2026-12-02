@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two crossing changes, fifteen crossings · GCTS</title>
+  <meta name="description" content="A 15-crossing diagram of the knot 13n1587 admits two unknotting changes. An exhaustive census proves that 15 crossings are necessary. Includes diagrams, search controls and replayable certificates.">
+  <meta property="og:title" content="Two crossing changes, fifteen crossings">
+  <meta property="og:description" content="The smallest two-change diagram for 13n1587, with the winning pair marked and the computation available for replay.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/grid-exchange/two-change-1587.png">
+  <meta property="og:image:alt" content="Knot diagram with the two unknotting crossings circled in amber">
+  <meta property="og:url" content="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/two-change-diagrams.html">
+  <link rel="canonical" href="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/two-change-diagrams.html">
+  <link rel="stylesheet" href="two-change-diagrams.css">
+  <script>window.MathJax = {tex: {inlineMath: [['\\(', '\\)']]}, options: {enableMenu: false}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#results">Skip to the results</a>
+  <div class="page">
+    <header>
+      <a class="brand" href="../../">GCTS</a>
+      <nav aria-label="Article navigation">
+        <a href="#results">Results</a>
+        <a href="#search">Search</a>
+        <a href="#verify">Verification</a>
+      </nav>
+    </header>
+    <main>
+      <div class="lead">
+        <div class="lead-copy">
+          <p class="meta">Computational knot theory <span>·</span> <time datetime="2026-12-02">2 December 2026</time></p>
+          <h1>Two crossing changes,<br> <em>fifteen crossings.</em></h1>
+          <p class="standfirst">The knot \(13n_{1587}\) can be unknotted by switching two crossings in a single diagram. The smallest such diagram has exactly \(15\) crossings.</p>
+          <p>Seong-Jin Lee exhibited a diagram of that size and ruled out every minimal, \(13\)-crossing diagram. Our exhaustive computation rules out the remaining possibility at \(14\). <a href="https://arxiv.org/html/2610.25430v1#S5">Lee’s result, §5</a></p>
+          <a class="packet" href="two-change-research-packet.zip" download>Download the verification packet <span>ZIP</span></a>
+        </div>
+        <figure class="diagram">
+          <a href="grid-exchange/two-change-1587.png" aria-label="Open the full-size fifteen-crossing knot diagram">
+            <img src="grid-exchange/two-change-1587.png" width="840" height="840" alt="A fifteen-crossing knot diagram. Amber circles mark a crossing near the top and another just left of centre.">
+          </a>
+          <figcaption>Switch the overpass and underpass at both circles to obtain the unknot. This is the only successful pair among the \(\binom{15}{2}=105\) pairs in this diagram.</figcaption>
+        </figure>
+      </div>
+      <section id="results">
+        <h2>How small can the diagram be?</h2>
+        <div class="section-body">
+          <p>For a prime knot \(K\) with unknotting number \(u(K)\geq 2\), let \(c_2(K)\) be the fewest crossings in a diagram where two distinct switches produce the unknot. Both crossings must be marked on the same diagram. If no such pair exists on any diagram, set \(c_2(K)=\infty\).</p>
+          <table>
+            <caption class="sr-only">Bounds on the size of a two-change diagram</caption>
+            <thead><tr><th scope="col">Knot</th><th scope="col">Diagram size</th><th scope="col">What the computation settles</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">\(13n_{1587}\)</th><td>\(c_2=15\)</td><td>A witness at the first possible size.</td></tr>
+              <tr><th scope="row">\(13n_{3370}\)</th><td>\(15\leq c_2\leq16\)</td><td>A witness at \(16\). The \(15\)-crossing case remains open in this census.</td></tr>
+              <tr><th scope="row">\(10_8\)</th><td>\(c_2=11\)</td><td>One extra crossing suffices for the classical Nakanishi–Bleiler example.</td></tr>
+              <tr><th scope="row">\(11a_{14}\)</th><td>\(c_2\geq15\)</td><td>Every diagram through \(14\) crossings is excluded.</td></tr>
+            </tbody>
+          </table>
+          <h3>Ten open unknotting numbers</h3>
+          <p>For \(10_6\), \(10_{11}\), \(10_{47}\), \(10_{51}\), \(10_{54}\), \(10_{61}\), \(10_{76}\), \(10_{77}\), \(10_{79}\), and \(10_{100}\), the ordinary unknotting number is still either \(2\) or \(3\). Dranowski, Kabkov and Tubbenhauer excluded two switches in every minimal diagram. Our census gives \(c_2\geq15\) for each knot, so a search for a winning pair can begin at \(15\) crossings. <a href="https://github.com/dtubbenhauer/unknot/tree/main/verification/ten_crossing_minimal_diagrams">Earlier minimal-diagram certificates</a></p>
+        </div>
+      </section>
+      <section id="search">
+        <h2>Learning when to add crossings</h2>
+        <div class="section-body">
+          <p>A type II Reidemeister move can add two crossings without changing the knot. The search problem is deciding which additions to explore first. In this experiment, Geometrically Constrained Tree Search (GCTS) learned a <em>marking</em> from short trial searches on \(84\) smaller knots. It grouped insertions by whether the four arc ends lie at distinct crossings and by the change in the number of available triangle moves.</p>
+          <p>During training, an insertion earned credit if a few triangle moves followed by a contraction reached a diagram outside the original set reachable by triangle moves alone. On the unseen knot, the frozen marking deferred insertion types that rarely succeeded. Starting from the diagram alone, the search found a \(17\)-crossing witness. A second pass shortened it to \(15\) and retested crossing pairs.</p>
+          <figure class="comparison">
+            <figcaption>Median diagrams expanded to find a witness on \(13n_{1587}\)</figcaption>
+            <dl>
+              <div><dt>Unmarked</dt><dd><span class="track"><i style="width:100%"></i></span><b>\(1{,}727\)</b></dd></div>
+              <div><dt>Learned marking</dt><dd><span class="track"><i class="learned" style="width:42.04%"></i></span><b>\(726\)</b></dd></div>
+              <div><dt>Random deferral</dt><dd><span class="track"><i style="width:35.09%"></i></span><b>\(606\)</b></dd></div>
+            </dl>
+          </figure>
+          <p>All three policies found a witness on all five seeds using the same breadth-first search and crossing-pair test. Deferring branches reduced the work on this knot. Randomly deferring the same number of insertions gave the lowest median, leaving the predictive value of the geometric features open. <a href="grid-exchange/two-change-1587-controls.json">Per-seed results and certificates</a></p>
+        </div>
+      </section>
+      <section id="census">
+        <h2>Ruling out smaller diagrams</h2>
+        <div class="section-body">
+          <p>The lower bound comes from a separate exhaustive computation. We enumerated \(214{,}527\) prime knot shadows with \(10\) through \(14\) crossings and all \(3{,}113{,}713{,}664\) assignments of overpasses and underpasses on those representatives. Different assignments can describe equivalent diagrams.</p>
+          <p>At \(14\) crossings, \(804\) candidate diagram-and-pair occurrences matched both the Jones polynomial of \(13n_{1587}\) at the start and that of the unknot after the switches. In every case the starting diagram had the wrong HOMFLY polynomial. That eliminates the last possible smaller size. Some of the ten open knots required a stronger test using the homology of five-sheeted covers. <a href="grid-exchange/two-change-shadows-14.json">Fourteen-crossing census</a></p>
+          <details><summary>Why prime shadows suffice</summary>
+            <p>A shadow records the projection before overpasses and underpasses are assigned. Suppose a smallest witness for a prime knot had a circle meeting the shadow twice, with crossings on both sides. Cutting there gives a connected sum. One factor represents the original knot and the other is an unknot. The separating circle survives both switches, so both resulting factors must be unknots. Since the original knot needs at least two changes, both switches must lie in its factor. Discarding the other factor would give a smaller witness. This contradiction leaves only prime shadows to enumerate. <a href="https://users.cecs.anu.edu.au/~bdm/plantri/">plantri</a> · <a href="https://oeis.org/A264759">Independent shadow counts</a></p>
+          </details>
+        </div>
+      </section>
+      <section id="verify">
+        <h2>Replay the evidence</h2>
+        <div class="section-body">
+          <p>The \(13n_{1587}\) certificate starts at the KnotInfo diagram, records \(18\) Reidemeister moves to the diagram above, switches Regina crossings \(7\) and \(14\) (numbered from zero), then records \(17\) moves to a crossing-free circle. <a href="grid-exchange/two-change-short-witnesses.json">Crossing indices and move sequences</a></p>
+          <p>Extract the <a href="two-change-research-packet.zip" download>verification packet</a>. With Python and Regina 7.4.1 installed, run these commands from the extracted directory to check the witnesses and test every pair in the saved diagrams.</p>
+          <pre><code>cd research/knot-classifier/grid-exchange
+python check-two-change.py</code></pre>
+          <p>The packet also contains the reference diagrams, census code, per-size counts, search controls, and full reproduction instructions in <code>two-change-diagrams.md</code>.</p>
+          <p class="sources"><a href="https://arxiv.org/html/2610.25430v1#S5">Lee on the Bernhard–Jablan counterexample</a> · <a href="https://doi.org/10.5209/rev_REMA.1996.v9.n2.17585">Nakanishi on minimal diagrams</a> · <a href="https://knotinfo.org/">KnotInfo</a></p>
+        </div>
+      </section>
+    </main>
+    <footer><a href="../../">Geometrically Constrained Tree Search</a><a href="#top" aria-label="Back to the top of this page">Back to top</a></footer>
+  </div>
+</body>
+</html>
