@@ -63,7 +63,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=corona-count-11'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=seed-switch-lines-13'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -79,7 +79,7 @@
                       </div>
                       <div class="toolbar-row toolbar-toggle-row">
                         <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
-                        <label class="toolbar-toggle mark-extension-control is-disabled" id="turtle-mark-extension-control"><span id="turtle-mark-extension-label">extent</span> <input type="number" id="turtle-mark-extension" min="0" max="9" step="1" value="1" inputmode="numeric" aria-label="Marking extent in lattice steps" disabled>
+                        <label style="display:none" class="toolbar-toggle mark-extension-control is-disabled" id="turtle-mark-extension-control"><span id="turtle-mark-extension-label">extent</span> <input type="number" id="turtle-mark-extension" min="0" max="9" step="1" value="1" inputmode="numeric" aria-label="Marking extent in lattice steps" disabled>
         </label>
                       </div>
                     </div>
