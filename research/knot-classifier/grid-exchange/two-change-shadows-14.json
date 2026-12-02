@@ -1,0 +1,203 @@
+{
+  "crossings": 14,
+  "plantriArgs": [
+    "-qdc2m2a",
+    "16"
+  ],
+  "counts": {
+    "quarticMaps": 393075,
+    "knotShadows": 170692,
+    "sourceResidueMatches": 3658756,
+    "resolutions": 2796617728
+  },
+  "targets": {
+    "10_6": {
+      "exactJonesPairs": 936,
+      "example": {
+        "plantri": "bcde,aeef,aggd,achi,afbb,bejk,cllc,djmm,dnnj,fihk,fjll,gkkg,hnnh,immi",
+        "negativeMask": 538,
+        "flips": [
+          1,
+          2
+        ],
+        "sourceEncoding": "0FX$%&-*/)\"2#$+5'8;(=4609,7.1<3:#\""
+      },
+      "sourceTests": {
+        "homfly": 936
+      }
+    },
+    "10_8": {
+      "exactJonesPairs": 1088252,
+      "example": {
+        "plantri": "bcde,aeef,aggd,acgh,afbb,behi,cjdc,dklf,fljj,giim,hmmn,hnni,jnkk,kmll",
+        "negativeMask": 5989,
+        "flips": [
+          0,
+          1
+        ],
+        "sourceEncoding": "0;C#&$+,/.#'%\"1*(4)79-32=:0<56;8##"
+      },
+      "sourceTests": {
+        "homfly": 124,
+        "same": 1
+      },
+      "witness": {
+        "plantri": "bccd,adde,afga,aebb,bdgf,cehi,cjhe,fgkk,fkll,gmmk,hjih,inni,jnnj,lmml",
+        "negativeMask": 107,
+        "flips": [
+          2,
+          7
+        ],
+        "sourceEncoding": "05_$&%+(.#\"$)/*'057-,6;:1432=<98##"
+      }
+    },
+    "10_11": {
+      "exactJonesPairs": 252,
+      "example": {
+        "plantri": "bcde,afgg,ahid,acje,adjk,bkll,bmmb,cmmi,chln,dnke,ejnf,fnif,ghhg,ilkj",
+        "negativeMask": 797,
+        "flips": [
+          0,
+          4
+        ],
+        "sourceEncoding": "0CT$%+-.#)\"*7468;$':1&=(5<3,/029#\""
+      },
+      "sourceTests": {
+        "homfly": 252
+      }
+    },
+    "10_47": {
+      "exactJonesPairs": 2862,
+      "example": {
+        "plantri": "bccd,adef,agha,aiib,biif,bejk,ckkh,cglm,deed,fmlk,fjgg,hjnn,hnnj,lmml",
+        "negativeMask": 1407,
+        "flips": [
+          1,
+          3
+        ],
+        "sourceEncoding": "0!K$'$+(#03\"-2%7&19:)*6,/.5<=4;8##"
+      },
+      "sourceTests": {
+        "homfly": 2478,
+        "cover5": 384
+      }
+    },
+    "10_51": {
+      "exactJonesPairs": 930,
+      "example": {
+        "plantri": "bcde,afgc,abgd,achh,aiij,bklg,bflc,dmid,ehme,emnk,fjnl,fkng,hnji,jmlk",
+        "negativeMask": 203,
+        "flips": [
+          2,
+          5
+        ],
+        "sourceEncoding": "0U]$$+/,#%'\"329.&8)(0;*:-57=1<64#\""
+      },
+      "sourceTests": {
+        "cover5": 930
+      }
+    },
+    "10_54": {
+      "exactJonesPairs": 272390,
+      "example": {
+        "plantri": "bcdd,aeef,afgh,aiia,bifb,bejc,cjkk,ckll,dmed,fmng,glhg,hknh,innj,jmml",
+        "negativeMask": 283,
+        "flips": [
+          0,
+          7
+        ],
+        "sourceEncoding": "0E\\$&$+*/0#\",2'%5698)(-;1.7=3<4:##"
+      },
+      "sourceTests": {
+        "cover5": 272390
+      }
+    },
+    "10_61": {
+      "exactJonesPairs": 51314,
+      "example": {
+        "plantri": "bccd,adde,affa,aebb,bdgh,cigc,efjk,elmm,fnnj,gilk,gjll,hkkj,hnnh,immi",
+        "negativeMask": 3658,
+        "flips": [
+          0,
+          1
+        ],
+        "sourceEncoding": "0V'$%&+(-\"#$).'34,*8=<925/7610;:#\""
+      },
+      "sourceTests": {
+        "homfly": 51314
+      }
+    },
+    "10_76": {
+      "exactJonesPairs": 0
+    },
+    "10_77": {
+      "exactJonesPairs": 0
+    },
+    "10_79": {
+      "exactJonesPairs": 0
+    },
+    "10_100": {
+      "exactJonesPairs": 148346,
+      "example": {
+        "plantri": "bcde,aeff,aghh,aijk,akfb,bekb,ckjh,cgic,dhlm,dmlg,dgfe,ijnn,innj,lmml",
+        "negativeMask": 50,
+        "flips": [
+          0,
+          2
+        ],
+        "sourceEncoding": "0.`$%&-,10\"2#$7*'6/39:.(+)5<=4;8#\""
+      },
+      "sourceTests": {
+        "homfly": 20682,
+        "cover5": 127664
+      }
+    },
+    "13n_1587": {
+      "exactJonesPairs": 804,
+      "example": {
+        "plantri": "bcdd,aefg,ahhi,aiia,bjkf,bekg,bflh,cglc,cmdd,emnk,ejnf,gnmh,ilnj,jmlk",
+        "negativeMask": 4704,
+        "flips": [
+          1,
+          2
+        ],
+        "sourceEncoding": "0@W#%&+,12#\"476*-$'.)(=:5<0/93;8#\""
+      },
+      "sourceTests": {
+        "homfly": 804
+      }
+    },
+    "11a_14": {
+      "exactJonesPairs": 10592,
+      "example": {
+        "plantri": "bcde,afgc,abgd,achi,aiij,bklg,bflc,dmni,dhee,ennk,fjml,fkmg,hlkn,hmjj",
+        "negativeMask": 5490,
+        "flips": [
+          1,
+          9
+        ],
+        "sourceEncoding": "0.K#%&'./(3\"#56$9,2)+*=<;4-7801:#\""
+      },
+      "sourceTests": {
+        "homfly": 10592
+      }
+    },
+    "13n_3370": {
+      "exactJonesPairs": 2681956,
+      "example": {
+        "plantri": "bccd,adde,afga,aebb,bdgh,ciij,ckke,ejll,fmmf,fhkk,gjjg,hnnh,inni,lmml",
+        "negativeMask": 79,
+        "flips": [
+          5,
+          9
+        ],
+        "sourceEncoding": "0Q_$'$)(#/*\"0%5&+798-,16.4=<32;:##"
+      },
+      "sourceTests": {
+        "shorter": 1949706,
+        "homfly": 732250
+      }
+    }
+  },
+  "knotShadowStreamSha256": "d1b0a82abbb00836416b13ac3166c4e518ac640d247bf736ce80ac7cfd7f4743"
+}
