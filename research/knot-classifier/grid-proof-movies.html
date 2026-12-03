@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five switches undo a connected sum · GCTS grid movies</title>
+<meta name="description" content="Watch five local crossing switches turn the Brittenham–Hermiller connected sum into an unknot. Step through the complete checked grid reduction.">
+<link rel="canonical" href="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/grid-proof-movies.html">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{color-scheme:light;background:#f8f6f0;color:#162f39;font:17px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{max-width:1080px;margin:0 auto;padding:0 30px 64px}header{border-bottom:1px solid #becbc6;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0}a{color:#17685e;text-underline-offset:.18em}header a{text-decoration:none;font-size:.9em}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(36px,6.1vw,65px);margin:34px 0 12px}h2{font-size:clamp(25px,3vw,36px);margin:30px 0 10px}
+p{max-width:76ch;margin:12px 0}.lead{font-size:clamp(17px,2vw,21px);max-width:66ch}.film{margin:25px 0 32px}video{display:block;width:100%;aspect-ratio:5/3;border:1px solid #c5d0c9;background:#f8f6f0}
+.controls,.chapters,.files{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.controls{margin:9px 0}.chapters{margin:14px 0}
+button{font:inherit;font-size:.85em;background:transparent;color:#193b41;border:1px solid #9bafa8;border-radius:5px;padding:5px 9px;cursor:pointer}
+button:hover,button:focus-visible{background:#e4ece6}button:disabled{cursor:default;opacity:.5}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #a33e27;outline-offset:2px}
+.files{margin:12px 0;font-size:.89em;column-gap:22px}.note{color:#4c6267;font-size:.94em}.second{border-top:1px solid #bccbc5;margin-top:30px;padding-top:18px}summary{font:normal clamp(21px,2.8vw,29px) Georgia,serif;cursor:pointer;padding:4px 0}footer{margin-top:30px;border-top:1px solid #bccbc5}.label{font-size:.86em;font-weight:650}.status{font-size:.84em;color:#516469}
+@media(max-width:560px){body{padding:0 14px 40px}header{padding:14px 0}h1{margin-top:25px}.film{margin:18px 0}.chapters{gap:5px}button{min-height:36px}}
+</style>
+</head>
+<body>
+<header><a href="../../">Geometric Constraint Tree Search</a><a href="two-change-diagrams.html">Knot research</a></header>
+<main><h1>Five switches undo a connected sum</h1>
+<p class="lead">The torus knot \(T(2,7)\) and its mirror each need three crossing changes. Tie them together, and five suffice. Watch where the saving happens in a single lattice diagram.</p>
+<section class="film" data-film="sum" aria-label="Connected-sum proof movie">
+<video controls playsinline preload="metadata" aria-label="Five-switch proof with close-ups and a complete grid reduction" src="diagram-size-paper/sum.mp4" poster="diagram-size-paper/sum-poster.png"></video>
+<div class="chapters" aria-label="Connected-sum chapters"></div><div class="controls" hidden></div>
+<div class="files"><a href="diagram-size-paper/sum.mp4" download>Download the movie</a><a href="diagram-size-paper/sum-movie.json">Grid and move list</a></div>
+</section>
+<p>The numbered rings mark five sites on the \(42\)-crossing diagram of \(7_1\mathbin{\#}\overline{7_1}\). At each site the red columns exchange places, changing which strand passes over the other. From about \(0{:}22\) onward, every move preserves knot type. The grid shrinks from \(87\) rows to a single rectangle. When an exchange straddles the boundary, the movie shifts the cut of the toroidal grid and labels the change of view.</p>
+<p>The film replays a certificate derived from Wang and Zhang’s marked diagram. Regina identifies the two summands from the starting diagram and checks each switched diagram. The grid checker replays all \(785\) ordinary moves. The certificate proves \(u(7_1\mathbin{\#}\overline{7_1})\leq 5\). Whether fewer changes suffice is a separate question. <a href="https://annals.math.princeton.edu/2026/204-2/p07">Brittenham and Hermiller</a> · <a href="https://arxiv.org/html/2507.14265v1">Wang and Zhang, Figure 2</a></p>
+<details class="second" id="prime"><summary>A shorter film for \(13n_{1587}\)</summary>
+<p>The two marked switches are the unique successful pair on this \(15\)-crossing diagram. The remaining \(126\) grid moves straighten the unknot.</p>
+<section class="film" data-film="1587" aria-label="Two-change prime knot movie"><video controls playsinline preload="metadata" aria-label="Two-change prime knot proof with close-ups" src="diagram-size-paper/1587.mp4" poster="diagram-size-paper/1587-poster.png"></video>
+<div class="chapters" aria-label="Prime knot chapters"></div><div class="controls" hidden></div>
+<div class="files"><a href="diagram-size-paper/1587.mp4" download>Download the shorter movie</a><a href="diagram-size-paper/1587-movie.json">Grid and move list</a></div></section></details>
+<footer><h2>How small can the starting diagram be?</h2>
+<p>A census through \(15\) crossings gives \(16\leq d_5(7_1\mathbin{\#}\overline{7_1})\leq42\), where \(d_r\) is the least diagram size admitting at most \(r\) switches. For both \(13n_{1587}\) and \(13n_{3370}\), the least size admitting a pair is exactly \(15\).</p>
+<div class="files"><a href="diagram-size-paper/diagram-size.pdf">Read the research draft (PDF)</a><a href="diagram-size-paper/verification.zip" download>Verification code and data (ZIP)</a><a href="diagram-size-paper/tex-source.zip" download>TeX source (ZIP)</a></div></footer>
+</main>
+<script type="module">
+function button(caption,action,parent){
+  const b=document.createElement("button");b.type="button";b.textContent=caption;b.onclick=action;parent.append(b);return b;
+}
+async function setup(film){
+  const video=film.querySelector("video"), row=film.querySelector(".chapters"), control=film.querySelector(".controls");
+  const response=await fetch("diagram-size-paper/"+film.dataset.film+"-chapters.json");
+  if(!response.ok)return;
+  const {chapters,steps}=await response.json();
+  const seek=t=>{video.pause();video.currentTime=t;};
+  for(const c of chapters)button(c.label,()=>seek(c.time+.012),row);
+  const previous=button("← Previous move",()=>{
+    const t=steps.findLast(v=>v<video.currentTime-.06);seek((t??0)+.012);
+  },control);
+  const next=button("Next move →",()=>{
+    const t=steps.find(v=>v>video.currentTime+.06);if(t!==undefined)seek(t+.012);
+  },control);
+  const status=document.createElement("span");status.className="status";control.append(status);
+  function update(){
+    const t=video.currentTime, i=steps.filter(v=>v<=t+.001).length;
+    status.textContent=i?"Move "+i+" of "+steps.length:"Starting diagram";
+    previous.disabled=t<.06;next.disabled=t>=steps.at(-1)-.06;
+  }
+  control.hidden=false;video.addEventListener("timeupdate",update);video.addEventListener("seeked",update);update();
+}
+for(const film of document.querySelectorAll("[data-film]"))setup(film).catch(()=>{});
+if(location.hash==="#prime")document.getElementById("prime").open=true;
+</script>
+</body></html>
