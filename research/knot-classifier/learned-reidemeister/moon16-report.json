@@ -1,0 +1,2593 @@
+{
+  "crossings": 16,
+  "training": {
+    "boards": 192,
+    "crossings": [
+      9,
+      10,
+      11
+    ],
+    "wins": 328,
+    "failures": 27340,
+    "censored": 25,
+    "sha256": "355cfc03580f08327514736b81e6b3d6b766ca288d402d2531a5ce8e2841c78e"
+  },
+  "seeds": [
+    17,
+    37,
+    73,
+    101,
+    149,
+    211,
+    277,
+    353
+  ],
+  "census": {
+    "primeShadows": 4463287,
+    "signings": 292505976832,
+    "modularCandidates": {
+      "8_12": 9199,
+      "8_3": 839
+    },
+    "fullPolynomialCandidates": 0,
+    "signedReplay": {
+      "nearJonesRejections": {
+        "8_3": {
+          "target": 458,
+          "source": 365,
+          "both": 16
+        },
+        "8_12": {
+          "source": 9127,
+          "target": 72
+        }
+      },
+      "candidates": []
+    },
+    "modularFrontierGCTS": {
+      "seed": 17,
+      "targets": {
+        "8_12": {
+          "drawings": 704,
+          "matchingSourceJones": 72,
+          "unmarked": {
+            "nodes": 477202,
+            "leaves": 394240,
+            "hits": 0
+          },
+          "target": {
+            "nodes": 518472,
+            "leaves": 394240,
+            "hits": 0
+          }
+        },
+        "8_3": {
+          "drawings": 503,
+          "matchingSourceJones": 458,
+          "unmarked": {
+            "nodes": 341001,
+            "leaves": 281680,
+            "hits": 0
+          },
+          "target": {
+            "nodes": 374432,
+            "leaves": 281680,
+            "hits": 0
+          }
+        }
+      }
+    },
+    "unpartitionedSHA256": "6e33141e601bfc656a7ae41ba1590d3dc72c9dea1db36de9406a1f5cd4ff05fa"
+  },
+  "controls": {
+    "drawings": 48,
+    "checks": {
+      "positiveEndpoints": 215,
+      "homologyRejections": 3
+    },
+    "all": {
+      "unmarked": {
+        "trials": 384,
+        "total": 73754,
+        "median": 154.5
+      },
+      "geometry": {
+        "trials": 384,
+        "total": 63763,
+        "median": 130.0
+      },
+      "target": {
+        "trials": 384,
+        "total": 45371,
+        "median": 61.0
+      },
+      "wrongTarget": {
+        "trials": 384,
+        "total": 74349,
+        "median": 170.0
+      },
+      "arithmetic": {
+        "trials": 384,
+        "total": 73066,
+        "median": 168.0
+      }
+    },
+    "byTarget": {
+      "6_2": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3962,
+            "median": 234.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 2981,
+            "median": 161.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 3235,
+            "median": 169.0
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 4724,
+            "median": 260.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 3130,
+            "median": 147.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3962,
+            "median": 234.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 2981,
+            "median": 161.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 3235,
+            "median": 169.0
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 4724,
+            "median": 260.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 3130,
+            "median": 147.0
+          }
+        }
+      },
+      "7_3": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 411,
+            "median": 42.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 593,
+            "median": 75.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 85,
+            "median": 11.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 1386,
+            "median": 175.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 179,
+            "median": 18.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 411,
+            "median": 42.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 593,
+            "median": 75.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 85,
+            "median": 11.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 1386,
+            "median": 175.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 179,
+            "median": 18.0
+          }
+        }
+      },
+      "8_16": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1980,
+            "median": 289.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2326,
+            "median": 292.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 2362,
+            "median": 290.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2331,
+            "median": 290.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2573,
+            "median": 301.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1980,
+            "median": 289.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2326,
+            "median": 292.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 2362,
+            "median": 290.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2331,
+            "median": 290.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2573,
+            "median": 301.0
+          }
+        }
+      },
+      "8_17": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 526,
+            "median": 63.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 1758,
+            "median": 184.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 158,
+            "median": 13.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 1595,
+            "median": 183.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 312,
+            "median": 34.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 526,
+            "median": 63.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 1758,
+            "median": 184.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 158,
+            "median": 13.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 1595,
+            "median": 183.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 312,
+            "median": 34.0
+          }
+        }
+      },
+      "8_20": {
+        "drawings": 3,
+        "withWitness": 3,
+        "all": {
+          "unmarked": {
+            "trials": 24,
+            "total": 3901,
+            "median": 126.0
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 3179,
+            "median": 74.0
+          },
+          "target": {
+            "trials": 24,
+            "total": 1189,
+            "median": 44.5
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 4729,
+            "median": 188.5
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 6287,
+            "median": 222.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 24,
+            "total": 3901,
+            "median": 126.0
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 3179,
+            "median": 74.0
+          },
+          "target": {
+            "trials": 24,
+            "total": 1189,
+            "median": 44.5
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 4729,
+            "median": 188.5
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 6287,
+            "median": 222.0
+          }
+        }
+      },
+      "8_8": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3582,
+            "median": 226.0
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 3037,
+            "median": 173.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 882,
+            "median": 44.0
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 3229,
+            "median": 185.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 5136,
+            "median": 299.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3582,
+            "median": 226.0
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 3037,
+            "median": 173.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 882,
+            "median": 44.0
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 3229,
+            "median": 185.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 5136,
+            "median": 299.0
+          }
+        }
+      },
+      "8_9": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1259,
+            "median": 186.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2290,
+            "median": 242.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 427,
+            "median": 48.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2276,
+            "median": 245.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2260,
+            "median": 235.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1259,
+            "median": 186.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2290,
+            "median": 242.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 427,
+            "median": 48.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2276,
+            "median": 245.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2260,
+            "median": 235.0
+          }
+        }
+      },
+      "9_21": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3263,
+            "median": 169.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 663,
+            "median": 35.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 795,
+            "median": 60.0
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 704,
+            "median": 43.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 4599,
+            "median": 272.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3263,
+            "median": 169.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 663,
+            "median": 35.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 795,
+            "median": 60.0
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 704,
+            "median": 43.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 4599,
+            "median": 272.0
+          }
+        }
+      },
+      "9_24": {
+        "drawings": 3,
+        "withWitness": 3,
+        "all": {
+          "unmarked": {
+            "trials": 24,
+            "total": 6138,
+            "median": 224.5
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 5504,
+            "median": 209.5
+          },
+          "target": {
+            "trials": 24,
+            "total": 5660,
+            "median": 189.0
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 7384,
+            "median": 260.0
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 5511,
+            "median": 251.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 24,
+            "total": 6138,
+            "median": 224.5
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 5504,
+            "median": 209.5
+          },
+          "target": {
+            "trials": 24,
+            "total": 5660,
+            "median": 189.0
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 7384,
+            "median": 260.0
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 5511,
+            "median": 251.0
+          }
+        }
+      },
+      "9_33": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1319,
+            "median": 152.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 224,
+            "median": 6.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 549,
+            "median": 52.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 544,
+            "median": 65.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 312,
+            "median": 35.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1319,
+            "median": 152.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 224,
+            "median": 6.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 549,
+            "median": 52.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 544,
+            "median": 65.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 312,
+            "median": 35.5
+          }
+        }
+      },
+      "9_40": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2486,
+            "median": 303.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2273,
+            "median": 196.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 2274,
+            "median": 201.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2271,
+            "median": 217.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 412,
+            "median": 41.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2486,
+            "median": 303.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2273,
+            "median": 196.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 2274,
+            "median": 201.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2271,
+            "median": 217.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 412,
+            "median": 41.5
+          }
+        }
+      },
+      "9_42": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 2738,
+            "median": 131.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 4353,
+            "median": 261.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 1088,
+            "median": 61.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 2633,
+            "median": 149.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 717,
+            "median": 46.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 2738,
+            "median": 131.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 4353,
+            "median": 261.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 1088,
+            "median": 61.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 2633,
+            "median": 149.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 717,
+            "median": 46.0
+          }
+        }
+      },
+      "m5_2": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 1192,
+            "median": 72.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 313,
+            "median": 10.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 672,
+            "median": 20.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 308,
+            "median": 10.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 1479,
+            "median": 101.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 1192,
+            "median": 72.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 313,
+            "median": 10.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 672,
+            "median": 20.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 308,
+            "median": 10.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 1479,
+            "median": 101.5
+          }
+        }
+      },
+      "m6_1": {
+        "drawings": 3,
+        "withWitness": 3,
+        "all": {
+          "unmarked": {
+            "trials": 24,
+            "total": 2205,
+            "median": 75.0
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 3900,
+            "median": 147.0
+          },
+          "target": {
+            "trials": 24,
+            "total": 637,
+            "median": 17.0
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 4066,
+            "median": 158.0
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 4095,
+            "median": 173.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 24,
+            "total": 2205,
+            "median": 75.0
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 3900,
+            "median": 147.0
+          },
+          "target": {
+            "trials": 24,
+            "total": 637,
+            "median": 17.0
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 4066,
+            "median": 158.0
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 4095,
+            "median": 173.0
+          }
+        }
+      },
+      "m7_1": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 2082,
+            "median": 83.0
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 1002,
+            "median": 51.5
+          },
+          "target": {
+            "trials": 16,
+            "total": 771,
+            "median": 43.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 5041,
+            "median": 303.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 5402,
+            "median": 305.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 2082,
+            "median": 83.0
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 1002,
+            "median": 51.5
+          },
+          "target": {
+            "trials": 16,
+            "total": 771,
+            "median": 43.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 5041,
+            "median": 303.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 5402,
+            "median": 305.0
+          }
+        }
+      },
+      "m7_2": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1713,
+            "median": 221.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2377,
+            "median": 275.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 2293,
+            "median": 262.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 474,
+            "median": 54.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2415,
+            "median": 259.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1713,
+            "median": 221.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2377,
+            "median": 275.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 2293,
+            "median": 262.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 474,
+            "median": 54.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2415,
+            "median": 259.0
+          }
+        }
+      },
+      "m7_3": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 859,
+            "median": 96.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 233,
+            "median": 29.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 175,
+            "median": 11.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 272,
+            "median": 26.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 634,
+            "median": 80.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 859,
+            "median": 96.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 233,
+            "median": 29.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 175,
+            "median": 11.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 272,
+            "median": 26.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 634,
+            "median": 80.0
+          }
+        }
+      },
+      "m7_7": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1845,
+            "median": 214.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2440,
+            "median": 290.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 723,
+            "median": 87.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2134,
+            "median": 223.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 335,
+            "median": 29.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1845,
+            "median": 214.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2440,
+            "median": 290.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 723,
+            "median": 87.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2134,
+            "median": 223.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 335,
+            "median": 29.5
+          }
+        }
+      },
+      "m8_16": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1280,
+            "median": 149.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 608,
+            "median": 80.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 602,
+            "median": 74.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 474,
+            "median": 58.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2090,
+            "median": 261.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1280,
+            "median": 149.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 608,
+            "median": 80.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 602,
+            "median": 74.5
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 474,
+            "median": 58.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2090,
+            "median": 261.5
+          }
+        }
+      },
+      "m8_20": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2215,
+            "median": 278.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2723,
+            "median": 339.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 2994,
+            "median": 400.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2939,
+            "median": 336.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 478,
+            "median": 43.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2215,
+            "median": 278.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2723,
+            "median": 339.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 2994,
+            "median": 400.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2939,
+            "median": 336.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 478,
+            "median": 43.5
+          }
+        }
+      },
+      "m8_8": {
+        "drawings": 3,
+        "withWitness": 3,
+        "all": {
+          "unmarked": {
+            "trials": 24,
+            "total": 5933,
+            "median": 188.5
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 3270,
+            "median": 85.0
+          },
+          "target": {
+            "trials": 24,
+            "total": 3142,
+            "median": 59.0
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 3054,
+            "median": 62.0
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 4054,
+            "median": 168.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 24,
+            "total": 5933,
+            "median": 188.5
+          },
+          "geometry": {
+            "trials": 24,
+            "total": 3270,
+            "median": 85.0
+          },
+          "target": {
+            "trials": 24,
+            "total": 3142,
+            "median": 59.0
+          },
+          "wrongTarget": {
+            "trials": 24,
+            "total": 3054,
+            "median": 62.0
+          },
+          "arithmetic": {
+            "trials": 24,
+            "total": 4054,
+            "median": 168.0
+          }
+        }
+      },
+      "m9_11": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3228,
+            "median": 189.0
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 3117,
+            "median": 141.5
+          },
+          "target": {
+            "trials": 16,
+            "total": 1127,
+            "median": 64.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 2941,
+            "median": 134.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 2484,
+            "median": 106.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3228,
+            "median": 189.0
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 3117,
+            "median": 141.5
+          },
+          "target": {
+            "trials": 16,
+            "total": 1127,
+            "median": 64.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 2941,
+            "median": 134.0
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 2484,
+            "median": 106.5
+          }
+        }
+      },
+      "m9_19": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 593,
+            "median": 62.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 232,
+            "median": 24.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 301,
+            "median": 33.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 291,
+            "median": 32.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2010,
+            "median": 262.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 593,
+            "median": 62.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 232,
+            "median": 24.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 301,
+            "median": 33.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 291,
+            "median": 32.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2010,
+            "median": 262.5
+          }
+        }
+      },
+      "m9_21": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2501,
+            "median": 278.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2689,
+            "median": 332.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 535,
+            "median": 70.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2653,
+            "median": 346.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 512,
+            "median": 68.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2501,
+            "median": 278.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 2689,
+            "median": 332.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 535,
+            "median": 70.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2653,
+            "median": 346.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 512,
+            "median": 68.5
+          }
+        }
+      },
+      "m9_24": {
+        "drawings": 4,
+        "withWitness": 4,
+        "all": {
+          "unmarked": {
+            "trials": 32,
+            "total": 7111,
+            "median": 221.5
+          },
+          "geometry": {
+            "trials": 32,
+            "total": 5827,
+            "median": 170.0
+          },
+          "target": {
+            "trials": 32,
+            "total": 8397,
+            "median": 285.0
+          },
+          "wrongTarget": {
+            "trials": 32,
+            "total": 5842,
+            "median": 175.5
+          },
+          "arithmetic": {
+            "trials": 32,
+            "total": 9522,
+            "median": 284.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 32,
+            "total": 7111,
+            "median": 221.5
+          },
+          "geometry": {
+            "trials": 32,
+            "total": 5827,
+            "median": 170.0
+          },
+          "target": {
+            "trials": 32,
+            "total": 8397,
+            "median": 285.0
+          },
+          "wrongTarget": {
+            "trials": 32,
+            "total": 5842,
+            "median": 175.5
+          },
+          "arithmetic": {
+            "trials": 32,
+            "total": 9522,
+            "median": 284.0
+          }
+        }
+      },
+      "m9_37": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 842,
+            "median": 56.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 1832,
+            "median": 217.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 465,
+            "median": 60.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 1737,
+            "median": 196.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 1988,
+            "median": 225.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 842,
+            "median": 56.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 1832,
+            "median": 217.0
+          },
+          "target": {
+            "trials": 8,
+            "total": 465,
+            "median": 60.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 1737,
+            "median": 196.5
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 1988,
+            "median": 225.5
+          }
+        }
+      },
+      "m9_4": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2760,
+            "median": 353.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 569,
+            "median": 79.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 463,
+            "median": 46.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2971,
+            "median": 369.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2999,
+            "median": 396.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 2760,
+            "median": 353.0
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 569,
+            "median": 79.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 463,
+            "median": 46.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2971,
+            "median": 369.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 2999,
+            "median": 396.0
+          }
+        }
+      },
+      "m9_42": {
+        "drawings": 1,
+        "withWitness": 1,
+        "all": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1862,
+            "median": 219.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 465,
+            "median": 44.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 437,
+            "median": 47.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2282,
+            "median": 272.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 355,
+            "median": 41.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 8,
+            "total": 1862,
+            "median": 219.5
+          },
+          "geometry": {
+            "trials": 8,
+            "total": 465,
+            "median": 44.5
+          },
+          "target": {
+            "trials": 8,
+            "total": 437,
+            "median": 47.0
+          },
+          "wrongTarget": {
+            "trials": 8,
+            "total": 2282,
+            "median": 272.0
+          },
+          "arithmetic": {
+            "trials": 8,
+            "total": 355,
+            "median": 41.5
+          }
+        }
+      },
+      "m9_5": {
+        "drawings": 2,
+        "withWitness": 2,
+        "all": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3968,
+            "median": 237.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 2985,
+            "median": 164.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 2933,
+            "median": 157.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 3064,
+            "median": 165.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 786,
+            "median": 41.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 16,
+            "total": 3968,
+            "median": 237.5
+          },
+          "geometry": {
+            "trials": 16,
+            "total": 2985,
+            "median": 164.0
+          },
+          "target": {
+            "trials": 16,
+            "total": 2933,
+            "median": 157.5
+          },
+          "wrongTarget": {
+            "trials": 16,
+            "total": 3064,
+            "median": 165.5
+          },
+          "arithmetic": {
+            "trials": 16,
+            "total": 786,
+            "median": 41.0
+          }
+        }
+      }
+    }
+  },
+  "direct": {
+    "drawings": 1792,
+    "checks": {
+      "positiveEndpoints": 7973
+    },
+    "all": {
+      "unmarked": {
+        "trials": 14336,
+        "total": 5700327,
+        "median": 560.0
+      },
+      "geometry": {
+        "trials": 14336,
+        "total": 5476338,
+        "median": 560.0
+      },
+      "target": {
+        "trials": 14336,
+        "total": 5382591,
+        "median": 560.0
+      },
+      "wrongTarget": {
+        "trials": 14336,
+        "total": 5559030,
+        "median": 560.0
+      },
+      "arithmetic": {
+        "trials": 14336,
+        "total": 5600282,
+        "median": 560.0
+      }
+    },
+    "byTarget": {
+      "4_1": {
+        "drawings": 256,
+        "withWitness": 256,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 75137,
+            "median": 24.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 126506,
+            "median": 35.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 76235,
+            "median": 19.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 146894,
+            "median": 40.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 47000,
+            "median": 13.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 75137,
+            "median": 24.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 126506,
+            "median": 35.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 76235,
+            "median": 19.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 146894,
+            "median": 40.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 47000,
+            "median": 13.0
+          }
+        }
+      },
+      "7_2": {
+        "drawings": 256,
+        "withWitness": 254,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 234359,
+            "median": 83.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 76585,
+            "median": 25.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 67426,
+            "median": 22.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 77871,
+            "median": 25.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 152070,
+            "median": 35.5
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 2032,
+            "total": 225399,
+            "median": 82.0
+          },
+          "geometry": {
+            "trials": 2032,
+            "total": 67625,
+            "median": 24.0
+          },
+          "target": {
+            "trials": 2032,
+            "total": 58466,
+            "median": 22.0
+          },
+          "wrongTarget": {
+            "trials": 2032,
+            "total": 68911,
+            "median": 24.0
+          },
+          "arithmetic": {
+            "trials": 2032,
+            "total": 143110,
+            "median": 35.0
+          }
+        }
+      },
+      "7_3": {
+        "drawings": 256,
+        "withWitness": 93,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 868416,
+            "median": 560.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 781211,
+            "median": 560.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 765006,
+            "median": 560.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 815258,
+            "median": 560.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 917551,
+            "median": 560.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 744,
+            "total": 138176,
+            "median": 149.0
+          },
+          "geometry": {
+            "trials": 744,
+            "total": 50971,
+            "median": 52.0
+          },
+          "target": {
+            "trials": 744,
+            "total": 34766,
+            "median": 36.0
+          },
+          "wrongTarget": {
+            "trials": 744,
+            "total": 85018,
+            "median": 71.5
+          },
+          "arithmetic": {
+            "trials": 744,
+            "total": 187311,
+            "median": 237.5
+          }
+        }
+      },
+      "8_12": {
+        "drawings": 256,
+        "withWitness": 0,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "geometry": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "target": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "wrongTarget": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "arithmetic": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          }
+        }
+      },
+      "8_3": {
+        "drawings": 256,
+        "withWitness": 0,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 1146880,
+            "median": 560.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "geometry": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "target": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "wrongTarget": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          },
+          "arithmetic": {
+            "trials": 0,
+            "total": 0,
+            "median": null
+          }
+        }
+      },
+      "9_19": {
+        "drawings": 256,
+        "withWitness": 9,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 1126260,
+            "median": 560.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 1125418,
+            "median": 560.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 1111135,
+            "median": 560.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 1125184,
+            "median": 560.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 1120954,
+            "median": 560.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 72,
+            "total": 19700,
+            "median": 264.5
+          },
+          "geometry": {
+            "trials": 72,
+            "total": 18858,
+            "median": 236.0
+          },
+          "target": {
+            "trials": 72,
+            "total": 4575,
+            "median": 59.0
+          },
+          "wrongTarget": {
+            "trials": 72,
+            "total": 18624,
+            "median": 241.5
+          },
+          "arithmetic": {
+            "trials": 72,
+            "total": 14394,
+            "median": 163.5
+          }
+        }
+      },
+      "9_5": {
+        "drawings": 256,
+        "withWitness": 20,
+        "all": {
+          "unmarked": {
+            "trials": 2048,
+            "total": 1102395,
+            "median": 560.0
+          },
+          "geometry": {
+            "trials": 2048,
+            "total": 1072858,
+            "median": 560.0
+          },
+          "target": {
+            "trials": 2048,
+            "total": 1069029,
+            "median": 560.0
+          },
+          "wrongTarget": {
+            "trials": 2048,
+            "total": 1100063,
+            "median": 560.0
+          },
+          "arithmetic": {
+            "trials": 2048,
+            "total": 1068947,
+            "median": 560.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 160,
+            "total": 45115,
+            "median": 305.0
+          },
+          "geometry": {
+            "trials": 160,
+            "total": 15578,
+            "median": 77.0
+          },
+          "target": {
+            "trials": 160,
+            "total": 11749,
+            "median": 78.0
+          },
+          "wrongTarget": {
+            "trials": 160,
+            "total": 42783,
+            "median": 221.0
+          },
+          "arithmetic": {
+            "trials": 160,
+            "total": 11667,
+            "median": 73.0
+          }
+        }
+      }
+    }
+  },
+  "conditional": {
+    "drawings": 64,
+    "checks": {
+      "positiveEndpoints": 110
+    },
+    "all": {
+      "unmarked": {
+        "trials": 512,
+        "total": 127951,
+        "median": 231.0
+      },
+      "geometry": {
+        "trials": 512,
+        "total": 147221,
+        "median": 287.5
+      },
+      "target": {
+        "trials": 512,
+        "total": 84963,
+        "median": 106.5
+      },
+      "wrongTarget": {
+        "trials": 512,
+        "total": 92245,
+        "median": 107.0
+      },
+      "arithmetic": {
+        "trials": 512,
+        "total": 135209,
+        "median": 247.5
+      }
+    },
+    "byTarget": {
+      "8_12": {
+        "drawings": 32,
+        "withWitness": 32,
+        "all": {
+          "unmarked": {
+            "trials": 256,
+            "total": 52715,
+            "median": 162.5
+          },
+          "geometry": {
+            "trials": 256,
+            "total": 66520,
+            "median": 248.0
+          },
+          "target": {
+            "trials": 256,
+            "total": 34230,
+            "median": 88.5
+          },
+          "wrongTarget": {
+            "trials": 256,
+            "total": 36544,
+            "median": 77.5
+          },
+          "arithmetic": {
+            "trials": 256,
+            "total": 56711,
+            "median": 206.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 256,
+            "total": 52715,
+            "median": 162.5
+          },
+          "geometry": {
+            "trials": 256,
+            "total": 66520,
+            "median": 248.0
+          },
+          "target": {
+            "trials": 256,
+            "total": 34230,
+            "median": 88.5
+          },
+          "wrongTarget": {
+            "trials": 256,
+            "total": 36544,
+            "median": 77.5
+          },
+          "arithmetic": {
+            "trials": 256,
+            "total": 56711,
+            "median": 206.0
+          }
+        }
+      },
+      "8_3": {
+        "drawings": 32,
+        "withWitness": 32,
+        "all": {
+          "unmarked": {
+            "trials": 256,
+            "total": 75236,
+            "median": 306.5
+          },
+          "geometry": {
+            "trials": 256,
+            "total": 80701,
+            "median": 330.0
+          },
+          "target": {
+            "trials": 256,
+            "total": 50733,
+            "median": 128.5
+          },
+          "wrongTarget": {
+            "trials": 256,
+            "total": 55701,
+            "median": 141.5
+          },
+          "arithmetic": {
+            "trials": 256,
+            "total": 78498,
+            "median": 317.0
+          }
+        },
+        "onWitnessDrawings": {
+          "unmarked": {
+            "trials": 256,
+            "total": 75236,
+            "median": 306.5
+          },
+          "geometry": {
+            "trials": 256,
+            "total": 80701,
+            "median": 330.0
+          },
+          "target": {
+            "trials": 256,
+            "total": 50733,
+            "median": 128.5
+          },
+          "wrongTarget": {
+            "trials": 256,
+            "total": 55701,
+            "median": 141.5
+          },
+          "arithmetic": {
+            "trials": 256,
+            "total": 78498,
+            "median": 317.0
+          }
+        }
+      }
+    }
+  },
+  "controlSavings": {
+    "unmarked": {
+      "savedPercent": 38.48333649700355,
+      "pairWins": 40,
+      "pairTies": 0,
+      "pairedBootstrap95": [
+        23.513735918980696,
+        53.039823316885766
+      ]
+    },
+    "geometry": {
+      "savedPercent": 28.84431410065399,
+      "pairWins": 32,
+      "pairTies": 0,
+      "pairedBootstrap95": [
+        10.61402290126597,
+        44.8235458873546
+      ]
+    },
+    "wrongTarget": {
+      "savedPercent": 38.97564190506934,
+      "pairWins": 29,
+      "pairTies": 0,
+      "pairedBootstrap95": [
+        20.10347527608449,
+        54.925800587532656
+      ]
+    },
+    "arithmetic": {
+      "savedPercent": 37.90408671611968,
+      "pairWins": 30,
+      "pairTies": 0,
+      "pairedBootstrap95": [
+        13.680502056496163,
+        56.707034932644376
+      ]
+    }
+  },
+  "controlTimings": {
+    "seconds": [
+      {
+        "target": 5.354793705000004,
+        "unmarked": 5.501901248999985
+      },
+      {
+        "unmarked": 6.372429047000002,
+        "target": 5.538958168999998
+      },
+      {
+        "target": 5.911980992000011,
+        "unmarked": 6.45965358
+      },
+      {
+        "unmarked": 7.865645081999992,
+        "target": 6.988454584000002
+      },
+      {
+        "target": 5.787069125000023,
+        "unmarked": 6.29379857900002
+      }
+    ],
+    "medians": {
+      "target": 5.787069125000023,
+      "unmarked": 6.372429047000002
+    }
+  },
+  "flatControls": {
+    "control": {
+      "flatUnmarked": {
+        "trials": 384,
+        "total": 65470,
+        "median": 128.0
+      },
+      "flatMarkedQuarter": {
+        "trials": 384,
+        "total": 45195,
+        "median": 60.0
+      },
+      "flatLearnedScore": {
+        "trials": 384,
+        "total": 43554,
+        "median": 97.5
+      }
+    },
+    "conditional": {
+      "flatUnmarked": {
+        "trials": 512,
+        "total": 123755,
+        "median": 229.5
+      },
+      "flatMarkedQuarter": {
+        "trials": 512,
+        "total": 81316,
+        "median": 101.0
+      },
+      "flatLearnedScore": {
+        "trials": 512,
+        "total": 55166,
+        "median": 103.5
+      }
+    }
+  },
+  "fourArmTimings": {
+    "seconds": [
+      {
+        "target": 5.333262910000019,
+        "flatMarkedQuarter": 5.171241004000007,
+        "flatLearnedScore": 4.74853895699999,
+        "unmarked": 5.897632969999988
+      },
+      {
+        "flatMarkedQuarter": 4.887107543000006,
+        "flatLearnedScore": 4.695691787999984,
+        "unmarked": 5.748680497000027,
+        "target": 5.050680465000023
+      },
+      {
+        "flatLearnedScore": 5.216868534000014,
+        "unmarked": 7.081854711000011,
+        "target": 6.185631252999974,
+        "flatMarkedQuarter": 6.408865007999977
+      },
+      {
+        "unmarked": 5.9968112909999824,
+        "target": 5.6253098679999995,
+        "flatMarkedQuarter": 4.9380022509999995,
+        "flatLearnedScore": 5.190383143000026
+      },
+      {
+        "target": 5.746013243999993,
+        "flatMarkedQuarter": 5.792007879000002,
+        "flatLearnedScore": 5.234496373000022,
+        "unmarked": 6.331567572999996
+      }
+    ],
+    "medians": {
+      "flatLearnedScore": 5.190383143000026,
+      "flatMarkedQuarter": 5.171241004000007,
+      "target": 5.6253098679999995,
+      "unmarked": 5.9968112909999824
+    }
+  },
+  "redrawingBetweenSwitches": {
+    "maximumCrossingsPerPrimeProjection": 13,
+    "primeProjections": 43963,
+    "matchedJones": {
+      "8_3": 0,
+      "8_12": 23
+    },
+    "matchingJonesAndHOMFLY": 4,
+    "coverIndices": [
+      5
+    ],
+    "indexFiveCoverCounts": [
+      {
+        "sourceSwitches": 1,
+        "fingerprint": 391681281,
+        "fromSource": [
+          4
+        ],
+        "fromTarget": [
+          3
+        ]
+      },
+      {
+        "sourceSwitches": 1,
+        "fingerprint": 2032566930,
+        "fromSource": [
+          4
+        ],
+        "fromTarget": [
+          3
+        ]
+      },
+      {
+        "sourceSwitches": 2,
+        "fingerprint": 2168461030,
+        "fromSource": [
+          2
+        ],
+        "fromTarget": [
+          1
+        ]
+      },
+      {
+        "sourceSwitches": 2,
+        "fingerprint": 4163334929,
+        "fromSource": [
+          2
+        ],
+        "fromTarget": [
+          1
+        ]
+      }
+    ],
+    "unresolved": 0,
+    "legCounts": {
+      "residueLegs": 3064832,
+      "polynomialAnchorLegs": 3064832
+    }
+  }
+}
