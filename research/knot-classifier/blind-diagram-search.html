@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two detours to the optimal diagram · GCTS knot experiments</title>
+<meta name="description" content="A blind search finds the optimal diagram of 13n4237. Five paired trials test the markings, and a 38-crossing grid movie improves a connected-sum witness.">
+<link rel="canonical" href="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/blind-diagram-search.html">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{color-scheme:light;color:#193540;background:#f8f6f0;font:17px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:0 30px 48px}
+header,footer{border-bottom:1px solid #beccc5;display:flex;gap:14px;justify-content:space-between;padding:18px 0;flex-wrap:wrap}header a{font-size:.9em;text-decoration:none}a{color:#17685c;text-underline-offset:.17em}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(38px,5.8vw,66px);margin:30px 0 12px}h2{font-size:clamp(26px,3.5vw,38px);margin:32px 0 10px}
+p{max-width:76ch;margin:11px 0}.lead{font-size:clamp(18px,2.2vw,23px);max-width:64ch}nav,.files,.chapters,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.files,nav{column-gap:18px;font-size:.91em}
+.sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 10px}.sequence figure{min-width:0;margin:0}.sequence img{width:100%;height:auto;display:block;border:1px solid #c7d3cd;background:white}.sequence figcaption{font-size:.92em;line-height:1.38;margin-top:6px}.sequence strong{display:block}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}th,td{padding:7px;text-align:center;border-bottom:1px solid #c1cec8}th:first-child,td:first-child{text-align:left}thead{background:#e6eee7}td:last-child,th:last-child{font-weight:650;background:#eaf0e8}.scroll{overflow-x:auto}.small{color:#4a6064;font-size:.91em}
+video{width:100%;aspect-ratio:5/3;display:block;border:1px solid #becbc5;margin:15px 0 10px}.chapters{margin:10px 0 6px}button{font:inherit;font-size:.85em;padding:6px 9px;color:inherit;background:#fffdf8;border:1px solid #96aaa0;border-radius:4px;cursor:pointer}button:hover{background:#e5ede7}button:disabled{opacity:.45;cursor:default}.controls{margin:6px 0 12px}.controls span{font-size:.84em;color:#52666b}footer{border:0;border-top:1px solid #beccc5;display:block;margin-top:30px}footer h2{margin-top:0}a:focus-visible,button:focus-visible{outline:2px solid #9c442b;outline-offset:2px}
+@media(max-width:680px){body{padding:0 14px 32px}.sequence{gap:6px}.sequence figcaption{font-size:.8em}th,td{padding:5px 4px;font-size:.88em}h1{margin-top:23px}header{padding:12px 0}.sequence strong{line-height:1.18;margin-bottom:4px}}@media(max-width:420px){.sequence{grid-template-columns:1fr}.sequence figure{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center}.sequence figcaption{font-size:.94em}.sequence figcaption strong{margin-bottom:5px}}
+</style></head><body><header><a href="../../">Geometric Constraint Tree Search</a><a href="fixed-switches.html">Knot proof movies</a></header>
+<main><h1>Two detours to the optimal diagram</h1>
+<p class="lead">Given the catalogue drawing of \(13n_{4237}\), the search found the optimal \(14\)-crossing diagram on every seed. Both arms found it. The unmarked arm usually got there first.</p>
+<nav aria-label="On this page"><a href="#trials">Paired trials</a><a href="#record">The new \(38\)-crossing movie</a><a href="#replay">Replay the experiment</a></nav>
+<div class="sequence">
+<figure><img src="blind-transfer/prime-step-0.png" width="490" height="490" alt="Catalogue knot diagram with two crossings of an overpass circled in green"><figcaption><strong>Catalogue diagram</strong>Lift the green overpass and draw it across two different edges.</figcaption></figure>
+<figure><img src="blind-transfer/prime-step-1.png" width="490" height="490" alt="Intermediate diagram with two crossings of an underpass circled in green"><figcaption><strong>First detour</strong>The size stays at \(13\). Reroute the indicated underpass across three edges.</figcaption></figure>
+<figure><img src="blind-transfer/prime-step-2.png" width="490" height="490" alt="Fourteen-crossing diagram showing the two winning sites as rust-colored circles"><figcaption><strong>Second detour</strong>There are now \(14\) crossings. Switch the two red sites to get the unknot.</figcaption></figure>
+</div>
+<p>An overpass can be lifted above the rest of the drawing and laid back along another simple path with the same ends. An underpass can travel below in the same way. The checker reconstructs each route from the list of edges it crosses. The two switches are discovered by testing the resulting diagram. <a href="fixed-switches.html?film=4237">Watch the switches</a></p>
+<h2 id="trials">Did the markings help?</h2>
+<p>The solver received the unmarked catalogue diagram, a size ceiling and a two-switch goal. It had no access to the census witness, its marked pair or its diagram signature. The learned markings used \(82\) knots of at most \(9\) crossings. On the training knots we recorded which strand detours failed to expose another small drawing. On the test knot the frozen marking deferred a class of these moves. Deferred alternatives were available again later.</p>
+<div class="scroll"><table aria-label="Distinct search expansions before the optimal prime-knot witness"><thead><tr><th>States expanded</th><th>Seed \(17\)</th><th>\(37\)</th><th>\(73\)</th><th>\(101\)</th><th>\(149\)</th><th>Median</th></tr></thead><tbody>
+<tr><th>Unmarked</th><td>\(25\)</td><td>\(39\)</td><td>\(30\)</td><td>\(33\)</td><td>\(35\)</td><td>\(33\)</td></tr>
+<tr><th>Marked</th><td>\(32\)</td><td>\(39\)</td><td>\(31\)</td><td>\(36\)</td><td>\(39\)</td><td>\(36\)</td></tr>
+</tbody></table></div>
+<p>All ten runs found the same signed diagram up to diagram symmetry. The GCTS scheduler ordered the alternatives for a single frontier obligation, choosing the next detour. Both arms used the same diagram queue and endpoint tests. With elementary Reidemeister moves as the search actions, both arms exhausted \(12{,}000\) expansions per seed on this knot. The strand detour made the winning route two steps long. The census from the earlier experiment supplies the lower bound. <a href="fixed-switches.html">Optimality certificate</a> · <a href="https://arxiv.org/html/2609.09861v2#S4.SS3">Lee’s earlier \(18\)-crossing drawing</a></p>
+<p>We also tried to beat our \(17\)-crossing three-switch drawing of \(4_1\mathbin{\#}9_{10}\). Starting from the published unmarked diagram, neither arm found a witness of size at most \(16\) in five runs of \(2{,}400\) detour expansions each. The elementary-move controls also exhausted their budgets. This leaves the minimum open. <a href="fixed-switches.html?film=sum0">Existing witness</a> · <a href="https://arxiv.org/html/2603.07955#S5">Published source diagram</a></p>
+<h2 id="record">Five switches on \(38\) crossings</h2>
+<p class="lead">In the Brittenham–Hermiller example \(7_1\mathbin{\#}\overline{7_1}\), the five sites now fit on \(38\) crossings. Our previous drawing needed \(42\).</p>
+<video controls playsinline preload="metadata" id="movie" src="blind-transfer/torus38.mp4" poster="blind-transfer/torus38-poster.png" aria-label="Five crossing changes on the 38-crossing torus sum followed by all moves to the rectangle"></video>
+<div id="chapters" class="chapters" aria-label="Film chapters"></div><div id="controls" class="controls"></div>
+<div class="files"><a href="blind-transfer/torus38.mp4" download>Download movie</a><a href="blind-transfer/torus38-movie.json">Grid and moves</a><a href="grid-proof-movies.html">Earlier \(42\)-crossing movie</a></div>
+<p>We first explored shortening with the earlier sites available. For the independent replay, we removed all five marks from that starting diagram. A determinant screen considered all \(\binom{42}{5}=850{,}668\) five-sets. It retained \(2{,}937\), and the solver found working sites on the \(476\)th candidate it checked. That recovery step was shared by both arms. Both then shortened the diagram by rerouting strands in ways valid before and after the switches. The torus test also withheld the \(7_1\) summand from training.</p>
+<p>Both arms found \(38\) on every seed, with identical expansion counts of \(6,437,9,11,8\) in seed order. The seed-\(17\) route passes through sizes \(42,41,41,40,38\). A separate \(25\)-move Reidemeister certificate identifies the source as the two stated torus summands. After the five switches, an independent \(68\)-move certificate reaches the unknot. The movie replays the same switches on a grid and all \(525\) ordinary grid moves to a rectangle. The result gives \(d_5(7_1\mathbin{\#}\overline{7_1})\leq38\). Its optimal size is still unknown. <a href="https://arxiv.org/abs/2506.24088">Brittenham and Hermiller</a> · <a href="https://arxiv.org/html/2507.14265v1">Wang and Zhang’s fixed diagram</a></p>
+</main><footer id="replay"><h2>Replay the experiment</h2><p>The package contains the unmarked inputs, frozen markings, all paired runs and the two independent reductions of the record diagram. The catalogue search can run without the comparison signature. The verifier uses that signature after the search to identify the known optimum.</p>
+<div class="files"><a href="blind-transfer/verification.zip" download>Code and certificates (ZIP)</a><a href="blind-transfer/results.json">Paired results (JSON)</a><a href="blind-transfer/torus-38.json">The \(38\)-crossing witness</a></div></footer>
+<script type="module">
+const video=document.getElementById('movie');
+const add=(parent,text,act)=>{const el=document.createElement('button');el.type='button';el.textContent=text;el.onclick=act;parent.append(el);return el};
+async function setup(){
+ const response=await fetch('blind-transfer/torus38-chapters.json');if(!response.ok)return;
+ const {chapters,steps}=await response.json(),row=document.querySelector('#chapters'),ctl=document.querySelector('#controls');
+ const seek=t=>{video.pause();video.currentTime=t+.012};
+ for(const chapter of chapters)add(row,chapter.label,()=>seek(chapter.time));
+ const prev=add(ctl,'← Previous move',()=>seek(steps.findLast(v=>v<video.currentTime-.06)??0));
+ const next=add(ctl,'Next move →',()=>{const t=steps.find(v=>v>video.currentTime+.06);if(t!==undefined)seek(t)});
+ const status=document.createElement('span');ctl.append(status);
+ const update=()=>{const t=video.currentTime,i=steps.filter(v=>v<=t+.001).length;status.textContent=i?'Move '+i+' of '+steps.length:'Starting diagram';prev.disabled=t<.06;next.disabled=t>=steps.at(-1)-.06};
+ video.addEventListener('timeupdate',update);video.addEventListener('seeked',update);update();
+}
+setup().catch(()=>{document.querySelector('#controls').textContent='Use the video controls to seek.'});
+</script></body></html>
