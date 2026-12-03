@@ -1,0 +1,558 @@
+{
+  "census": {
+    "crossings": 14,
+    "counts": {
+      "shadows": 170692,
+      "sourceResidueResolutions": 387805,
+      "resolutions": 2796617728
+    },
+    "pairs": {
+      "8_3": {
+        "residuePairs": 0,
+        "exactJonesPairs": 0
+      },
+      "8_12": {
+        "residuePairs": 30,
+        "exactJonesPairs": 0
+      }
+    },
+    "exactJonesCandidates": [],
+    "oneComponentShadowStreamSHA256": "d1b0a82abbb00836416b13ac3166c4e518ac640d247bf736ce80ac7cfd7f4743",
+    "elapsedSeconds": 85.728,
+    "fieldPrime": 65521,
+    "A": 3,
+    "maxSwitches": 3
+  },
+  "compatibleSigningFrontiers": {
+    "8_3": {
+      "shadows": 6642,
+      "sourceDiagrams": 76152,
+      "unrestrictedSigningPairs": 900028
+    },
+    "8_12": {
+      "shadows": 8942,
+      "sourceDiagrams": 107192,
+      "unrestrictedSigningPairs": 2860412
+    }
+  },
+  "exhaustiveGCTS": {
+    "8_3/unmarked": {
+      "boards": 76152,
+      "leaves": 27719328,
+      "preferredLeaves": 27719328,
+      "nodes": 34506581,
+      "backtracks": 34430429,
+      "reopened": 0,
+      "hits": 0
+    },
+    "8_3/marked": {
+      "boards": 76152,
+      "leaves": 27719328,
+      "preferredLeaves": 10959598,
+      "nodes": 39194209,
+      "backtracks": 39041905,
+      "reopened": 76152,
+      "hits": 0
+    },
+    "8_12/unmarked": {
+      "boards": 107192,
+      "leaves": 39017888,
+      "preferredLeaves": 39017888,
+      "nodes": 48569180,
+      "backtracks": 48461988,
+      "reopened": 0,
+      "hits": 0
+    },
+    "8_12/marked": {
+      "boards": 107192,
+      "leaves": 39017888,
+      "preferredLeaves": 15275334,
+      "nodes": 55160539,
+      "backtracks": 54946155,
+      "reopened": 107192,
+      "hits": 0
+    }
+  },
+  "training": {
+    "boards": 192,
+    "labelledSuccess": 328,
+    "labelledFailure": 27340,
+    "censored": 25,
+    "knots": [
+      "3_1",
+      "5_1",
+      "6_3",
+      "7_4",
+      "7_5",
+      "7_6",
+      "8_1",
+      "8_10",
+      "8_11",
+      "8_13",
+      "8_14",
+      "8_15",
+      "8_19",
+      "8_2",
+      "8_4",
+      "8_5",
+      "8_6",
+      "8_7",
+      "9_10",
+      "9_12",
+      "9_13",
+      "9_14",
+      "9_16",
+      "9_17",
+      "9_18",
+      "9_2",
+      "9_22",
+      "9_23",
+      "9_25",
+      "9_26",
+      "9_28",
+      "9_29",
+      "9_3",
+      "9_30",
+      "9_31",
+      "9_32",
+      "9_34",
+      "9_35",
+      "9_36",
+      "9_38",
+      "9_41",
+      "9_43",
+      "9_44",
+      "9_45",
+      "9_46",
+      "9_47",
+      "9_48",
+      "9_49",
+      "9_7",
+      "9_9"
+    ],
+    "frozenModelSha256": "126daffd86253cdfd866a8e3b6d62cb6df6343e62752ecdddc2689716cae6aa0"
+  },
+  "controls": {
+    "boards": 48,
+    "seeds": [
+      17,
+      37,
+      73,
+      101,
+      149,
+      211,
+      277,
+      353
+    ],
+    "leaves": {
+      "unmarked": {
+        "median": 121.5,
+        "total": 53391,
+        "trials": 384
+      },
+      "marked": {
+        "median": 86.5,
+        "total": 45979,
+        "trials": 384
+      },
+      "sham": {
+        "median": 117.0,
+        "total": 50731,
+        "trials": 384
+      }
+    },
+    "nodes": {
+      "unmarked": {
+        "median": 150.5,
+        "total": 67471,
+        "trials": 384
+      },
+      "marked": {
+        "median": 127.0,
+        "total": 66656,
+        "trials": 384
+      },
+      "sham": {
+        "median": 177.0,
+        "total": 74625,
+        "trials": 384
+      }
+    },
+    "cachedLookupMs": {
+      "unmarked": {
+        "median": 0.05920799999995552,
+        "total": 28.824507999999764,
+        "trials": 384
+      },
+      "marked": {
+        "median": 0.4244170000000054,
+        "total": 179.02774999999997,
+        "trials": 384
+      },
+      "sham": {
+        "median": 0.45979149999996594,
+        "total": 189.42183500000033,
+        "trials": 384
+      }
+    },
+    "liveReginaMs": [
+      {
+        "unmarked": {
+          "median": 4.855832999999961,
+          "total": 2141.688693999999,
+          "trials": 384
+        },
+        "marked": {
+          "median": 3.7896670000000086,
+          "total": 2062.0435490000027,
+          "trials": 384
+        }
+      },
+      {
+        "unmarked": {
+          "median": 4.586333500000137,
+          "total": 2181.651469999998,
+          "trials": 384
+        },
+        "marked": {
+          "median": 3.6370625000001837,
+          "total": 2022.2119979999968,
+          "trials": 384
+        }
+      },
+      {
+        "unmarked": {
+          "median": 4.388874500000043,
+          "total": 1940.0029550000013,
+          "trials": 384
+        },
+        "marked": {
+          "median": 3.3541874999999663,
+          "total": 1946.4556649999986,
+          "trials": 384
+        }
+      },
+      {
+        "unmarked": {
+          "median": 4.491520499999979,
+          "total": 2079.6553249999934,
+          "trials": 384
+        },
+        "marked": {
+          "median": 3.461104500000033,
+          "total": 1961.3938339999959,
+          "trials": 384
+        }
+      },
+      {
+        "unmarked": {
+          "median": 4.790083500000264,
+          "total": 2132.2357880000022,
+          "trials": 384
+        },
+        "marked": {
+          "median": 3.7477080000000456,
+          "total": 2069.039701,
+          "trials": 384
+        }
+      }
+    ],
+    "pairedAnalysis": {
+      "pairWins": 35,
+      "pairLosses": 13,
+      "pairTies": 0,
+      "bootstrapSavingPercent95": [
+        -4.167952436791533,
+        31.006259927123235
+      ]
+    },
+    "certifiedTriples": 165
+  },
+  "sameSourceControls": {
+    "4_1": {
+      "boards": 256,
+      "solved": 236,
+      "certifiedTriples": 3081,
+      "undecidedTriples": 0,
+      "onWitnessBearingDrawings": {
+        "unmarked": {
+          "median": 26.0,
+          "total": 74357,
+          "trials": 1888
+        },
+        "marked": {
+          "median": 29.0,
+          "total": 87696,
+          "trials": 1888
+        },
+        "sham": {
+          "median": 22.0,
+          "total": 64669,
+          "trials": 1888
+        }
+      },
+      "allDrawings": {
+        "unmarked": {
+          "median": 29.0,
+          "total": 132597,
+          "trials": 2048
+        },
+        "marked": {
+          "median": 32.0,
+          "total": 145936,
+          "trials": 2048
+        },
+        "sham": {
+          "median": 25.0,
+          "total": 122909,
+          "trials": 2048
+        }
+      }
+    },
+    "7_2": {
+      "boards": 256,
+      "solved": 207,
+      "certifiedTriples": 902,
+      "undecidedTriples": 0,
+      "onWitnessBearingDrawings": {
+        "unmarked": {
+          "median": 70.0,
+          "total": 148289,
+          "trials": 1656
+        },
+        "marked": {
+          "median": 35.0,
+          "total": 73558,
+          "trials": 1656
+        },
+        "sham": {
+          "median": 64.0,
+          "total": 131200,
+          "trials": 1656
+        }
+      },
+      "allDrawings": {
+        "unmarked": {
+          "median": 96.0,
+          "total": 290977,
+          "trials": 2048
+        },
+        "marked": {
+          "median": 47.0,
+          "total": 216246,
+          "trials": 2048
+        },
+        "sham": {
+          "median": 84.0,
+          "total": 273888,
+          "trials": 2048
+        }
+      }
+    },
+    "7_3": {
+      "boards": 256,
+      "solved": 106,
+      "certifiedTriples": 235,
+      "undecidedTriples": 0,
+      "onWitnessBearingDrawings": {
+        "unmarked": {
+          "median": 139.0,
+          "total": 128144,
+          "trials": 848
+        },
+        "marked": {
+          "median": 64.0,
+          "total": 62218,
+          "trials": 848
+        },
+        "sham": {
+          "median": 127.0,
+          "total": 121428,
+          "trials": 848
+        }
+      },
+      "allDrawings": {
+        "unmarked": {
+          "median": 364.0,
+          "total": 564944,
+          "trials": 2048
+        },
+        "marked": {
+          "median": 364.0,
+          "total": 499018,
+          "trials": 2048
+        },
+        "sham": {
+          "median": 364.0,
+          "total": 558228,
+          "trials": 2048
+        }
+      }
+    },
+    "9_19": {
+      "boards": 256,
+      "solved": 16,
+      "certifiedTriples": 52,
+      "undecidedTriples": 0,
+      "onWitnessBearingDrawings": {
+        "unmarked": {
+          "median": 102.0,
+          "total": 14728,
+          "trials": 128
+        },
+        "marked": {
+          "median": 209.5,
+          "total": 26518,
+          "trials": 128
+        },
+        "sham": {
+          "median": 86.5,
+          "total": 13221,
+          "trials": 128
+        }
+      },
+      "allDrawings": {
+        "unmarked": {
+          "median": 364.0,
+          "total": 713608,
+          "trials": 2048
+        },
+        "marked": {
+          "median": 364.0,
+          "total": 725398,
+          "trials": 2048
+        },
+        "sham": {
+          "median": 364.0,
+          "total": 712101,
+          "trials": 2048
+        }
+      }
+    },
+    "9_5": {
+      "boards": 256,
+      "solved": 4,
+      "certifiedTriples": 4,
+      "undecidedTriples": 0,
+      "onWitnessBearingDrawings": {
+        "unmarked": {
+          "median": 170.5,
+          "total": 5552,
+          "trials": 32
+        },
+        "marked": {
+          "median": 92.5,
+          "total": 2897,
+          "trials": 32
+        },
+        "sham": {
+          "median": 218.5,
+          "total": 5927,
+          "trials": 32
+        }
+      },
+      "allDrawings": {
+        "unmarked": {
+          "median": 364.0,
+          "total": 739376,
+          "trials": 2048
+        },
+        "marked": {
+          "median": 364.0,
+          "total": 736721,
+          "trials": 2048
+        },
+        "sham": {
+          "median": 364.0,
+          "total": 739751,
+          "trials": 2048
+        }
+      }
+    }
+  },
+  "sameSourceReplayedPositiveTriples": 4274,
+  "example": {
+    "sourceName": "8_18",
+    "targetName": "7_3",
+    "sourceSetup": [
+      [
+        "r2up",
+        2,
+        1,
+        1,
+        6,
+        0,
+        0
+      ],
+      [
+        "r3",
+        0,
+        1
+      ],
+      [
+        "r2up",
+        8,
+        1,
+        1,
+        3,
+        0,
+        0
+      ],
+      [
+        "r3",
+        0,
+        1
+      ],
+      [
+        "r3",
+        0,
+        0
+      ],
+      [
+        "r2up",
+        4,
+        1,
+        0,
+        8,
+        0,
+        0
+      ],
+      [
+        "r3",
+        10,
+        0
+      ]
+    ],
+    "canonicalSource": "oabcdefghijbcfklmhnjadekgnimlhfDDblwwwk",
+    "crossings": 14,
+    "sitesZeroBased": [
+      4,
+      12,
+      13
+    ],
+    "switchedCanonical": "oabcdefghbijkdlmefnhaiclmngkjxrxff79Bwo",
+    "targetReductions": [
+      [
+        "r2",
+        11
+      ],
+      [
+        "r3",
+        0,
+        0
+      ],
+      [
+        "r2",
+        1
+      ],
+      [
+        "r2",
+        8
+      ],
+      [
+        "r1",
+        7
+      ]
+    ]
+  }
+}
