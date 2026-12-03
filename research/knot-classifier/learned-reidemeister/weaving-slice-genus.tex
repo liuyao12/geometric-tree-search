@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,tikz}
+\usepackage[letterpaper,margin=.96in]{geometry}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\hypersetup{pdftitle={Bounds on the smooth slice genus of weaving knots}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\cl}[1]{\widehat{#1}}
+\newcommand{\W}{W}
+\newcommand{\gord}{d_{\mathrm G}}
+\newcommand{\paperweb}{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/learned-reidemeister}
+\title{Bounds on the smooth slice genus of weaving knots}
+\author{}
+\date{December 2026}
+\makeatletter
+\renewcommand{\maketitle}{%
+\begin{center}
+{\LARGE \@title\par}
+\ifx\@author\@empty\else\medskip{\large \@author\par}\fi
+\vspace{.7em}
+\@date
+\end{center}}
+\makeatother
+\begin{document}
+\maketitle
+\begin{abstract}
+For a weaving knot \(\W(p,q)\) on an odd number \(p\) of strands we
+construct a smooth surface of genus \((p-1)/2\) in the four-ball,
+independently of the number \(q\) of repeats. On three strands the
+bound is sharp for every even \(q\) coprime to three, and hence determines
+the smooth slice genus of an infinite family in Problem S of Di Prisa
+and \c Savk. For even \(p\) the genus lies between \((q-1)/2\) and
+\((q+p-3)/2\). The construction splits the odd-strand braid into two
+halves. Their closures are orientation-reversed mirrors, with a marked
+return arc that gives a cap even when a half closes to a link. We deduce that the
+figure-eight is the unique weaving knot in the survey's range whose
+smooth slice genus equals its Seifert genus. Finally we determine the
+Gordian distance from \(8_{18}\) to the figure-eight. Both knots have
+slice genus one, yet three crossing changes are necessary and sufficient.
+\end{abstract}
+
+\section{The bounds}
+Write \(B_p\) for the Artin braid group with generators
+\(\sigma_1,\ldots,\sigma_{p-1}\), and let
+\[
+ b_p=\prod_{i=1}^{p-1}\sigma_i^{(-1)^{i+1}},
+ \qquad \W(p,q)=\cl{b_p^q}.
+\]
+The product is read from left to right in increasing index. The
+permutation of \(b_p\) is a \(p\)-cycle, so the closure is a knot
+precisely when \(\gcd(p,q)=1\). We use the parameter range \(p\ge3,\ q\ge2\)
+of Di Prisa and \c Savk \cite{ds}. Their Problem S asks for the smooth
+slice genus \(g_4\), the least genus of a connected, orientable, smoothly
+and properly embedded surface in \(B^4\) bounded by the knot.
+For three strands, Baader, Lewark, Misev
+and Tru\"ol classified closed three-braid knots whose \emph{topological}
+four-genus equals their Seifert genus \cite{blmt}.
+
+\begin{theorem}\label{t:main}
+For every weaving knot in this range,
+\[
+\begin{array}{ll}
+ g_4(\W(p,q))\le (p-1)/2, & p\ \text{odd},\\[2pt]
+ (q-1)/2\le g_4(\W(p,q))\le (q+p-3)/2, & p\ \text{even}.
+\end{array}
+\]
+In particular, \(g_4(\W(3,q))=1\) for every even \(q\) coprime to
+three, and also for \(q\in\{7,11,17,23\}\).
+\end{theorem}
+
+Brandenbursky and K\k{e}dra bounded the smooth four-ball genus of the
+three-strand powers by four \cite[\S4.5]{bk}. Brandenbursky states
+this bound explicitly for these knot closures \cite{brand}. Theorem~\ref{t:main}
+replaces four by one throughout the knot subfamily. Nonsliceness for
+even \(q\) was known \cite{lisca,brand}, and follows directly from
+the determinant calculation below. For
+the four odd parameters it follows from Sartori and from Aceto, Meier,
+Miller, Miller, Park and Stipsicz \cite{sartori,aceto}. The knot
+\(\W(3,5)=10_{123}\) is slice \cite[\S5.8]{ds}. For the remaining odd
+three-strand parameters the upper bound reduces the determination of
+\(g_4\) to the question of sliceness.
+More generally, the boundedness criterion of Brandenbursky and
+K\k{e}dra \cite[Cor.~1.6]{bk} already applies for each fixed odd
+\(p\). The exponent sum of \(b_p\) is zero, and a disk half-turn
+conjugates \(b_p\) to its inverse. The construction below gives an
+explicit surface and the stated dependence on \(p\).
+
+\section{A surface from two marked braid closures}
+For a \(p\)-braid let \(\rho(\sigma_i)=\sigma_{p-i}\). Geometrically
+\(\rho\) rotates a meridional disk by half a turn, with the punctures
+placed symmetrically along a diameter.
+
+\begin{lemma}\label{l:double}
+Let \(p\) be odd, let \(X\) be any \(p\)-braid and put
+\(Y=\rho(X^{-1})\). The closure of \(XY\) bounds a smooth oriented
+surface of Euler characteristic \(2-p\) in \(B^4\). Every component
+of this surface meets the boundary. If \(\cl{XY}\) is a knot, the
+surface is connected and has genus \((p-1)/2\).
+\end{lemma}
+
+\begin{proof}
+Place the braid in an unknotted solid torus about a vertical axis.
+Put \(X\) in one angular half and \(Y\) in the other. A plane through
+the axis, completed by the point at infinity, separates two balls.
+On this sphere the braid meets the two meridional disks at positions
+\(-r_i,+r_i\) along a line, with \(0<r_1<\cdots<r_p\). Join each
+such pair by a semicircle on the sphere as in Figure~\ref{f:bands}.
+The semicircles are disjoint. A narrow untwisted band along one
+semicircle does oriented surgery on the two oppositely directed
+strands piercing the sphere. It puts one return arc in each ball.
+If we perform all \(p\) surgeries, the result is the split union
+\(\cl X\sqcup\cl Y\). Indeed, the return arcs are parallel copies of
+the usual braid closure arcs folded onto the separating sphere.
+This is the braid-product saddle construction. For a related use on
+the square of a braid see Baader and Ishikawa \cite[Fig.~2]{bi}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.69cm,line cap=round]
+  \draw[gray!65] (-3.55,0)--(3.55,0);
+  \foreach \i in {1,3}{
+    \draw[teal!75!black,very thick] (-\i,0) arc[start angle=180,end angle=0,radius=\i];
+  }
+  \draw[gray,densely dashed] (-2,0) arc[start angle=180,end angle=0,radius=2];
+  \foreach \i in {1,2,3}{
+    \fill[white] (-\i,0) circle (3pt);
+    \draw (-\i,0) circle (3pt);
+    \fill (\i,0) circle (2.6pt);
+    \node[below,font=\small] at (-\i,-.12) {\(-r_{\i}\)};
+    \node[below,font=\small] at (\i,-.12) {\(r_{\i}\)};
+  }
+\end{tikzpicture}
+\caption{The separating sphere for three strands. The solid semicircles
+carry oriented bands. The dashed semicircle marks the return arc
+left open on both sides. Open and filled points pierce the sphere in
+opposite directions.}\label{f:bands}
+\end{figure}
+
+Perform just \(p-1\) surgeries, omitting \(j=(p+1)/2\). The separating
+sphere now meets the link in two points. In each ball we see the
+corresponding braid closure cut open on its \(j\)-th return arc.
+Each resulting tangle consists of one proper arc and possibly some
+closed components. The two tangles are mirror images with opposite
+orientations as marked tangles. To see the marking, reflect the
+closed braid parameter by \(\theta\mapsto-\theta\). This reflects
+ambient space and reverses the direction of traversal. Restoring the
+braid orientation gives the inverse word, and preserves the index of
+each return arc. The disk half-turn for \(\rho\) then sends index \(i\)
+to \(p+1-i\), fixing \(j\). Cutting a small trivial arc out of that
+marked component therefore gives the required identification. Its
+position on the component can be moved by isotopy.
+
+Let \(T\subset B^3\) be the cut-open tangle on the first side.
+In \(B^3\times[0,1]\), the surface \(T\times[0,1]\) is a disk from
+the proper arc and one annulus for each circle of \(T\). Its boundary
+in \(\partial(B^3\times[0,1])\) consists of the two marked tangles
+just described, joined at their two endpoints. The orientations on
+the two copies of \(B^3\) are opposite. Thus the product caps the
+result of the surgeries and has Euler characteristic one. Gluing
+the \(p-1\) saddle traces to this cap gives \(\chi=1-(p-1)=2-p\).
+Every saddle attaches to the cylinder on the original boundary link.
+Each component of the cap meets that trace, so every component of
+the glued surface meets the original link. This proves the last
+assertion even when \(\cl X\) has several components.
+\end{proof}
+
+\section{Applying the construction}
+For odd \(p=2r+1\), the signs in one row satisfy
+\(\rho(b_p^{-1})=b_p\) as words. In fact, if \(U\) consists of
+the first \(r\) letters of \(b_p\), its remaining \(r\) letters
+form \(V=\rho(U^{-1})\). For \(q=2k\) take \(X=b_p^k\).
+For \(q=2k+1\) take \(X=b_p^k U\). In the second case
+\(\rho(X^{-1})=V b_p^k\). In both cases,
+\[
+                  b_p^q=X\,\rho(X^{-1}).
+\]
+Lemma~\ref{l:double} proves the odd-strand upper bound. The word
+identity applies for every \(q\), including a power whose closure
+is a link. For example, for \(\W(3,7)\) the first half is
+\(X=(\sigma_1\sigma_2^{-1})^3\sigma_1\). Its permutation is a
+transposition, and its closure has two components. The cap consists of
+a disk and an annulus. Adding the two bands gives the genus-one surface.
+
+For even \(p\), coprimality makes \(q\) odd. Retain the last
+letter \(\sigma_{p-1}^{\pm1}\) of the last row and smooth its
+occurrence in every other row. The \(q-1\) oriented smoothings leave
+a stabilization of \(b_{p-1}^q\). Removing a generator by an oriented
+saddle and removing a Markov stabilization by isotopy are the standard
+braid cobordism operations \cite{feller}. Lemma~\ref{l:double} gives a
+cap of Euler characteristic \(2-(p-1)\) for the resulting link. After
+the \(q-1\) saddles the total characteristic is \(4-p-q\).
+The initial boundary was a knot and every component of the cap
+meets the connected saddle trace. The genus is therefore
+\((p+q-3)/2\), including when \(\gcd(p-1,q)>1\).
+The classical signature has absolute value \(q-1\) for even \(p\)
+\cite[\S6.7]{ds}. The signature bound
+\(\tfrac12|\sigma|\le g_4\) gives the other endpoint.
+For fixed even \(p\), this determines the limiting slope
+\(\lim_{\gcd(p,q)=1,\,q\to\infty}g_4(\W(p,q))/q=1/2\).
+
+For three strands it remains to decide when the upper bound one is
+attained. The determinant is \(L_{2q}-2\), where \(L_j\) is the Lucas
+sequence \(L_0=2,\ L_1=1,\ L_{j+2}=L_{j+1}+L_j\)
+\cite{alsukaiti,ds}. For even \(q\) this is \(L_q^2-4\). Since
+\(L_q\ge3\), it lies strictly between \((L_q-1)^2\) and \(L_q^2\).
+The Fox--Milnor condition makes the determinant of every slice knot
+a square \cite{fm}. This proves equality for even \(q\). The four odd
+values follow from the nonsliceness results cited above and complete
+the proof of Theorem~\ref{t:main}.
+
+\begin{corollary}\label{c:equality}
+In the knot parameter range \(p\ge3,\ q\ge2\), the figure-eight
+\(\W(3,2)\) is the only weaving knot with \(g_4=g_3\). In this case
+\(g_4=u=g_3=1\), where \(u\) is the ordinary unknotting number.
+\end{corollary}
+\begin{proof}
+The Seifert genus is \(g_3=(p-1)(q-1)/2\) \cite[Thm.~E]{ds}.
+For \(q>2\) the odd-strand bound is strictly smaller. For even \(p\)
+the gap between \(g_3\) and our upper bound is \((p-2)(q-2)/2>0\).
+It remains to handle \(q=2\) and odd \(p\ge5\). In the first of the two
+rows smooth every letter beyond \(\sigma_4^{\pm1}\), retaining the
+entire last row. The result destabilizes \(p-5\) times to
+\(\W(5,2)=8_{12}\), of smooth slice genus one \cite[Table~1]{ds}.
+The \(p-5\) saddles give \(g_4(\W(p,2))\le 1+(p-5)/2=(p-3)/2\).
+For \((p,q)=(3,2)\) one crossing change unknots the figure-eight.
+\end{proof}
+This proves the equality clause of Conjecture S in \cite{ds}.
+Its other clause asks whether \(u\le g_3\) for every weaving knot.
+The surfaces used here bound \(g_4\) from above. They leave that
+unknotting-number question open in general.
+
+\section{Gordian distance to the figure-eight}
+The knots \(K=\W(3,4)=8_{18}\) and \(J=\W(3,2)=4_1\) both have smooth
+slice genus one and classical signature zero. Their ordinary Gordian
+distance \(\gord(K,J)\) minimizes crossing changes over all diagrams,
+with arbitrary isotopies between changes. Moon's table gives
+\(2\le\gord(K,J)\le3\) \cite[Appendix C, Table C.1, p.~127]{moon}.
+The Texas Experimental Geometry Lab's Gordian graph also contains a
+three-edge path between these knots \cite{texas}. Tanaka used signed
+crossing restrictions to decide other small-knot distances \cite{tanaka}.
+
+\begin{proposition}\label{p:gordian}
+\(\gord(8_{18},4_1)=3\). The three changes can be made on a single
+eleven-crossing four-braid diagram.
+\end{proposition}
+\begin{proof}
+Take \(\omega=e^{\pi i/3}\). The Jones values are
+\(V_K(\omega)=3\) and \(V_J(\omega)=-1\) \cite[Table~1]{jnp}.
+For a positive-to-negative change the quotient of the initial and
+final values belongs to
+\(\{1,-1,i\sqrt3,i/\sqrt3\}\), with reciprocal possibilities for
+a change in the other direction \cite[Prop.~4.2]{miyazawa}.
+The quotient \(-3\) forces at least two changes. With two changes
+both factors must have modulus \(\sqrt3\). Their product is negative,
+so they must have the same imaginary sign. Both changes would have
+the same direction.
+
+At \(\omega\) the Levine--Tristram signatures vanish by amphichirality.
+The respective nullities are \(2\) and \(0\). For an explicit calculation,
+the reduced Burau matrix of \(b_3\) has determinant one and trace
+\(1-t-t^{-1}\), which vanishes at \(t=\omega\). Thus \(b_3^2\)
+acts by \(-I\) and \(b_3^4\) by \(I\). The reduced fixed-space
+dimension equals the Alexander nullity in this case. The invariant covector
+\((1,t,t^2)\) splits off the constant line in the full three-strand
+coloring representation because \(1+t+t^2\ne0\).
+Equivalently this is the nullity of the Hermitian Seifert form at
+\(\omega\) \cite{conway}. The quantities \(\sigma_\omega+\eta_\omega\)
+and \(\sigma_\omega-\eta_\omega\) therefore go from \((2,-2)\) to
+\((0,0)\). Under crossing changes of a single direction both are monotone
+in the same direction, including at unit Alexander roots
+\cite[Prop.~2.7]{conway}. One would have to decrease and the other
+increase. This rules out two changes.
+
+For the upper bound let \(a,b,c\) denote the successive four-braid
+generators and \(A,B,C\) their inverses. Negatively stabilize
+\((aB)^4\) by appending \(C\), and cut the circular word before its
+last \(B\). The inverse braid relation gives \(BC=CBCb\). We obtain
+the source word and its changed form
+\[
+ C\,\underline B\,C\,b\,\underline a\,B\,a\,\underline B\,a\,B\,a
+ \quad\longmapsto\quad
+ C\,b\,C\,b\, A B a b a B\, a .
+\]
+The middle subword \(ABabaB\) is trivial by \(aba=bab\). The remaining
+\(CbCba\) destabilizes at the single \(a\). Relabelling leaves
+\(BaBa\), a cyclic cut of \((aB)^2\). This gives the claimed diagram.
+\end{proof}
+
+\paragraph{Search and verification.}
+The initial four-braid witness came from Geometrically Constrained Tree
+Search (GCTS), Liu's point-incidence search for compatible placements
+\cite{gcts}. An unmarked run selected a drawing and three distinct
+crossing sites. At seed \(17\) its three-switch pass found sites
+\(0,1,6\) on its \(26\)th triple. The proof above uses a shorter
+algebraic certificate on a different word, with sites \(1,4,7\)
+numbered from zero. Both witnesses replay under the Artin action.
+The genus estimates in Sections~1--3 follow from the band construction.
+
+For comparison, on \(48\) held-out solvable knot pairs with
+sixteen-crossing drawings, a score trained on \(192\) other pairs
+uses the crossing sites and the target Jones polynomial to give the
+top quarter of triples a first pass. Across eight common seeds it
+reduced GCTS's total endpoint tests from \(73{,}754\) to \(45{,}371\).
+A flat list shuffled within the same priority classes took \(45{,}195\)
+tests, and sorting directly by score took \(43{,}554\). These figures
+support transfer of the ranking across knot pairs. The replay files
+include the negative controls, all source drawings and endpoint
+certificates \cite{companion}. Earlier work using learning to select
+unknotting moves includes Applebaum and collaborators \cite{applebaum}.
+
+\paragraph{Open cases.}
+The nonsquare determinant argument gives no obstruction at odd \(q\)
+in the three-strand family. For example, at \(q=5\) the slice disk
+improves our genus-one surface. For even \(p\) the gap between the
+two bounds is \((p-2)/2\), independent of \(q\). Identifying when
+the signature bound is attained would refine the asymptotic formula.
+For Gordian distance, the companion census excludes three switches
+from \(8_{18}\) to either \(8_3\) or \(8_{12}\) on a single drawing
+through sixteen crossings. Their unrestricted distances still lie
+in \(\{3,4\}\) \cite{companion}.
+
+\paragraph{Preparation.}
+OpenAI Codex was used to develop the arguments, run the computational
+checks, and write this manuscript. The geometrical search method
+and its role in the crossing-change calculation are identified above.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\bibitem{aceto} P. Aceto, J. Meier, A. N. Miller, M. Miller, J. Park
+and A. I. Stipsicz, \href{https://doi.org/10.2140/agt.2021.21.3569}{Branched
+covers bounding rational homology balls}, \emph{Algebr. Geom. Topol.}
+\textbf{21} (2021), 3569--3599.
+\bibitem{alsukaiti} M. E. AlSukaiti and N. Chbili,
+\href{https://doi.org/10.1016/j.heliyon.2024.e28945}{Alexander and
+Jones polynomials of weaving \(3\)-braid links and Whitney rank polynomials
+of Lucas lattice}, \emph{Heliyon} \textbf{10} (2024), e28945.
+\bibitem{applebaum} T. Applebaum, S. Blackwell, A. Davies, T. Edlich,
+A. Juh\'asz, M. Lackenby, N. Toma\v{s}ev and D. Zheng,
+\href{https://doi.org/10.1080/10586458.2025.2542174}{The unknotting
+number, hard unknot diagrams, and reinforcement learning},
+\emph{Experimental Mathematics}, doi:10.1080/10586458.2025.2542174.
+\bibitem{bi} S. Baader and M. Ishikawa,
+\href{https://doi.org/10.1017/S0305004125101710}{Combinatorial cusp
+count and clover invariants}, \emph{Math. Proc. Cambridge Philos. Soc.},
+doi:10.1017/S0305004125101710.
+\bibitem{blmt} S. Baader, L. Lewark, F. Misev and P. Tru\"ol,
+\href{https://doi.org/10.1090/btran/183}{\(3\)-braid knots with maximal
+\(4\)-genus}, \emph{Trans. Amer. Math. Soc. Ser. B} \textbf{11}
+(2024), 600--621.
+\bibitem{brand} M. Brandenbursky,
+\href{https://doi.org/10.1016/j.topol.2016.10.006}{Concordance of certain
+\(3\)-braids and Gauss diagrams}, \emph{Topology Appl.} \textbf{214}
+(2016), 180--185.
+\bibitem{bk} M. Brandenbursky and J. K\k{e}dra,
+\href{https://doi.org/10.2140/agt.2015.15.2861}{Concordance group and
+stable commutator length in braid groups}, \emph{Algebr. Geom. Topol.}
+\textbf{15} (2015), 2861--2886.
+\bibitem{conway} A. Conway, \href{https://arxiv.org/abs/1903.04477}{The
+Levine--Tristram signature: a survey}, in \emph{2019--20 MATRIX Annals},
+Springer, 2021, 31--56.
+\bibitem{ds} A. Di Prisa and O. \c Savk,
+\href{https://doi.org/10.1016/j.exmath.2026.125777}{Turk's head knots and
+links: A survey}, \emph{Expositiones Math.} \textbf{44} (2026), 125777.
+Numbered references in the text follow
+\href{https://arxiv.org/html/2409.20106v3#S6.SS7}{arXiv:2409.20106v3}.
+\bibitem{feller} P. Feller, \href{https://doi.org/10.5802/wbln.43}{Positive
+braids and concordance}, \emph{Winter Braids Lecture Notes}, doi:10.5802/wbln.43.
+\bibitem{fm} R. H. Fox and J. W. Milnor,
+\href{https://hdl.handle.net/11094/7307}{Singularities of
+2-spheres in 4-space and cobordism of knots}, \emph{Osaka J. Math.}
+\textbf{3} (1966), 257--267.
+\bibitem{jnp} S. Joshi, K. Negi and M. Prabhakar,
+\href{https://doi.org/10.1016/j.topol.2023.108466}{Some evaluations of
+the Jones polynomial for certain families of weaving knots},
+\emph{Topology Appl.} \textbf{329} (2023), 108466.
+\bibitem{gcts} Y. Liu, \href{https://liuyao12.github.io/geometric-tree-search/GCTS-I.html}{Geometrically
+Constrained Tree Search I: Learning matching rules in tiling}, HTML manuscript.
+\bibitem{lisca} P. Lisca, \href{https://arpi.unipi.it/handle/11568/810805}{On
+\(3\)-braid knots of finite concordance order}, \emph{Trans. Amer. Math. Soc.}
+\textbf{369} (2017), 5087--5112.
+\bibitem{miyazawa} Y. Miyazawa,
+\href{https://doi.org/10.1142/S0218216511009054}{Gordian distance and polynomial
+invariants}, \emph{J. Knot Theory Ramifications} \textbf{20} (2011), 895--907.
+\bibitem{moon} H. Moon, \href{https://doi.org/10.17077/etd.txuejt3x}{Calculating
+knot distances and solving tangle equations involving Montesinos links},
+Ph.D. dissertation, University of Iowa, 2010.
+\bibitem{sartori} A. Sartori,
+\href{https://etd.adm.unipi.it/theses/available/etd-06012010-091442/}{Polinomi
+di Alexander e nodi slice}, master's thesis, Universit\`a di Pisa, 2010.
+\bibitem{tanaka} T. Tanaka,
+\href{https://www.ed.gifu-u.ac.jp/file/3802.pdf}{Signed Gordian distances,
+the Jones polynomial and Rasmussen invariant of knots}, \emph{Sci. Rep.
+Fac. Educ. Gifu Univ. (Nat. Sci.)} \textbf{38} (2014), 5--14.
+\bibitem{texas} Texas Experimental Geometry Lab,
+\href{https://texas-experimental-geometry-lab.gitlab.io/projects/2026-spring/gordian/my-site/}{Gordian graph}, Spring 2026.
+\bibitem{companion} \href{\paperweb/moon-table.html}{Gordian distances in
+Moon's table}, accompanying diagrams, search data and replay programs.
+\href{\paperweb/weaving-paper.pdf}{Three-braid calculations and four-braid witness}.
+\href{\paperweb/moon16-replay.zip}{Sixteen-crossing experiment and certificates}.
+\end{thebibliography}
+\end{document}
