@@ -1,0 +1,610 @@
+{
+  "crossings": 15,
+  "primeShadows": 864590,
+  "signings": 28330885120,
+  "coverage": {
+    "unpartitionedSHA256": "ddfaf8b4b18a49fe735afcf0bc8b7888111b4306f602cc81c10d6db0fe78111e",
+    "partitions": [
+      {
+        "shard": 0,
+        "primeShadows": 107843,
+        "streamSHA256": "4a9788abddac018a3674232284671166cc9242aa54a2fad9d9e5fa744cd1f7cf"
+      },
+      {
+        "shard": 1,
+        "primeShadows": 98945,
+        "streamSHA256": "cea87f228baea73dbff2a0af0d9989be75377379d0770f975df1c0e7c6cfd31d"
+      },
+      {
+        "shard": 2,
+        "primeShadows": 119839,
+        "streamSHA256": "222165afd4787c70e892184810b32e75547860addb528c380164c3249afdce7d"
+      },
+      {
+        "shard": 3,
+        "primeShadows": 118768,
+        "streamSHA256": "b8020cf2d93a7b646161ae9ea157277cdd720402c0588629d45b46bb0c187ad2"
+      },
+      {
+        "shard": 4,
+        "primeShadows": 113374,
+        "streamSHA256": "c8e5e05d7ec9fa052d8ba37254c23379cda73f008d94a74a67b8f9f5fdba4f3e"
+      },
+      {
+        "shard": 5,
+        "primeShadows": 114442,
+        "streamSHA256": "7eaa701221f5331ebf654a24b46712258b27de9c0a92b024b8ba5deeed21a038"
+      },
+      {
+        "shard": 6,
+        "primeShadows": 101171,
+        "streamSHA256": "03b93859dfaba6d9752a4b01ae2139315f86159fe6b35558a271a388a8bcf0ae"
+      },
+      {
+        "shard": 7,
+        "primeShadows": 90208,
+        "streamSHA256": "c10000d25320253f444983f4f1e382e3ae466242b32d1aa60980ec6bee690493"
+      }
+    ]
+  },
+  "census": {
+    "8_3": {
+      "eligibleShadows": 53421,
+      "eligibleStarts": 1000336,
+      "residueNear": 10,
+      "exactNear": 0
+    },
+    "8_12": {
+      "eligibleShadows": 64161,
+      "eligibleStarts": 1249240,
+      "residueNear": 341,
+      "exactNear": 0
+    }
+  },
+  "verifiedNearPairs": {
+    "nearJonesRejections": {
+      "8_3": {
+        "target": 10
+      },
+      "8_12": {
+        "source": 341
+      }
+    },
+    "candidates": []
+  },
+  "fullJonesFrontierGCTS": {
+    "8_12/unmarked": {
+      "boards": 1249240,
+      "leaves": 568404200,
+      "preferredLeaves": 568404200,
+      "nodes": 697315016,
+      "backtracks": 696065776,
+      "reopened": 0,
+      "hits": 0
+    },
+    "8_12/marked": {
+      "boards": 1249240,
+      "leaves": 568404200,
+      "preferredLeaves": 218807620,
+      "nodes": 787104759,
+      "backtracks": 784606279,
+      "reopened": 1249240,
+      "hits": 0
+    },
+    "8_3/unmarked": {
+      "boards": 1000336,
+      "leaves": 455152880,
+      "preferredLeaves": 455152880,
+      "nodes": 558398840,
+      "backtracks": 557398504,
+      "reopened": 0,
+      "hits": 0
+    },
+    "8_3/marked": {
+      "boards": 1000336,
+      "leaves": 455152880,
+      "preferredLeaves": 177477432,
+      "nodes": 630506317,
+      "backtracks": 628505645,
+      "reopened": 1000336,
+      "hits": 0
+    }
+  },
+  "fullJonesFrontierHits": [],
+  "model": {
+    "trainingPairs": 192,
+    "successes": 328,
+    "failures": 27340,
+    "sha256": "126daffd86253cdfd866a8e3b6d62cb6df6343e62752ecdddc2689716cae6aa0"
+  },
+  "fourSwitchCertificates": {
+    "8_3": {
+      "code": "bcde,afgh,ahii,ajke,adkf,bekg,bfkl,blmc,cnnc,doom,dgfe,gmmh,hllj,iooi,jnnj",
+      "sourceMask": 823,
+      "targetMask": 25495,
+      "sites": [
+        5,
+        7,
+        13,
+        14
+      ],
+      "sourceReductions": [
+        [
+          "r2",
+          11
+        ],
+        [
+          "r2",
+          11
+        ],
+        [
+          "r3",
+          0,
+          1
+        ],
+        [
+          "r1",
+          0
+        ],
+        [
+          "r2",
+          1
+        ]
+      ],
+      "targetReductions": [
+        [
+          "r3",
+          1,
+          0
+        ],
+        [
+          "r2",
+          2
+        ],
+        [
+          "r2",
+          4
+        ],
+        [
+          "r1",
+          10
+        ],
+        [
+          "r3",
+          0,
+          1
+        ],
+        [
+          "r3",
+          2,
+          1
+        ],
+        [
+          "r3",
+          4,
+          1
+        ],
+        [
+          "r1",
+          8
+        ],
+        [
+          "r3",
+          0,
+          1
+        ],
+        [
+          "r3",
+          7,
+          0
+        ],
+        [
+          "r1",
+          1
+        ]
+      ]
+    },
+    "8_12": {
+      "code": "bcde,afgh,aijj,akle,adlf,belg,bflm,bmno,cooj,cikc,djon,dgfe,gnnh,hmmk,hkii",
+      "sourceMask": 20791,
+      "targetMask": 28955,
+      "sites": [
+        2,
+        3,
+        5,
+        13
+      ],
+      "sourceReductions": [
+        [
+          "r2",
+          1
+        ],
+        [
+          "r1",
+          0
+        ],
+        [
+          "r2",
+          0
+        ],
+        [
+          "r1",
+          3
+        ],
+        [
+          "r1",
+          2
+        ]
+      ],
+      "targetReductions": [
+        [
+          "r3",
+          0,
+          0
+        ],
+        [
+          "r2",
+          1
+        ],
+        [
+          "r2",
+          1
+        ],
+        [
+          "r2",
+          0
+        ],
+        [
+          "r1",
+          8
+        ]
+      ]
+    }
+  },
+  "conditionalThreeSwitchTrials": {
+    "8_3": {
+      "drawings": 4,
+      "withWitness": 4,
+      "certifiedTriples": 7,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 32,
+          "median": 173.0,
+          "total": 6293,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 32,
+          "median": 254.5,
+          "total": 7458,
+          "deferredWins": 24
+        },
+        "sham": {
+          "trials": 32,
+          "median": 158.0,
+          "total": 5681,
+          "deferredWins": 12
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 32,
+          "median": 173.0,
+          "total": 6293,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 32,
+          "median": 254.5,
+          "total": 7458,
+          "deferredWins": 24
+        },
+        "sham": {
+          "trials": 32,
+          "median": 158.0,
+          "total": 5681,
+          "deferredWins": 12
+        }
+      }
+    },
+    "8_12": {
+      "drawings": 4,
+      "withWitness": 4,
+      "certifiedTriples": 10,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 32,
+          "median": 132.0,
+          "total": 5520,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 32,
+          "median": 259.0,
+          "total": 8200,
+          "deferredWins": 32
+        },
+        "sham": {
+          "trials": 32,
+          "median": 109.5,
+          "total": 4980,
+          "deferredWins": 12
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 32,
+          "median": 132.0,
+          "total": 5520,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 32,
+          "median": 259.0,
+          "total": 8200,
+          "deferredWins": 32
+        },
+        "sham": {
+          "trials": 32,
+          "median": 109.5,
+          "total": 4980,
+          "deferredWins": 12
+        }
+      }
+    }
+  },
+  "conditionalLiveReginaMs": [
+    {
+      "unmarked": 1565.9841280000007,
+      "marked": 1934.9124169999993
+    },
+    {
+      "unmarked": 1513.262876000001,
+      "marked": 2192.1297109999996
+    },
+    {
+      "unmarked": 1787.1736660000006,
+      "marked": 2297.6042509999993
+    },
+    {
+      "unmarked": 1495.3387940000016,
+      "marked": 2131.3338239999985
+    },
+    {
+      "unmarked": 1593.1060410000011,
+      "marked": 2097.977582000002
+    }
+  ],
+  "otherTargets": {
+    "4_1": {
+      "drawings": 256,
+      "withWitness": 256,
+      "certifiedTriples": 4653,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 2048,
+          "median": 26.0,
+          "total": 88727,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 2048,
+          "median": 29.0,
+          "total": 110103,
+          "deferredWins": 168
+        },
+        "sham": {
+          "trials": 2048,
+          "median": 22.0,
+          "total": 71772,
+          "deferredWins": 31
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 2048,
+          "median": 26.0,
+          "total": 88727,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 2048,
+          "median": 29.0,
+          "total": 110103,
+          "deferredWins": 168
+        },
+        "sham": {
+          "trials": 2048,
+          "median": 22.0,
+          "total": 71772,
+          "deferredWins": 31
+        }
+      }
+    },
+    "7_2": {
+      "drawings": 256,
+      "withWitness": 226,
+      "certifiedTriples": 969,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 1808,
+          "median": 99.0,
+          "total": 224683,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 1808,
+          "median": 41.0,
+          "total": 96899,
+          "deferredWins": 24
+        },
+        "sham": {
+          "trials": 1808,
+          "median": 80.0,
+          "total": 193437,
+          "deferredWins": 326
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 2048,
+          "median": 116.0,
+          "total": 333883,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 2048,
+          "median": 49.0,
+          "total": 206099,
+          "deferredWins": 24
+        },
+        "sham": {
+          "trials": 2048,
+          "median": 93.0,
+          "total": 302637,
+          "deferredWins": 326
+        }
+      }
+    },
+    "7_3": {
+      "drawings": 256,
+      "withWitness": 64,
+      "certifiedTriples": 172,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 512,
+          "median": 143.5,
+          "total": 86528,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 512,
+          "median": 60.5,
+          "total": 36608,
+          "deferredWins": 0
+        },
+        "sham": {
+          "trials": 512,
+          "median": 129.0,
+          "total": 80387,
+          "deferredWins": 166
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 785408,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 735488,
+          "deferredWins": 0
+        },
+        "sham": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 779267,
+          "deferredWins": 166
+        }
+      }
+    },
+    "9_5": {
+      "drawings": 256,
+      "withWitness": 0,
+      "certifiedTriples": 0,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 0,
+          "median": null,
+          "total": 0,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 0,
+          "median": null,
+          "total": 0,
+          "deferredWins": 0
+        },
+        "sham": {
+          "trials": 0,
+          "median": null,
+          "total": 0,
+          "deferredWins": 0
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 931840,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 931840,
+          "deferredWins": 0
+        },
+        "sham": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 931840,
+          "deferredWins": 0
+        }
+      }
+    },
+    "9_19": {
+      "drawings": 256,
+      "withWitness": 18,
+      "certifiedTriples": 36,
+      "onWitnessDrawings": {
+        "unmarked": {
+          "trials": 144,
+          "median": 165.0,
+          "total": 27281,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 144,
+          "median": 235.5,
+          "total": 33230,
+          "deferredWins": 104
+        },
+        "sham": {
+          "trials": 144,
+          "median": 141.5,
+          "total": 24339,
+          "deferredWins": 54
+        }
+      },
+      "all": {
+        "unmarked": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 893601,
+          "deferredWins": 0
+        },
+        "marked": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 899550,
+          "deferredWins": 104
+        },
+        "sham": {
+          "trials": 2048,
+          "median": 455.0,
+          "total": 890659,
+          "deferredWins": 54
+        }
+      }
+    }
+  },
+  "sourceSample": {
+    "eligibleShadows": 65066,
+    "certified": 256,
+    "unseenSourceIdentity": 549
+  }
+}
