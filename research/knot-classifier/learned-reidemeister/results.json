@@ -1,0 +1,374 @@
+{
+  "monotone": {
+    "reachable": 2367,
+    "shorter": 2287,
+    "switchingChoices": 204218006,
+    "jonesChecks": 717620,
+    "heldoutCertificates": 1170,
+    "sixSiteCertificates": 2367,
+    "fiveSitePlateauPaths": 80,
+    "exploratoryOutsideDrawings": 302,
+    "at38": {
+      "classes": 80,
+      "minima": {
+        "5": 80
+      },
+      "upToFourSets": 6639440
+    },
+    "shorterBySize": {
+      "14": 2,
+      "16": 35,
+      "17": 7,
+      "18": 456,
+      "19": 62,
+      "20": 1005,
+      "21": 139,
+      "22": 63,
+      "24": 42,
+      "26": 8,
+      "28": 18,
+      "30": 22,
+      "32": 54,
+      "34": 168,
+      "36": 206
+    },
+    "secondScreen": {
+      "drawings": 2287,
+      "determinantUnits": 626011,
+      "alexanderSpotChecks": 2162
+    }
+  },
+  "learning": {
+    "trainingKnots": 67,
+    "testKnots": 16,
+    "withheld": [
+      "7_1"
+    ],
+    "candidatePrograms": 83,
+    "retained": 18,
+    "training": {
+      "starts": 392,
+      "cycleRollbacks": 737,
+      "deadEnds": 603,
+      "failedBranches": 360
+    },
+    "frozenSha256": "de58f10395f9ac19bf679bb9fa019b4be00779176601601ae7ea1bd915fca910",
+    "auditedApplications": 15,
+    "geometricMatches": 13,
+    "heldout": {
+      "primitive": {
+        "trials": 80,
+        "successful": 35,
+        "counts": {
+          "expanded": 332,
+          "primitiveChecks": 1265
+        }
+      },
+      "library": {
+        "trials": 80,
+        "successful": 35,
+        "counts": {
+          "expanded": 258,
+          "primitiveChecks": 903,
+          "wordChecks": 7935
+        }
+      },
+      "marked": {
+        "trials": 80,
+        "successful": 35,
+        "counts": {
+          "expanded": 249,
+          "primitiveChecks": 855,
+          "wordChecks": 7348
+        }
+      }
+    },
+    "replication": {
+      "primitive": {
+        "trials": 960,
+        "successful": 355,
+        "counts": {
+          "expanded": 4530,
+          "primitiveChecks": 18789
+        }
+      },
+      "library": {
+        "trials": 960,
+        "successful": 355,
+        "counts": {
+          "expanded": 2982,
+          "primitiveChecks": 10781,
+          "wordChecks": 103708
+        }
+      },
+      "marked": {
+        "trials": 960,
+        "successful": 355,
+        "counts": {
+          "expanded": 2820,
+          "primitiveChecks": 9870,
+          "wordChecks": 92190
+        }
+      }
+    },
+    "controls": {
+      "learned": [
+        2820,
+        355
+      ],
+      "all-programs": [
+        2806,
+        355
+      ],
+      "sham-0": [
+        2844,
+        355
+      ],
+      "sham-1": [
+        2906,
+        355
+      ],
+      "sham-2": [
+        2858,
+        355
+      ],
+      "sham-3": [
+        2891,
+        355
+      ],
+      "sham-4": [
+        2903,
+        355
+      ],
+      "sham-5": [
+        2846,
+        355
+      ],
+      "sham-6": [
+        2872,
+        355
+      ],
+      "sham-7": [
+        2854,
+        355
+      ],
+      "sham-8": [
+        2836,
+        355
+      ],
+      "sham-9": [
+        2895,
+        355
+      ],
+      "sham-10": [
+        2895,
+        355
+      ],
+      "sham-11": [
+        2874,
+        355
+      ],
+      "sham-12": [
+        2863,
+        355
+      ],
+      "sham-13": [
+        2870,
+        355
+      ],
+      "sham-14": [
+        2853,
+        355
+      ],
+      "sham-15": [
+        2948,
+        355
+      ],
+      "sham-16": [
+        2840,
+        355
+      ],
+      "sham-17": [
+        2892,
+        355
+      ],
+      "sham-18": [
+        2845,
+        355
+      ],
+      "sham-19": [
+        2858,
+        355
+      ],
+      "sham-20": [
+        2842,
+        355
+      ],
+      "sham-21": [
+        2885,
+        355
+      ],
+      "sham-22": [
+        2877,
+        355
+      ],
+      "sham-23": [
+        2873,
+        355
+      ],
+      "sham-24": [
+        2841,
+        355
+      ],
+      "sham-25": [
+        2833,
+        355
+      ],
+      "sham-26": [
+        2869,
+        355
+      ],
+      "sham-27": [
+        2861,
+        355
+      ],
+      "sham-28": [
+        2885,
+        355
+      ],
+      "sham-29": [
+        2893,
+        355
+      ],
+      "sham-30": [
+        2913,
+        355
+      ],
+      "sham-31": [
+        2838,
+        355
+      ]
+    },
+    "pilotMedianBatchSeconds": {
+      "primitive": 0.022193208999851777,
+      "library": 0.04214016600008108,
+      "marked": 0.04007629099987753
+    }
+  },
+  "torusTrials": {
+    "descending": {
+      "primitive": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "expanded": 3000,
+          "primitiveChecks": 16341,
+          "eligibleDiagrams": 2600,
+          "residueTests": 3183931,
+          "endpointTests": 11980
+        }
+      },
+      "library": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "expanded": 3000,
+          "primitiveChecks": 16338,
+          "wordChecks": 229634,
+          "eligibleDiagrams": 2600,
+          "residueTests": 3183592,
+          "endpointTests": 11980
+        }
+      },
+      "marked": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "expanded": 3000,
+          "primitiveChecks": 16338,
+          "wordChecks": 229634,
+          "eligibleDiagrams": 2600,
+          "residueTests": 3183592,
+          "endpointTests": 11980
+        }
+      }
+    },
+    "rise-": {
+      "primitive": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "excursions": 478,
+          "expanded": 22944,
+          "primitiveChecks": 161320
+        }
+      },
+      "library": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "excursions": 478,
+          "suffixChecks": 11035,
+          "expanded": 22944,
+          "primitiveChecks": 160135
+        }
+      },
+      "marked": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "excursions": 478,
+          "suffixChecks": 11035,
+          "expanded": 22944,
+          "primitiveChecks": 160135
+        }
+      }
+    },
+    "rise-size-": {
+      "primitive": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "excursions": 478,
+          "expanded": 22944,
+          "primitiveChecks": 57354,
+          "eligibleDiagrams": 400,
+          "siteTests": 12800
+        }
+      },
+      "library": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "excursions": 478,
+          "suffixChecks": 11035,
+          "expanded": 22944,
+          "primitiveChecks": 57343,
+          "eligibleDiagrams": 571,
+          "siteTests": 18443
+        }
+      },
+      "marked": {
+        "runs": 5,
+        "successful": 0,
+        "counts": {
+          "excursions": 478,
+          "suffixChecks": 11035,
+          "expanded": 22944,
+          "primitiveChecks": 57343,
+          "eligibleDiagrams": 571,
+          "siteTests": 18443
+        }
+      }
+    }
+  },
+  "exploratory": {
+    "escapeDrawings": 174,
+    "escapeSets": 74796104,
+    "escapeWins": 0,
+    "oddPrefixes": 1552,
+    "oddDrawings": 128,
+    "oddSets": 65333248,
+    "oddWins": 0
+  }
+}
