@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four fewer crossings · Knot proof movies</title>
+<meta name="description" content="Seven replayable grid movies, an optimal two-switch diagram and one three-switch template for infinitely many connected sums.">
+<link rel="canonical" href="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/fixed-switches.html">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+:root{color-scheme:light;color:#183540;background:#f8f6f0;font:17px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{max-width:1090px;margin:auto;padding:0 30px 50px}
+header,footer{border-bottom:1px solid #b8c7c2;display:flex;gap:14px;justify-content:space-between;padding:18px 0;flex-wrap:wrap}header a{font-size:.9em;text-decoration:none}a{color:#17685c;text-underline-offset:3px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.12;letter-spacing:-.03em}h1{font-size:clamp(40px,7vw,76px);margin:24px 0 8px}h2{font-size:clamp(27px,3.7vw,39px);margin:34px 0 12px}h3{font-size:25px;margin:0}
+p{max-width:74ch;margin:10px 0}.lead{max-width:52ch;font-size:clamp(19px,2.2vw,23px)}
+.player{margin:28px 0 22px}.choose,.chapters,.controls,.resources{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.choose{margin-bottom:12px;gap:12px}.choose label{font-weight:650}select,button{font:inherit;font-size:.9em;color:inherit;background:#fffdf8;border:1px solid #91a59c;border-radius:4px;padding:6px 10px}select{max-width:100%}button{cursor:pointer}button:hover,button:focus-visible{background:#e5ede7}button:disabled{opacity:.45;cursor:default}
+video{width:100%;aspect-ratio:5/3;display:block;background:#f8f6f0;border:1px solid #bccac4}.chapters{margin:12px 0 7px}.status,.resources,.small{font-size:.9em}.status{color:#53656a}.resources{margin:12px 0;column-gap:20px}.controls{min-height:34px}
+table{border-collapse:collapse;width:100%;font-size:.96em;margin-top:15px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #c2cec8;vertical-align:top}thead{background:#eaf0e9}
+.family{display:grid;grid-template-columns:minmax(210px,.8fr) 1.35fr;align-items:center;gap:24px;margin:8px 0}figure{margin:0}figure img{display:block;width:100%;background:white}figcaption{font-size:.86em;margin-top:6px;color:#4a605f}
+footer{border:0;border-top:1px solid #b8c7c2;margin-top:35px;display:block}footer h2{margin-top:2px}.refs{font-size:.88em}.refs a{margin-right:8px}a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #ad492f;outline-offset:3px} 
+@media(max-width:650px){body{padding:0 14px 35px}.family{grid-template-columns:1fr;gap:12px}.family figure{max-width:330px}table{font-size:.85em}th,td{padding:7px 4px}h1{margin-top:22px}.choose{gap:4px}.choose select{width:100%}header{padding:13px 0}.refs a{display:inline-block}table mjx-container{font-size:95%!important}}
+</style></head><body>
+<header><a href="../../">Geometric Constraint Tree Search</a><a href="grid-proof-movies.html">Earlier knot movies</a></header>
+<main><h1>Four fewer crossings</h1>
+<p class="lead">Two switches untie \(13n_{4237}\). Lee drew them on a diagram with \(18\) crossings. We found them on one with \(14\), and ruled out every smaller diagram.</p>
+<section class="player" aria-label="Proof movie player">
+<div class="choose"><label for="film">Proof movie</label><select id="film">
+<option value="4237">13n4237 · Four fewer crossings</option><option value="447">13n447 · Both switches on a minimal diagram</option><option value="412">12n412 · A single switch on a minimal diagram</option>
+<option value="sum0">Figure-eight sum · Zero twists</option><option value="sum1">Figure-eight sum · One twist</option><option value="sum2">Figure-eight sum · Two twists</option><option value="twist4">Figure-eight sum · Four twists</option></select></div>
+<video controls playsinline preload="metadata" id="movie" aria-label="Lattice proof movie" poster="record-witnesses/4237-poster.png" src="record-witnesses/4237.mp4"></video>
+<div class="chapters" id="chapters" aria-label="Movie chapters"></div>
+<div class="controls"><button id="prev" disabled>← Previous move</button><button id="next" disabled>Next move →</button><span id="status" class="status"></span></div>
+<p id="description">Only one pair among the \(91\) on this diagram succeeds. After the two red switches, every move preserves the knot type until only a rectangle remains.</p>
+<div class="resources"><a id="download" href="record-witnesses/4237.mp4" download>Download movie</a><a id="trace" href="record-witnesses/4237-movie.json">Grid and move list</a><a id="permalink" href="?film=4237">Link to this movie</a></div>
+</section>
+<h2>Which diagrams improved?</h2>
+<p>We measure the drawn crossings before any changes. The quantity \(d_r(K)\) is the smallest size of a diagram of \(K\) on which at most \(r\) switches give the unknot. Mark every switch before moving any strands.</p>
+<table><thead><tr><th scope="col">Knot</th><th scope="col">Earlier construction</th><th scope="col">Verified result</th></tr></thead><tbody>
+<tr><td>\(13n_{4237}\)</td><td>\(18\) crossings, two switches</td><td>\(d_2=14\)</td></tr>
+<tr><td>\(13n_{447}\)</td><td>One switch on \(13\) crossings leads to \(10_{91}\)</td><td>\(d_2=13\), both switches visible</td></tr>
+<tr><td>\(12n_{412}\)</td><td>\(15\)-crossing intermediate in the Brittenham–Hermiller proof</td><td>\(d_1=12\), two individual sites work</td></tr>
+<tr><td>\(13n_{30},\) \(13n_{45},\) \(13n_{80}\)</td><td>\(14\) crossings, two switches</td><td>\(d_2=14\) for each</td></tr>
+</tbody></table>
+<p>The catalogue-start search with learned insertion markings found a \(15\)-crossing drawing of \(13n_{4237}\) after visiting \(234\) diagrams. An exhaustive search of shadows found \(14\). At \(13\) crossings the census covered \(34{,}659\) one-component prime shadows. Of the \(5{,}442\) candidate pairs passing the full Jones-polynomial tests, every one had the wrong source knot. <a href="https://arxiv.org/html/2609.09861v2#S4.SS3">Lee, Figures 3–6</a> · <a href="https://arxiv.org/pdf/2506.24088">Brittenham and Hermiller, Figure 6</a></p>
+<h2>Three switches that survive every twist</h2>
+<div class="family"><figure><img src="record-witnesses/template.png" width="920" height="920" loading="lazy" alt="Rectilinear knot with three circled crossings in the middle and a square marking the twist site at the lower left"><figcaption>Circle the three switches. Lengthen the twist in the square.</figcaption></figure>
+<div><p>Take the figure-eight knot \(F\) tied to the two-bridge knot \(K_k=B(76k+33,23k+10)\). Dranowski, Kabkov and Tubbenhauer found three changes that unknot the sum by redrawing it between changes. Our template puts all three sites on one diagram. They stay fixed as \(k\) grows.</p>
+<p>For every \(k\geq1\), the template uses \(k+19\) crossings, exactly four more than the crossing number of the knot. For even \(k\), three switches are known to be necessary. <a href="https://arxiv.org/html/2603.07955#S5">The published twist family</a></p>
+<p><a href="?film=sum2#film">Watch two twists</a> · <a href="?film=twist4#film">Watch four twists</a></p></div></div>
+<p>We first checked twelve twist lengths separately. To prove the general case, we held the square fixed and replayed the moves on its exterior. Before the switches, a figure-eight summand splits off and what remains outside the square is a rational tangle. After the switches, the exterior is again rational and its closure has determinant one for every twist length. A two-bridge knot of determinant one is the unknot.</p>
+<footer><h2>Replay the proofs</h2>
+<div class="resources"><a href="record-witnesses/fixed-switches.pdf">Research note (PDF)</a><a href="record-witnesses/records-verification.zip" download>Code and certificates (ZIP)</a><a href="record-witnesses/tex-source.zip" download>TeX and figure (ZIP)</a></div>
+<p class="small">The archive includes the signed diagrams, all seven grid traces, both census outputs, and a checker for the two tangles outside the square.</p></footer></main>
+<script type="module">
+const descriptions={
+ '4237':'Only one pair among the 91 on this diagram succeeds. After the two red switches, every move preserves the knot type until only a rectangle remains.',
+ '447':'This minimal diagram has exactly one successful pair. Both switches can be circled on the first frame.',
+ '412':'This minimal diagram has two different winning single crossings. The movie follows one of them through to the rectangle.',
+ 'sum0':'A separate three-switch drawing for the figure-eight knot tied to the nine-crossing partner. All three sites are visible on the seventeen-crossing start.',
+ 'sum1':'At one twist the twenty-crossing starting diagram admits a fixed triple extending the two sites in the published construction. This film shows that first triple.',
+ 'sum2':'At two twists the twenty-one-crossing diagram uses the three sites in the uniform template. The remaining grid moves straighten the unknot.',
+ 'twist4':'At four twists the twenty-three-crossing diagram uses the same three sites as the two-twist template. All 403 ordinary grid moves are included.'};
+const select=document.querySelector('#film'),video=document.querySelector('#movie'),chapters=document.querySelector('#chapters'),status=document.querySelector('#status'),prev=document.querySelector('#prev'),next=document.querySelector('#next');
+let steps=[],version=0;
+function seek(t){video.pause();video.currentTime=t+.012}
+function update(){const t=video.currentTime,i=steps.filter(v=>v<=t+.001).length;status.textContent=steps.length?(i?'Move '+i+' of '+steps.length:'Starting diagram'):'';prev.disabled=t<.06||!steps.length;next.disabled=!steps.length||t>=steps.at(-1)-.06}
+prev.onclick=()=>seek(steps.findLast(v=>v<video.currentTime-.06)??0);
+next.onclick=()=>{const t=steps.find(v=>v>video.currentTime+.06);if(t!==undefined)seek(t)};
+for(const event of ['timeupdate','seeked','loadedmetadata'])video.addEventListener(event,update);
+async function load(id){
+ const sequence=++version;steps=[];chapters.replaceChildren();update();select.value=id;
+ const prefix='record-witnesses/'+id;
+ if(video.getAttribute('src')!==prefix+'.mp4'){video.pause();video.poster=prefix+'-poster.png';video.src=prefix+'.mp4';video.load()}
+ document.querySelector('#description').textContent=descriptions[id];
+ video.setAttribute('aria-label',select.selectedOptions[0].textContent);
+ document.querySelector('#download').href=prefix+'.mp4';document.querySelector('#trace').href=prefix+'-movie.json';document.querySelector('#permalink').href='?film='+id;
+ try{const response=await fetch(prefix+'-chapters.json');if(!response.ok)throw Error();const data=await response.json();if(sequence!==version)return;steps=data.steps;
+ for(const chapter of data.chapters){const b=document.createElement('button');b.textContent=chapter.label;b.onclick=()=>seek(chapter.time);chapters.append(b)}update()
+ }catch{if(sequence===version)status.textContent='Chapter data could not be loaded. Use the video controls to seek.'}
+}
+function initial(){const id=new URLSearchParams(location.search).get('film');return Object.hasOwn(descriptions,id)?id:'4237'}
+select.onchange=()=>{const url=new URL(location.href);url.searchParams.set('film',select.value);history.pushState({},'',url);load(select.value)};
+window.addEventListener('popstate',()=>load(initial()));load(initial());
+</script></body></html>
