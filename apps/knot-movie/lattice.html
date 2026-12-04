@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lattice knot search · GCTS</title>
+<meta name="description" content="Run a live crossing-change search on a named knot or a custom lattice grid. Watch grid moves and backtracking and replay the certificate.">
+<link rel="stylesheet" href="lattice.css">
+<script type="module" src="lattice-app.mjs"></script>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="../../">Geometric Constraint Tree Search</a><nav aria-label="Research"><a href="./">Knot movies</a><a href="../../research/knot-classifier/learned-reidemeister.html">Papers</a></nav></div></header>
+<main>
+<div class="intro"><h1>Lattice knot search</h1><p>Choose a knot and watch the search try crossing changes, undo failed moves, and look for a path to the unknot.</p></div>
+<div class="workspace">
+  <section class="instrument" aria-labelledby="name">
+    <div class="stagehead"><div><span id="grid-size">Loading grid</span><h2 id="name">Knot diagram</h2></div>
+    <div class="views" role="group" aria-label="Diagram projection"><button id="space" aria-pressed="true">3D lattice</button><button id="plane" aria-pressed="false">Square grid</button></div></div>
+    <div class="stage"><canvas id="board" tabindex="0" role="img" aria-describedby="orbit-note" aria-label="Lattice knot diagram"></canvas><span id="orbit-note">Drag or use arrow keys to rotate</span></div>
+    <div class="readout"><span id="event-type">Ready</span><span id="move-text">Loading knot catalogue…</span></div>
+    <div class="controls"><button class="primary" id="run" disabled>Run search</button><button id="step" disabled>Step</button><button id="finish" disabled>Finish search</button>
+    <label class="speed">Speed <select id="speed"><option value="760">Slow</option><option value="340" selected>Normal</option><option value="90">Fast</option></select></label></div>
+  </section>
+  <aside>
+    <section class="pick"><h2>Choose a knot</h2>
+      <form id="find-form"><label for="find">Knot name or table ID</label><div class="fieldpair"><input id="find" list="matches" autocomplete="off" placeholder="Trefoil, 8_18, 13n4237…" maxlength="75"><datalist id="matches"></datalist><button type="submit">Load</button></div></form>
+      <div class="examples"><button data-pick="3_1">Trefoil</button><button data-pick="4_1">Figure-eight</button><button data-pick="8_18">8_18</button></div><p class="catalog-size">12,965 prime knots through 13 crossings.</p>
+      <details id="custom"><summary>Enter a custom grid</summary><form id="grid-form"><p>List the column of each corner, one per row from top to bottom. Columns start at 1. Use 2 to 32 rows.</p><label for="xs">X columns</label><input id="xs" value="5, 1, 2, 3, 4" maxlength="240">
+      <label for="os">O columns</label><input id="os" value="2, 3, 4, 5, 1" maxlength="240"><button>Load grid</button></form></details>
+      <p id="error" role="alert" hidden></p>
+    </section>
+    <section class="result"><h2>Unknotting number</h2><p id="verdict" aria-live="polite">Waiting for input</p><p id="evidence"></p><div class="proof-actions"><button id="replay" disabled>Replay witness</button><button id="save" disabled>Download proof</button></div></section>
+    <details class="settings"><summary>Search limits</summary><div class="limits"><label>Crossing changes<input id="budget" type="number" min="0" max="8" value="3"></label><label>Node limit<input id="nodes-max" type="number" min="1" max="30000" value="3000"></label><label>Random seed<input id="seed" type="number" min="0" max="4294967295" value="17"></label></div><p>Changes apply to the next run. Each pass permits up to two ordinary exchanges between contractions.</p></details>
+  </aside>
+  <section class="trace"><div class="tracehead"><h2>Search trace</h2><div class="meters"><span><b id="nodes">0</b> nodes</span><span><b id="backs">0</b> backtracks</span><span><b id="spent">0</b> changes on branch</span></div></div>
+    <ol id="log"><li>Load a diagram and start the search.</li></ol></section>
+</div>
+<details class="guide"><summary>Reading the diagram and the result</summary>
+<p>The knot diagram uses a square grid. Vertical strands pass over horizontal ones. The 3D view lifts the vertical strands by one cubic-lattice level and joins them at the corners. Gold highlights a trial move. Coral highlights a rollback.</p>
+<p>GCTS works with frontier points and their allowed placements. Here each tip of a search branch has one frontier point for the next move. Its placements are the grid moves allowed in that pass. GCTS tries them in seeded order and the search remembers exhausted states for the rest of the pass.</p>
+<p>Swapping adjacent rows or columns with interleaved ends costs one crossing change. Other permitted exchanges and contracting an empty corner preserve the knot. This bounded search contracts available corners first and omits grid enlargement and wraparound moves.</p>
+<p>A checked path to the elementary square gives an upper bound. A second witness walks the original diagram and switches crossings so that every first visit is over (or every first visit is under). Either traversal unknots the diagram. Nonconstant Fox colorings certify nontriviality. The writhe and the number of Seifert circles give a further lower bound. For named knots we also use half the absolute value of the catalogued signature. The page reports an exact answer only when the bounds meet. A stopped or exhausted grid search can leave an interval. <a href="https://web.stanford.edu/~sfh/sbenne.pdf">The slice Bennequin inequality</a></p>
+<p>Named diagrams represent knots up to reflection, which preserves the unknotting number. The catalogue comes from Livingston and Moore’s KnotInfo, with grid data contributed by Gyo Taek Jin. A prime knot in that table has lower bound one. Custom grids use only the diagram for their bounds. All crossing-change witnesses are computed on your device. <a href="https://knotinfo.org/">KnotInfo</a> · <a href="https://knotinfo.org/descriptions/grid_notation.html">Grid notation</a> · <a href="../../GCTS-I.html">GCTS method</a></p></details>
+</main></body></html>
