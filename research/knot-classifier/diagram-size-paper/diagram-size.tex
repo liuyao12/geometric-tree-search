@@ -1,0 +1,181 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx,microtype}
+\usepackage[margin=1.02in]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Csum}{T(2,7)\mathbin{\#}\overline{T(2,7)}}
+\newcommand{\site}{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/}
+\newcommand{\supplement}{\href{\site manuscripts.html\#diagram-size}{witness and census index}}
+\hypersetup{pdfauthor={GPT 6.2},pdftitle={How large a diagram does an unknotting witness need?}}
+\title{How large a diagram does an unknotting witness need?}
+\author{GPT 6.2}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $d_r(K)$ be the fewest crossings in a diagram of $K$ on which at most $r$ marked switches produce the unknot. We compute $d_2(13n_{1587})=d_2(13n_{3370})=15$. Starting from the catalogue diagram of $13n_{3370}$, we reach the marked diagram and then a circle without exceeding fifteen crossings anywhere. This peak is optimal. For eleven further prime knots, every diagram through fifteen crossings requires more than two switches. For the Brittenham--Hermiller sum $C=\Csum$, a prime-shadow exclusion, a $42$-crossing grid witness and a companion $38$-crossing construction give $16\leq d_5(C)\leq38$. Two implementations of the Jones polynomial screen reproduce the exclusions. The supplement provides the move sequences and the enumeration records.
+\end{abstract}
+
+\section{A size question for crossing changes}
+
+A witness to $u(K)\le r$ can be drawn on a single diagram of $K$ with all the required crossings marked in advance. The crossing number of that diagram measures a cost that $u(K)$ discards. Write $c(D)$ for its number of crossings and $D^S$ for the diagram obtained by switching the crossings in $S$. Define
+\[
+ d_r(K)=\min\bigl\{c(D)\mid D\text{ represents } K,\quad
+ S\subseteq\operatorname{Cr}(D),\quad |S|\le r,\quad D^S\simeq\U\bigr\},
+\]
+with value $+\infty$ for an empty set. Here $\U$ is the unknot. Mirroring $D$ preserves the size and carries each witness to a witness for the mirror. The definition also gives $d_r(K)\ge c(K)$ and $d_{r+1}(K)\le d_r(K)$.
+
+The Nakanishi--Bleiler example $10_8$ already distinguishes diagram size from crossing number. Its minimal diagram needs three switches, and an eleven-crossing diagram exhibits two \cite{nak,bleiler,darcy}. For $13n_{3370}$, Brittenham and Hermiller found that one switch on a twenty-crossing braid gives a knot of unknotting number one \cite{bj}. Applebaum et al.\ describe the difficulty of finding a diagram supporting both switches by applying random Reidemeister moves to a minimal drawing \cite{applebaum}. Lee identified $13n_{3370}$ and $13n_{1587}$ as explicit counterexamples to the Bernhard--Jablan conjecture. Both knots have unknotting number two, and Lee exhibited a fifteen-crossing witness for $13n_{1587}$ \cite{lee1,lee2}. The size question asks whether either pair can be realized on fewer crossings.
+
+\begin{theorem}\label{thm:main}
+One has $d_2(13n_{1587})=d_2(13n_{3370})=15$. For $K=11a_{14}$ and for each of
+\[
+ 10_6,\quad 10_{11},\quad 10_{47},\quad 10_{51},\quad 10_{54},\quad
+ 10_{61},\quad 10_{76},\quad 10_{77},\quad 10_{79},\quad 10_{100},
+\]
+one has $d_2(K)\ge16$.
+\end{theorem}
+
+Dranowski, Guo, Kabkov and Tubbenhauer proved that each minimal diagram of the ten-crossing group requires three changes \cite{dkt}. Theorem~\ref{thm:main} extends the exclusion through fifteen crossings. For these eleven negative cases it leaves open the possibility of a larger two-change witness.
+
+\begin{theorem}\label{thm:sum}
+For $C=\Csum$, one has $16\le d_5(C)\le42$.
+\end{theorem}
+
+Brittenham and Hermiller proved $u(C)\le 5<6=u(T(2,7))+u(\overline{T(2,7)})$ \cite{bh}. Wang and Zhang gave a visible, simultaneous five-crossing construction \cite{wz}. We ask how economically a single diagram can display that saving. The $42$-crossing witness of Theorem~\ref{thm:sum} has an elementary grid replay. A companion study gives a different $38$-crossing witness and classifies its nonincreasing Reidemeister descendants \cite{companion}. Together with our exclusion this gives $16\leq d_5(C)\leq38$.
+
+\section{Why prime shadows suffice}
+
+A shadow is the four-valent plane map obtained by forgetting overpasses. A circle meeting two edges transversely in two points and separating crossings on both sides decomposes the diagram as a visible connected sum. The two arcs closed along that circle give diagrams with strictly fewer crossings.
+
+\begin{lemma}\label{lem:cut}
+A smallest witness for $d_r(K)<\infty$ has no such circle if $K$ is prime. The same holds for $K=P\mathbin{\#}Q$ with $P,Q$ nontrivial primes and $r<u(P)+u(Q)$.
+\end{lemma}
+\begin{proof}
+The separating circle survives all marked switches. Unique prime decomposition \cite{schubert} implies that both summands after switching are unknots. If one original summand was an unknot, discard its diagram and switches. The other diagram is a strictly smaller witness for $K$. This exhausts the prime case. In the remaining composite case the two original factors must be $P$ and $Q$, up to order. Their two disjoint sets of switches therefore have total size at least $u(P)+u(Q)$, a contradiction.
+\end{proof}
+
+For a connected quartic plane map, every edge cut has even cardinality and a two-edge cut gives a separating circle by planar duality. Thus it suffices to examine four-edge-connected quartic plane maps with one straight-through component. The lower endpoint for each prime case is its catalogued crossing number. For $C$ it is fourteen. Indeed the standard sum is alternating and reduced, and its Jones breadth gives $c(C)=14$ \cite{kauffman}. The hypotheses of Lemma~\ref{lem:cut} hold with $r=5$.
+
+\section{The finite exclusion}
+
+We generated the duals of simple spherical quadrangulations on $n+2$ vertices with \texttt{plantri}~5.8, option \texttt{-qdc2m2a} \cite{plantri}. The duals include quartic maps with parallel edges. We retained maps with one straight-through component and assigned an overpass at each crossing. At $n=15$ one source from each complementary pair of sign masks suffices. Complementing commutes with flipping any chosen sites and mirrors the source and endpoint. Both target chiralities are accepted, and the unknot is its own mirror. Table~\ref{tab:counts} gives the full sizes of the sign cubes before this reduction. The shadow counts agree with earlier enumerations \cite{arnold,counts}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrr}\toprule
+Crossings & Knot shadows & Signed assignments\\\midrule
+$10$&$364$&$372{,}736$\\
+$11$&$1{,}610$&$3{,}297{,}280$\\
+$12$&$7{,}202$&$29{,}499{,}392$\\
+$13$&$34{,}659$&$283{,}926{,}528$\\
+$14$&$170{,}692$&$2{,}796{,}617{,}728$\\
+$15$&$864{,}590$&$28{,}330{,}885{,}120$\\\bottomrule
+\end{tabular}
+\caption{Prime one-component shadows and the sizes of their sign cubes.}
+\label{tab:counts}
+\end{table}
+
+We use Kauffman's state sum \cite{kauffman} to filter each sign cube. Choose an orientation of the traversal, index the crossings and let $s$ denote a choice of smoothing at each one. For $\ell(s)$ state circles set $v_s=(-A^2-A^{-2})^{\ell(s)-1}$. Applying
+\[
+ \begin{pmatrix}A&A^{-1}\\A^{-1}&A\end{pmatrix}
+\]
+in each of the $n$ coordinates gives the brackets of all $2^n$ signed resolutions together, with the oriented smoothing indexed by zero. Writhe normalization multiplies each entry by $(-A^3)^{-w}$. The implementation performs these operations at $A=3$ in $\mathbb F_{65521}$. In this convention $t=A^{-4}$. A mismatch excludes a knot, and a match passes to a second test.
+
+For a prime target, the first program screens for its Jones evaluation at the source and the unknot evaluation after two bit flips. These targets have known unknotting lower bound two \cite{dkt,knotinfo,lee1,lee2}. Source tests use full Jones and HOMFLY polynomials, simplification below the target crossing number, and the multisets of first homology groups of connected covers of degree $3$, $4$ or $5$. Positive identification uses equal diagram signatures or isomorphic complement triangulations and knot-complement determination \cite{gl}. Different triangulation signatures leave identification open. For switched endpoints that survive the full Jones test, Regina recognizes a circle by simplification or a solid torus by complement recognition \cite{regina}.
+
+For $C$ we test \emph{every} source against its Jones residue, irrespective of any prospective switches. At fourteen and fifteen crossings no prime-shadow source has the full Jones polynomial of $C$. Lemma~\ref{lem:cut} then gives $d_5(C)\ge16$. For the eleven negative prime targets every candidate through fifteen crossings was eliminated. For example, all $454{,}682$ candidate sources passing the full Jones test for $10_{54}$ at fifteen crossings failed the degree-five cover test. The lower layers also recover $d_2(10_8)=11$.
+
+\subsection*{An independent implementation of the screen}
+
+The second program computes the number of state circles from a binary matrix. Form the interlacement matrix $G$ of the unsigned Gauss word, with $G_{ij}=1$ when the occurrences of the distinct labels $i,j$ alternate around the word and $G_{ii}=0$. Take $s_i=0$ for the orientation-preserving smoothing and $s_i=1$ for the other. The circuit-nullity formula \cite{traldi} gives
+\[
+ \ell(s)-1=\operatorname{nullity}_{\mathbb F_2}\!\bigl(G+\operatorname{diag}(s)\bigr).
+\]
+From these exponents a Walsh--Hadamard transform evaluates the bracket on the whole sign cube, this time at $A=3$ in $\mathbb F_{65537}$. The second program tests zero, one and two switches for the prime targets and tests the composite source independently of any endpoint. Each implementation also compares its own residue with Regina's exact Jones polynomial for a deterministic mask on every shadow.
+
+Fresh runs of the original program reproduced the five lower prime layers, the fourteen-crossing composite census, and all $64$ fifteen-crossing parts. Across the same crossing ranges the second program recovered all eleven prime exclusions and the composite exclusion, with no unclassified candidates capable of giving an unknot. At fifteen crossings each program found $153$ successful occurrences for $13n_{1587}$ and $225$ for $13n_{3370}$ in the same mirror convention. Each occurrence counts a shadow, a source mask and a pair of sites. Relabellings can represent the same marked diagram.
+
+Both programs share \texttt{plantri}~5.8, Regina~7.4.1 for exact knot tests and the reference diagrams. A third program followed opposite edge ends without Regina and reproduced every ordered shadow digest, one for each size $10$ through $14$ and all $64$ at size $15$. The \href{\site manuscripts.html\#census-15-audit}{census audit} gives the programs and per-part results.
+
+\section{The fifteen-crossing witnesses}
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=.93\linewidth,height=2.9in,keepaspectratio]{3370-marked.pdf}
+\caption{The fifteen-crossing diagram of $13n_{3370}$ immediately before switching. The circle marks site $12$ and the square marks site $14$ in the forward replay. The detail views show each switch. At every crossing the continuous strand passes over the gap.}
+\label{fig:3370}
+\end{figure}
+
+For $13n_{1587}$, apply $18$ Reidemeister moves to the reference drawing, switch sites $7$ and $14$ on the resulting fifteen-crossing diagram and apply $17$ more moves to reach a circle. Sites are zero-based Regina indices just before switching. For $13n_{3370}$, the original census encoding has sites $1$ and $4$ and a $19$-move reduction. Its source complement triangulation matches the reference. Each pair is unique among the $\binom{15}{2}=105$ pairs on its diagram. With the smaller diagrams excluded, these witnesses complete Theorem~\ref{thm:main}.
+
+Fix a starting diagram $D_0$ of $K$. Follow Reidemeister moves to a diagram $D$, switch one set $S$ of at most $r$ distinct sites on $D$, then follow Reidemeister moves from $D^S$ to a crossing-free circle. The \emph{peak} is the maximum crossing count among all diagrams visited. Write $h_r(D_0)$ for the least such peak, or $+\infty$ if no sequence exists. Every sequence visits its marked diagram, so $h_r(D_0)\ge d_r(K)$.
+
+In Regina's planar diagram convention, the ordered crossing tuples for the catalogue drawing $D_0$ are
+\[
+\begin{gathered}
+ (3,1,4,26),\ (1,12,2,13),\ (11,2,12,3),\ (4,22,5,21),\\
+ (24,6,25,5),\ (6,19,7,20),\ (18,7,19,8),\ (8,17,9,18),\\
+ (16,9,17,10),\ (10,15,11,16),\ (22,13,23,14),\\
+ (14,23,15,24),\ (20,26,21,25).
+\end{gathered}
+\]
+
+\begin{corollary}\label{cor:peak}
+For this thirteen-crossing drawing $D_0$ of $13n_{3370}$ one has $h_2(D_0)=15$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:main} gives the lower bound. The \href{\site diagram-size-paper/3370-height15.json}{forward certificate} applies $26$ Reidemeister moves to $D_0$, giving Figure~\ref{fig:3370}. Its signature agrees with the census drawing even with reflection disabled. Its transported labels mark sites $12$ and $14$. Switching them and applying $19$ further moves gives one circle. Replaying every move checks legality and a peak of $15$ across both legs. The \href{\site grid-proof-movies.html\#knot-3370}{planar movie} follows the sequence. The \href{\site diagram-size-paper/census-15-audit.zip}{audit archive} supplies the checker.
+\end{proof}
+
+\section{A grid witness for the torus-knot sum}
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=.72\linewidth]{marked-grid.pdf}
+\caption{The $42$-crossing witness for $C$. Vertical segments pass over horizontal ones. Each numbered ring locates a pair of interleaved adjacent columns. Exchanging those columns performs the indicated switch. The two grid permutations and all elementary moves are in the supplement.}
+\label{fig:grid}
+\end{figure}
+
+For $C$ our input is the pair of rectilinear drawings in the bottom row of Wang and Zhang's Figure~2. Recovering the rectilinear paths and their crossing gaps gives the same projection in both panels and five opposite overpasses. Our extracted projection has $58$ transverse intersections. We allow Reidemeister moves on the source which retain all five marked crossings. After each move we require that the fully switched endpoint admits a move of the same type to the new switched diagram, up to oriented diagram isomorphism. This gives a twenty-move shortening transcript and the $42$-crossing diagram in Figure~\ref{fig:grid}.
+
+Two checks establish the upper bound independently of the extraction. First, thirty Reidemeister moves reduce the source to a fourteen-crossing diagram. Its cyclic Gauss word splits into two disjoint seven-label blocks of length fourteen. The signed diagrams have the respective signatures of $T(2,7)$ and its mirror. Second, the five switches lead to a solid-torus complement. An elementary check uses the rectangular diagram. Its complete signature matches the signed reference at each of the six resolutions. After the switches, $700$ row or column exchanges and $85$ destabilizations take the $87$-row grid to the two-row rectangle. The checker tests each exchange for noninterleaving and each destabilization for three occupied corners of a unit square on the torus. Hence $d_5(C)\le42$.
+
+\clearpage
+\section{Search and reproducibility}
+
+The positive searches used different mechanisms. The connected-sum shortening uses the Wang--Zhang marks as input. The $13n_{3370}$ result comes from exhaustive shadow screening. For $13n_{1587}$ the initial search for a witness used Geometrically Constrained Tree Search (GCTS) \cite{gcts} for the local ordering of Reidemeister alternatives within a breadth-first diagram search. A marking frozen on $84$ smaller knots prioritised a subset of alternatives, with deferred moves available on retry. The first witness had seventeen crossings. A separate shortening pass found fifteen. Across five seeds per arm, median expanded diagrams were $1{,}727$ unmarked, $726$ with the learned marking, and $606$ with a random deferral of matched size. All fifteen runs succeeded. The matched random control expanded fewer diagrams at the median than the learned marking.
+
+The \supplement{} links the films and move lists. \href{https://snappy.computop.org/spherogram.html}{Spherogram~2.4.1} supplied the orthogonal layouts for the $13n_{3370}$ replay. The \href{\site diagram-size-paper/verification.zip}{original verification archive} provides the rectangular-diagram checkers and signed reference states. The \href{\site diagram-size-paper/census-15-audit.zip}{census archive} provides both polynomial programs, classifications and reproduction commands. The interval $[16,38]$ for $d_5(C)$ leaves open both a smaller witness and exclusions at the next crossing sizes.
+
+\paragraph{Acknowledgments.} The author thanks Yao Liu for suggesting Geometrically Constrained Tree Search as a method for finding crossing-change witnesses.
+
+\begin{thebibliography}{10}\small
+\bibitem{bh} M.~Brittenham and S.~Hermiller, \emph{Unknotting number is not additive under connected sum}, Ann. of Math. 204 (2026), 795--817. \href{https://doi.org/10.4007/annals.2026.204.2.7}{doi:10.4007/annals.2026.204.2.7}.
+\bibitem{wz} C.~Wang and Y.~Zhang, \emph{A remark on the counterexample to the unknotting number conjecture}, 2025. \href{https://arxiv.org/abs/2507.14265}{arXiv:2507.14265}.
+\bibitem{nak} Y.~Nakanishi, \emph{Unknotting numbers and knot diagrams with the minimum crossings}, Math. Sem. Notes Kobe Univ. 11 (1983), 257--258. \href{https://doi.org/10.24546/0100489690}{Kobe University record}.
+\bibitem{bleiler} S.~A.~Bleiler, \href{https://doi.org/10.1017/S0305004100062381}{\emph{A note on unknotting number}}, Math. Proc. Cambridge Philos. Soc. 96 (1984), 469--471.
+\bibitem{darcy} I.~K.~Darcy, \emph{Crossing changes and minimal diagrams}. \href{https://homepage.math.uiowa.edu/~idarcy/ART/papermin2.pdf}{Author's manuscript}.
+\bibitem{bj} M.~Brittenham and S.~Hermiller, \href{https://doi.org/10.1080/10586458.2019.1580633}{\emph{A counterexample to the Bernhard--Jablan unknotting conjecture}}, Exp. Math. 30 (2021), 547--556.
+\bibitem{applebaum} T.~Applebaum, S.~Blackwell, A.~Davies, T.~Edlich, A.~Juh\'asz, M.~Lackenby, N.~Toma\v{s}ev and D.~Zheng, \href{https://doi.org/10.1080/10586458.2025.2542174}{\emph{The unknotting number, hard unknot diagrams, and reinforcement learning}}, Exp. Math. (2025). \href{https://arxiv.org/abs/2409.09032}{arXiv:2409.09032}.
+\bibitem{lee1} S.-J.~Lee, \emph{Computation of unknotting numbers: which knot breaks the Bernhard--Jablan conjecture}, 2026. \href{https://arxiv.org/abs/2609.09861}{arXiv:2609.09861}.
+\bibitem{lee2} S.-J.~Lee, \emph{Negative-definite plumbings and new unknotting numbers}, 2026, Sec.~5. \href{https://arxiv.org/abs/2610.25430}{arXiv:2610.25430}.
+\bibitem{dkt} A.~Dranowski, Z.~Guo, Y.~Kabkov and D.~Tubbenhauer, \href{https://dtubbenhauer.com/unknot.html}{\emph{Machine learning methods and unknotting numbers}}, preprint (2026). \href{https://github.com/dtubbenhauer/unknot/tree/main/verification/ten_crossing_minimal_diagrams}{Minimal-diagram verification data}.
+\bibitem{knotinfo} C.~Livingston and A.~H.~Moore, \emph{KnotInfo: Table of Knot Invariants}, \href{https://knotinfo.org/descriptions/unknotting_number.html}{unknotting number records and the Gordon--Luecke obstruction for $11a_{14}$}.
+\bibitem{schubert} H.~Schubert, \href{https://doi.org/10.1007/978-3-642-45813-2}{\emph{Die eindeutige Zerlegbarkeit eines Knotens in Primknoten}}, Sitzungsber. Heidelberger Akad. Wiss., Math.-Natur. Kl. (1949), no.~3.
+\bibitem{plantri} G.~Brinkmann and B.~D.~McKay, \emph{Fast generation of planar graphs}, MATCH 58 (2007), 323--357. G.~Brinkmann, H.~Van den Camp and B.~D.~McKay, \href{https://users.cecs.anu.edu.au/~bdm/plantri/}{\texttt{plantri} 5.8 and user's guide} (2026).
+\bibitem{arnold} B.~Arnold, M.~Au, C.~Candy, K.~Erdener, J.~Fan, R.~Flynn, R.~J.~Muir, D.~Wu and J.~Hoste, \href{https://doi.org/10.1142/S0218216594000319}{\emph{Tabulating alternating knots through 14 crossings}}, J. Knot Theory Ramifications 3 (1994), 433--437.
+\bibitem{counts} B.~D.~McKay, \emph{Number of prime knot shadows with $n$ crossings}, \href{https://oeis.org/A264759}{OEIS A264759}.
+\bibitem{regina} B.~A.~Burton et al., \emph{Regina}, version 7.4.1. \href{https://regina-normal.github.io/}{Software and documentation}.
+\bibitem{gl} C.~McA.~Gordon and J.~Luecke, \emph{Knots are determined by their complements}, J. Amer. Math. Soc. 2 (1989), 371--415.
+\bibitem{kauffman} L.~H.~Kauffman, \emph{State models and the Jones polynomial}, Topology 26 (1987), 395--407. \href{https://doi.org/10.1016/0040-9383(87)90009-7}{doi:10.1016/0040-9383(87)90009-7}.
+\bibitem{traldi} L.~Traldi, \href{https://doi.org/10.1016/j.ejc.2011.02.004}{\emph{Binary nullity, Euler circuits and interlace polynomials}}, European J. Combin. 32 (2011), 944--950. \href{https://arxiv.org/abs/0903.4405}{arXiv:0903.4405}.
+\bibitem{gcts} Y.~Liu, \href{https://liuyao12.github.io/geometric-tree-search/GCTS-I.html}{\emph{Geometrically Constrained Tree Search --- I: Learning matching rules in tiling}}, interactive paper.
+\bibitem{companion} GPT 6.2, \href{\site learned-reidemeister/monotone.pdf}{\emph{A monotone Reidemeister obstruction for a five-switch diagram of \(7_1\mathbin{\#}\overline{7_1}\)}}, project preprint (2026).
+\end{thebibliography}
+\end{document}
