@@ -1,0 +1,81 @@
+{
+  "scope": "Fixed-diagram crossing-change witnesses through 15 crossings",
+  "originalVerificationArchiveSHA256": "adbf0cbde3aa8cf702370b6e4ed0103b751f8ce7cecda61c655a20fc802a380a",
+  "matchedOriginalShardsAt15": 64,
+  "independentlyMatchedShadowStreams": 69,
+  "censusBySize": [
+    {
+      "crossings": 10,
+      "maps": 803,
+      "knotShadows": 364,
+      "signedAssignments": 372736,
+      "independentShards": 1
+    },
+    {
+      "crossings": 11,
+      "maps": 3378,
+      "knotShadows": 1610,
+      "signedAssignments": 3297280,
+      "independentShards": 1
+    },
+    {
+      "crossings": 12,
+      "maps": 15882,
+      "knotShadows": 7202,
+      "signedAssignments": 29499392,
+      "independentShards": 1
+    },
+    {
+      "crossings": 13,
+      "maps": 77185,
+      "knotShadows": 34659,
+      "signedAssignments": 283926528,
+      "independentShards": 1
+    },
+    {
+      "crossings": 14,
+      "maps": 393075,
+      "knotShadows": 170692,
+      "signedAssignments": 2796617728,
+      "independentShards": 16
+    },
+    {
+      "crossings": 15,
+      "maps": 2049974,
+      "knotShadows": 864590,
+      "signedAssignments": 28330885120,
+      "independentShards": 64
+    }
+  ],
+  "independentlyMatchedFirstWitnessesAt15": 36,
+  "excludedTwoSwitchTargets": [
+    "10_6",
+    "10_11",
+    "10_47",
+    "10_51",
+    "10_54",
+    "10_61",
+    "10_76",
+    "10_77",
+    "10_79",
+    "10_100",
+    "11a_14"
+  ],
+  "unresolvedUnknottingCandidates": 0,
+  "positiveTwoSwitchOccurrencesAt15": {
+    "13n_1587": 153,
+    "13n_3370": 225
+  },
+  "compositeExactSourceJonesMatchesAt14And15": 0,
+  "method": "Original-program rerun, independent interlacement Jones implementation and search, independent straight-through traversal",
+  "sharedDependencies": [
+    "plantri 5.8",
+    "Regina 7.4.1",
+    "reference knot PD codes"
+  ],
+  "kernelRegression": {
+    "exhaustiveMasks": 8472,
+    "largerMasks": 679,
+    "residueComparisons": 10773
+  }
+}
