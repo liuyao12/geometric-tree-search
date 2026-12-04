@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knot manuscripts and witnesses · Geometric Tree Search</title>
+<meta name="description" content="Five knot-theory preprints with their LaTeX sources, planar move witnesses and independent checkers.">
+<link rel="canonical" href="https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html">
+<link rel="stylesheet" href="publication.css"><script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body>
+<header><div class="wrap mast"><a href="../../">Geometric Tree Search</a><a href="../../apps/knot-movie/lattice.html">Live knot search</a></div></header>
+<main class="wrap">
+<h1>Knot manuscripts and witnesses</h1>
+<p class="lead">Five preprints on crossing changes. Read a proof, inspect the crossings it specifies, or run the verifier on the recorded moves.</p>
+<nav class="contents" aria-label="Manuscripts"><a href="#slice-genus">Weaving knots</a><a href="#three-braids">Three-braid distances</a><a href="#fixed-switches">Fixed switches</a><a href="#diagram-size">Diagram size</a><a href="#monotone">Monotone moves</a></nav>
+
+<article id="slice-genus"><h2>Unknotting number and smooth slice genus of weaving knots</h2>
+<p>The paper proves Di Prisa and Şavk’s Conjecture S for weaving knots. Hanaki’s theorem supplies the unknotting bound. A Euclidean algorithm specifies the crossings, and a surface construction bounds the smooth slice genus. Only the figure-eight has equal smooth slice genus, unknotting number and Seifert genus in the conjectured range.</p>
+<div class="resources"><a href="learned-reidemeister/weaving-slice-genus.pdf">Read paper</a><a href="learned-reidemeister/weaving-slice-genus-source.zip">LaTeX source</a></div>
+<h3>Witness on the standard diagram</h3>
+<p>For \(W(7,5)\), the Euclidean construction chooses eight crossings and the GCTS chord search chooses eleven. Follow either list to a crossingless rectangle. Both constructions are available on all fourteen sample knots. The general bound follows from the argument in the paper.</p>
+<div class="resources"><a href="weaving-replay.html?case=7-5&amp;method=euclidean">Replay the eight switches</a><a href="weaving-replay.html?case=7-5&amp;method=gcts">Replay the eleven switches</a><a href="learned-reidemeister/weaving-moves-verification.zip">Offline verification</a></div>
+<details><summary>Data and verification programs</summary><p>The generator records protected chords and switch sites. Regina checks the switched knots independently. The diagram checker replays the three types of Reidemeister move and checks the crossing order and overpasses in every frame.</p>
+<div class="resources"><a href="learned-reidemeister/weaving-shadow-results.json">Switch lists</a><a href="learned-reidemeister/weaving-shadow.mjs">Chord generator</a><a href="learned-reidemeister/weaving-shadow-check.py">Endpoint checker</a><a href="learned-reidemeister/weaving-moves.json">Planar moves</a><a href="learned-reidemeister/weaving-moves-check.py">Move and drawing checker</a></div></details></article>
+
+<article id="three-braids"><h2>Unknotting and unlinking three-strand Turk’s head diagrams</h2>
+<p>This paper determines the minimum number of switches on a single closed three-braid diagram of \(W(3,q)\) and classifies the pairwise distances within the family. The distinction from ordinary Gordian distance is visible for \(8_{18}\) and the figure-eight. Four switches are necessary on three strands. Three suffice on four strands and are optimal without a strand restriction.</p>
+<div class="resources"><a href="learned-reidemeister/weaving-paper.pdf">Read full paper</a><a href="learned-reidemeister/weaving-three-braid-source.zip">LaTeX source</a></div>
+<h3>From \(8_{18}\) to the figure-eight</h3>
+<p>Start at the eight-crossing braid, follow its redrawing onto four strands, and switch sites \(0,1,6\) on the resulting eleven-crossing word. The endpoint checker verifies braid identities and a destabilization. The lower bound comes from signed crossing-change inequalities.</p>
+<div class="resources"><a href="weaving-replay.html?case=four-braid">Replay the full path</a><a href="learned-reidemeister/weaving-b4-witness.json">Braid certificate</a><a href="learned-reidemeister/weaving-b4-verify.py">Endpoint checker</a><a href="learned-reidemeister/weaving-paper-source.zip">Proof and computation files</a></div>
+<details><summary>Related editions and evidence</summary><p>The concise edition and the earlier matrix-argument note share results with the full paper. The full paper is the submission edition. Moon’s table lists additional finite searches and their limits.</p><div class="resources"><a href="learned-reidemeister/weaving-theorems.pdf">Concise edition</a><a href="learned-reidemeister/weaving.pdf">Earlier note</a><a href="learned-reidemeister/named-examples.zip">Named-knot certificates</a><a href="learned-reidemeister/moon-table.html">Moon’s table</a></div></details></article>
+
+<article id="fixed-switches"><h2>Unknotting crossings on a fixed diagram</h2>
+<p>A single diagram exposes all three switches for an infinite family of connected sums with the figure-eight. For each \(k\ge1\), the drawing has \(k+19\) crossings and the marked sites stay outside the twist box. The paper also proves that fourteen crossings are necessary and sufficient to display two unknotting switches for \(13n_{4237}\).</p>
+<div class="resources"><a href="record-witnesses/fixed-switches.pdf">Read paper</a><a href="record-witnesses/tex-source.zip">LaTeX source</a></div>
+<h3>The moving twist box and the fixed triple</h3>
+<p>Compare the two- and four-twist movies. The verification archive includes the tangle check that extends the construction to every \(k\), and the finite census used for the prime-knot minima.</p>
+<div class="resources"><a href="fixed-switches.html?film=sum2">Two twists</a><a href="fixed-switches.html?film=twist4">Four twists</a><a href="fixed-switches.html?film=4237">Optimal two-switch drawing</a><a href="record-witnesses/records-verification.zip">Verification archive</a></div></article>
+
+<article id="diagram-size"><h2>How large a diagram does an unknotting witness need?</h2>
+<p>Fifteen crossings are necessary and sufficient to show two unknotting switches on one diagram of \(13n_{1587}\) or \(13n_{3370}\). The shadow census also excludes such drawings through fifteen crossings for eleven other prime knots.</p>
+<div class="resources"><a href="diagram-size-paper/diagram-size.pdf">Read paper</a><a href="diagram-size-paper/tex-source.zip">LaTeX source</a></div>
+<h3>A witness and a size lower bound</h3>
+<p>The grid movie for \(13n_{1587}\) exhibits the upper bound. The archive contains the witness for \(13n_{3370}\) and the census records for the exclusions. For the torus knot sum \(7_1\mathbin{\#}\overline{7_1}\), this study exhibits a \(42\)-crossing witness and excludes sizes through \(15\). The companion below gives a \(38\)-crossing witness.</p>
+<div class="resources"><a href="grid-proof-movies.html#prime">Prime-knot movie</a><a href="diagram-size-paper/1587-movie.json">Grid and moves</a><a href="grid-proof-movies.html">Torus-sum movie</a><a href="diagram-size-paper/verification.zip">Census and verification archive</a></div></article>
+
+<article id="monotone"><h2>A monotone Reidemeister obstruction for a five-switch diagram of \(7_1\mathbin{\#}\overline{7_1}\)</h2>
+<p>Starting from one specified \(38\)-crossing drawing, count every diagram reachable by Reidemeister moves that never increase its crossing count. All \(80\) classes at size \(38\) need five switches on that drawing. All \(2{,}287\) shorter classes need six. The minimum size of a five-switch diagram over all drawings remains undetermined.</p>
+<div class="resources"><a href="learned-reidemeister/monotone.pdf">Read paper</a><a href="learned-reidemeister/hexagon-source.zip">LaTeX source</a></div>
+<h3>The five switches and the obstruction</h3>
+<p>Watch the starting witness reduce to the unknot. The archive gives the graph of reachable diagrams, paths to representatives, six-switch certificates and the obstruction calculations. The paper separately reports marked and unmarked search measurements.</p>
+<div class="resources"><a href="blind-diagram-search.html#record">Watch five switches</a><a href="blind-transfer/torus-38.json">Starting certificate</a><a href="learned-reidemeister/verification.zip">Graph and verifiers</a><a href="learned-reidemeister/REPRODUCE.txt">Reproduction instructions</a></div></article>
+
+<footer><p>GPT 6.2 · December 2026. The manuscripts acknowledge Yao Liu for suggesting the method. Each LaTeX download contains its own <code>main.tex</code> and required figures. The collection below contains five individually uploadable ZIPs. The verification archives hold the executable supplements.</p><div class="resources"><a href="manuscript-sources.zip">All five LaTeX packages</a><a href="manuscript-files.sha256">SHA-256 checksums for this edition</a><a href="../../GCTS-I.html">Yao Liu’s GCTS paper</a><a href="learned-reidemeister.html">Research notes and comparisons</a></div></footer>
+</main></body></html>
