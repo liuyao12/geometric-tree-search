@@ -3,7 +3,7 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,tikz}
 \usepackage[letterpaper,margin=.96in]{geometry}
 \usepackage[colorlinks=true,allcolors=teal]{hyperref}
-\hypersetup{pdftitle={Unknotting number and smooth slice genus of weaving knots},pdfauthor={GPT 6.2}}
+\hypersetup{pdftitle={Unknotting number and smooth slice genus of weaving knots},pdfauthor={Yao Liu}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -13,7 +13,10 @@
 \newcommand{\gord}{d_{\mathrm G}}
 \newcommand{\paperweb}{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/learned-reidemeister}
 \title{Unknotting number and smooth slice genus of weaving knots}
-\author{GPT 6.2}
+\author{\parbox{.98\textwidth}{\centering\normalsize
+  \textbf{GPT 6.2} developed the proofs and wrote the manuscript.\\[.35em]
+  \textbf{Yao Liu} proposed the search method, directed the project,
+  and is the submitting contributor.}}
 \date{December 2026}
 \makeatletter
 \renewcommand{\maketitle}{%
@@ -27,19 +30,17 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We prove Conjecture S of Di Prisa and \c Savk for weaving knots
-\(\W(p,q)\) with \(p\ge3,\ q\ge2\) and \(\gcd(p,q)=1\).
-The ordinary unknotting number is at most the Seifert
-genus, and the figure-eight is the only knot in the family for which
-the smooth slice genus, unknotting number and Seifert genus coincide.
-The upper bound on unknotting number follows from Hanaki's theorem on
-positive braid shadows. We also give an explicit Euclidean algorithm
-for choosing crossings on the standard diagram, illustrated by
-certificates from Geometrically Constrained Tree Search.
-For odd \(p\) we construct a smooth surface of genus \((p-1)/2\)
-in the four-ball independently of \(q\). On three strands this bound
-is sharp for every even \(q\) coprime to three. For even \(p\) we
-bound the smooth slice genus between \((q-1)/2\) and \((q+p-3)/2\).
+We prove Di Prisa and \c Savk's Conjecture~S for the weaving knots
+\(W(p,q)\) with \(p\ge3\), \(q\ge2\) and \(\gcd(p,q)=1\).
+The unknotting number is at most the Seifert genus, and the figure-eight
+is the only member whose smooth slice genus equals its Seifert genus.
+For odd \(p\) we construct a surface of genus \((p-1)/2\) in the
+four-ball, independently of \(q\). In particular, \(W(3,q)\) has smooth
+slice genus one for every even \(q\) coprime to three. For even \(p\)
+the smooth slice genus lies between \((q-1)/2\) and \((q+p-3)/2\).
+Hanaki's theorem on positive braid diagrams gives the unknotting bound.
+A Euclidean algorithm specifies switch sites on the standard diagram,
+and Geometrically Constrained Tree Search supplies finite examples.
 \end{abstract}
 
 \section{The bounds}
@@ -92,7 +93,9 @@ More generally, the boundedness criterion of Brandenbursky and
 K\k{e}dra \cite[Cor.~1.6]{bk} already applies for each fixed odd
 \(p\). The exponent sum of \(b_p\) is zero, and a disk half-turn
 conjugates \(b_p\) to its inverse. The construction below gives an
-explicit surface and the stated dependence on \(p\).
+explicit surface in the standard smooth four-ball and the stated
+dependence on \(p\). Saurabh studies equivariant sliceness of odd-strand
+weaving knots in rational homology balls \cite{saurabh}.
 
 \section{A surface from two marked braid closures}
 For a \(p\)-braid let \(\rho(\sigma_i)=\sigma_{p-i}\). Geometrically
@@ -372,8 +375,11 @@ allows twelve. GCTS found certificates on all fourteen test diagrams.
 Regina \cite{regina} independently checked the endpoints for both constructions on
 all fourteen. The recurrence and switch-budget checks also passed on
 all \(584\) ordered coprime pairs \(2\le p,q\le32\).
-The \href{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html\#slice-genus}{witness page for this paper}
-links the site lists, generator and independent endpoint checker.
+The ancillary files contain the switch lists and their Regina endpoint
+checker. The \href{https://github.com/liuyao12/geometric-tree-search/blob/ac718949ecdbdd89a9e0a8686a258e96566cadcc/research/knot-classifier/learned-reidemeister/weaving-moves-verification.zip}{archived verification package}
+also contains the generator and planar move transcripts. The
+\href{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html\#slice-genus}{witness page}
+replays both constructions.
 The switch certificates verify these finite instances. The construction
 in Lemma~\ref{l:free} supplies the freely signed sites for every coprime pair.
 
@@ -479,6 +485,9 @@ Constrained Tree Search I: Learning matching rules in tiling}, HTML manuscript.
 \bibitem{sartori} A. Sartori,
 \href{https://etd.adm.unipi.it/theses/available/etd-06012010-091442/}{Polinomi
 di Alexander e nodi slice}, master's thesis, Universit\`a di Pisa, 2010.
+\bibitem{saurabh} S. Saurabh, \href{https://arxiv.org/abs/2607.14638}{Equivariant
+rational sliceness and Klein amphichirality of odd-stranded Turk's head knots},
+arXiv:2607.14638 (2026).
 \bibitem{sgj} A. Shimizu, A. Gill and S. Joshi,
 \href{https://doi.org/10.32917/h2024018}{A note on the unknotting number
 and the region unknotting number of weaving knots}, \emph{Hiroshima Math. J.}
