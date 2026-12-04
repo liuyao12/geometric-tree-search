@@ -11,9 +11,12 @@
 \newcommand{\Csum}{T(2,7)\mathbin{\#}\overline{T(2,7)}}
 \newcommand{\site}{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/}
 \newcommand{\supplement}{\href{\site manuscripts.html\#diagram-size}{witness and census index}}
-\hypersetup{pdfauthor={GPT 6.2},pdftitle={How large a diagram does an unknotting witness need?}}
+\hypersetup{pdfauthor={Yao Liu},pdftitle={How large a diagram does an unknotting witness need?}}
 \title{How large a diagram does an unknotting witness need?}
-\author{GPT 6.2}
+\author{\parbox{.96\textwidth}{\centering\normalsize
+  \textbf{GPT 6.2} developed the computational proofs and wrote the manuscript.\\[.35em]
+  \textbf{Yao Liu} proposed the search method, directed the project,
+  and is the submitting contributor.}}
 \date{December 2026}
 \begin{document}
 \maketitle
@@ -146,7 +149,6 @@ For $C$ our input is the pair of rectilinear drawings in the bottom row of Wang 
 
 Two checks establish the upper bound independently of the extraction. First, thirty Reidemeister moves reduce the source to a fourteen-crossing diagram. Its cyclic Gauss word splits into two disjoint seven-label blocks of length fourteen. The signed diagrams have the respective signatures of $T(2,7)$ and its mirror. Second, the five switches lead to a solid-torus complement. An elementary check uses the rectangular diagram. Its complete signature matches the signed reference at each of the six resolutions. After the switches, $700$ row or column exchanges and $85$ destabilizations take the $87$-row grid to the two-row rectangle. The checker tests each exchange for noninterleaving and each destabilization for three occupied corners of a unit square on the torus. Hence $d_5(C)\le42$.
 
-\clearpage
 \section{Search and reproducibility}
 
 The positive searches used different mechanisms. The connected-sum shortening uses the Wang--Zhang marks as input. The $13n_{3370}$ result comes from exhaustive shadow screening. For $13n_{1587}$ the initial search for a witness used Geometrically Constrained Tree Search (GCTS) \cite{gcts} for the local ordering of Reidemeister alternatives within a breadth-first diagram search. A marking frozen on $84$ smaller knots prioritised a subset of alternatives, with deferred moves available on retry. The first witness had seventeen crossings. A separate shortening pass found fifteen. Across five seeds per arm, median expanded diagrams were $1{,}727$ unmarked, $726$ with the learned marking, and $606$ with a random deferral of matched size. All fifteen runs succeeded. The matched random control expanded fewer diagrams at the median than the learned marking.
