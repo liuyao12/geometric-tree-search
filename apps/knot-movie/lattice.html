@@ -14,8 +14,8 @@
 <div class="workspace">
   <section class="instrument" aria-labelledby="name">
     <div class="stagehead"><div><span id="grid-size">Loading grid</span><h2 id="name">Knot diagram</h2></div>
-    <div class="views" role="group" aria-label="Diagram projection"><button id="space" aria-pressed="true">3D lattice</button><button id="plane" aria-pressed="false">Square grid</button></div></div>
-    <div class="stage"><canvas id="board" tabindex="0" role="img" aria-describedby="orbit-note" aria-label="Lattice knot diagram"></canvas><span id="orbit-note">Drag or use arrow keys to rotate</span></div>
+    <div class="cross-key" id="cross-key"><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M2 15h8m14 0h8M17 3v24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span>Gap = underpass</span></div></div>
+    <div class="stage"><canvas id="board" role="img" aria-describedby="cross-key" aria-label="Planar lattice knot diagram"></canvas></div>
     <div class="readout"><span id="event-type">Ready</span><span id="move-text">Loading knot catalogue…</span></div>
     <div class="controls"><button class="primary" id="run" disabled>Run search</button><button id="step" disabled>Step</button><button id="finish" disabled>Finish search</button>
     <label class="speed">Speed <select id="speed"><option value="760">Slow</option><option value="340" selected>Normal</option><option value="90">Fast</option></select></label></div>
@@ -35,7 +35,7 @@
     <ol id="log"><li>Load a diagram and start the search.</li></ol></section>
 </div>
 <details class="guide"><summary>Reading the diagram and the result</summary>
-<p>The knot diagram uses a square grid. Vertical strands pass over horizontal ones. The 3D view lifts the vertical strands by one cubic-lattice level and joins them at the corners. Gold highlights a trial move. Coral highlights a rollback.</p>
+<p>The numbered rows and columns form a square grid. At each crossing the overpass is continuous and the underpass has a gap on each side. Vertical strands start on top. During a traversal replay a crossing switch moves the gap to the vertical strand. Gold highlights a trial move or switched crossing. Coral highlights a rollback.</p>
 <p>GCTS works with frontier points and their allowed placements. Here each tip of a search branch has one frontier point for the next move. Its placements are the grid moves allowed in that pass. GCTS tries them in seeded order and the search remembers exhausted states for the rest of the pass.</p>
 <p>Swapping adjacent rows or columns with interleaved ends costs one crossing change. Other permitted exchanges and contracting an empty corner preserve the knot. This bounded search contracts available corners first and omits grid enlargement and wraparound moves.</p>
 <p>A checked path to the elementary square gives an upper bound. A second witness walks the original diagram and switches crossings so that every first visit is over (or every first visit is under). Either traversal unknots the diagram. Nonconstant Fox colorings certify nontriviality. The writhe and the number of Seifert circles give a further lower bound. For named knots we also use half the absolute value of the catalogued signature. The page reports an exact answer only when the bounds meet. A stopped or exhausted grid search can leave an interval. <a href="https://web.stanford.edu/~sfh/sbenne.pdf">The slice Bennequin inequality</a></p>
