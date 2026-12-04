@@ -1,0 +1,131 @@
+Reproducing the crossing-change census
+======================================
+
+This supplement accompanies “How large a diagram does an unknotting witness
+need?” The numerical result concerns simultaneous switches at marked crossings
+of one diagram. It covers every size from each target's crossing number through
+\(15\). The proof that the listed prime shadows suffice is in the manuscript's
+separating-circle lemma. For the composite that lemma uses the three changes
+needed to unknot each \(T(2,7)\) summand separately.
+
+Contents
+--------
+audit.json gives the conclusions and the search space at each size.
+results/reproduction-15.json contains all 64 recomputed original-program
+shards, including their examples. results/independent-15.json gives each
+independent shard's input hashes, counts, exclusion reasons and examples.
+The corresponding files for sizes 10 through 14 are also included.
+results/traversals.json records the complete independently decoded shadow
+streams. results/generator-audit.json identifies the authors' source tarball,
+compiler, and sample raw streams. results/kernel-tests.json records direct
+comparisons with Regina. published-verification.zip is the original dated
+baseline. SHA256SUMS covers every other file in this supplement.
+
+What was checked
+----------------
+The original program rebuilt the Kauffman bracket by joining arcs at the
+crossings at \(A=3\) in \(\mathbb F_{65521}\). It ran with empty shard
+directories. The independent program calculated every mask's Jones residue
+from the Gauss word's interlacement matrix in \(\mathbb F_{65537}\).
+Its state-circle count follows Traldi's circuit-nullity formula. A
+Walsh–Hadamard transform evaluates the bracket on the entire sign cube.
+Each program also selected a deterministic mask on every shadow and compared
+its result with Regina's exact Jones polynomial.
+
+Both programs tested both chiralities and used one source mask from each
+global-mirror pair at size \(15\). The independent program tried zero, one
+and two switched sites for every prime target that passed the necessary
+source-residue screen. For the composite it tested the source independently
+of the possible endpoints. A failed invariant test excludes a candidate.
+Surviving endpoints require unknot recognition. Positive source matches
+require diagram equivalence or a matching complement triangulation. The
+source and endpoint routines use Regina 7.4.1. Both programs use plantri 5.8
+and the same reference diagrams. A third program follows opposite ports in
+the plane maps directly, checking the complete one-component shadow streams
+without Regina. The matching counts for the positive controls count
+source-mask/switch-pair occurrences with multiplicity under this convention.
+
+The working target lists contain eleven excluded prime knots, two prime
+positive controls at fifteen crossings, and one composite. The original
+lower-layer program also includes the historical control \(10_8\).
+Differences in per-target screening tallies between methods are expected
+because their residue fields and switch budgets differ. The comparison uses
+the candidate dispositions and the two-switch witness counts.
+
+Checking the enclosed results
+-----------------------------
+From the directory containing this file, with Python 3.12:
+
+  shasum -a 256 -c SHA256SUMS
+  tools=research/knot-classifier/diagram-size-paper
+  python3 "$tools/compare-census-audit.py" published-verification.zip results check.json
+  cmp audit.json check.json
+
+With Regina installed, the following command also checks the two source
+paths and the switched endpoint for the \(13n_{3370}\) positive control
+using only diagram moves:
+
+  python3 "$tools/verify-3370-diagrammatic.py"
+
+A second version follows a single forward sequence from the catalogue
+diagram. It uses \(26\) moves to reach the marked drawing and never exceeds
+\(15\) crossings anywhere in the replay. Its switch indices, \(12\) and
+\(14\), refer to the drawing reached by its own moves. From the same directory:
+
+  python3 positive-control/verify-3370-height15.py
+
+Computing the results again
+---------------------------
+Use an otherwise empty working directory containing the extracted supplement.
+On a POSIX system, install Regina 7.4.1 and NumPy (the audit used 2.3.5).
+Build plantri 5.8 from the authors' tarball and place 'plantri' on PATH.
+The source hashes are in results/generator-audit.json. Run Python with
+assertions enabled. Use separate empty output directories for a fresh pass.
+The commands below write fresh evidence next to the supplied results.
+
+  unzip -q published-verification.zip
+  tools=research/knot-classifier/diagram-size-paper
+  grid=research/knot-classifier/grid-exchange
+  mkdir recomputed
+  plantri_bin=$(command -v plantri)
+  c++ -O3 -std=c++17 -shared -fPIC "$grid/shadow-jones.cpp" -o recomputed/original.so
+  c++ -O3 -std=c++17 -shared -fPIC "$tools/interlace-jones.cpp" -o recomputed/interlace.so
+  c++ -O3 -std=c++17 "$tools/shadow-traversal.cpp" -o recomputed/traverse
+  python3 "$tools/check-interlace.py" "$plantri_bin" recomputed/interlace.so recomputed/kernel-tests.json
+  python3 "$tools/verify-shadow-streams.py" "$plantri_bin" recomputed/traverse . recomputed/traversals.json
+
+  for n in 10 11 12 13 14; do
+    python3 "$grid/shadow-pair-census.py" "$plantri_bin" recomputed/original.so \
+      "$grid/two-change-catalog-inputs.json" "$n" "recomputed/reproduction-$n.json"
+  done
+  python3 "$tools/extended-census.py" 14 "$plantri_bin" recomputed/original.so \
+    recomputed/original-sum14 recomputed/reproduction-composite-14.json --parts 16 --composite-only
+  python3 "$tools/extended-census.py" 15 "$plantri_bin" recomputed/original.so \
+    recomputed/original-15 recomputed/reproduction-15.json --parts 64
+
+  for n in 10 11 12 13 14 15; do
+    case "$n" in 14) parts=16;; 15) parts=64;; *) parts=1;; esac
+    python3 "$tools/independent-census.py" "$n" "$plantri_bin" recomputed/interlace.so \
+      "recomputed/interlace-$n" --parts "$parts" --workers 6
+    cp "recomputed/interlace-$n/complete.json" "recomputed/independent-$n.json"
+  done
+  python3 "$tools/compare-census-audit.py" published-verification.zip recomputed check.json
+  cmp audit.json check.json
+
+Parallel runs may report a different global first witness. The comparison
+checks the partition and every individual shard before comparing totals.
+Elapsed times and executable hashes recorded in an independent run depend
+on the machine and compiler.
+
+Sources
+-------
+G. Brinkmann and B. D. McKay, Fast generation of planar graphs, MATCH 58
+(2007), 323–357. Program, tarball and guide:
+https://users.cecs.anu.edu.au/~bdm/plantri/
+L. Traldi, Binary nullity, Euler circuits and interlace polynomials,
+European Journal of Combinatorics 32 (2011), 944–950.
+https://arxiv.org/abs/0903.4405
+B. A. Burton et al., Regina 7.4.1.
+https://regina-normal.github.io/
+Prime knot shadow counts and enumeration credits, OEIS A264759.
+https://oeis.org/A264759
