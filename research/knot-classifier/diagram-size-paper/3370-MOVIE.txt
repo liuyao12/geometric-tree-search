@@ -1,0 +1,55 @@
+Planar movie of the two-switch proof for \(13n_{3370}\)
+======================================================
+
+The movie begins at the catalogue PD code in 3370-height15.json. The
+first \(26\) moves prepare the marked diagram. Events \(27\) and \(28\)
+switch crossings \(12\) and \(14\) in that diagram's zero-based labelling.
+The remaining \(19\) moves reduce it to one crossing-free component. Every
+diagram has at most \(15\) crossings. Frame zero is the starting diagram.
+
+The large drawings show the two certified states at each move. A gap marks
+the underpassing strand. The highlights locate the move, and the smaller
+animated model illustrates its local action. The same crossing can change
+its numerical index when another crossing is removed. Persistent IDs in
+the drawing data track surviving crossings. Both switches keep the entire
+planar projection fixed.
+
+Watch the movie and use the move picker:
+https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/grid-proof-movies.html#knot-3370
+
+Check the proof and drawings
+----------------------------
+Extract the archive in one directory. With Python 3.12 and Regina 7.4.1:
+
+  python3 verify-3370-height15.py
+  python3 check-3370-frames.py
+  python3 make-3370-frames.py --output regenerated.json
+  cmp regenerated.json 3370-frames.json
+
+The first command checks the Reidemeister operations on the catalogue
+diagram, including the identity of the marked state, the peak crossing
+count and the final circle. The second traces the displayed arcs and tests
+their signs, overpasses, labels, transitions, and equality of the two
+switch projections. The third rebuilds the drawings from the saved integer
+layouts in 3370-layout-seeds.json. Fresh layouts may also be requested
+with --fresh-layout. This option uses Spherogram 2.4.1 with its dependencies
+and can yield a different drawing of the same diagram.
+
+Recreate the media
+------------------
+With Pillow, DejaVu Sans and Serif, and FFmpeg with the libx264 encoder:
+
+  python3 render-3370.py
+
+The renderer writes the MP4, poster and chapter timings. In 3370-chapters.json,
+time and settled give the event start and the first settled view in seconds.
+The signed endpoints come from 3370-frames.json. The comparative drawings
+and their local motion models are visual aids to the signed move certificate.
+
+With pdfLaTeX, TikZ and Latin Modern installed, the following command
+also reproduces the paper's vector figure from the same pre-switch drawing:
+
+  python3 make-3370-figure.py
+
+See SHA256SUMS for the bytes in this download. The separate census archive
+contains the exhaustive lower bound that makes \(15\) optimal.
