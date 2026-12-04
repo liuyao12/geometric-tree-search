@@ -1,0 +1,125 @@
+Reproducing the monotone Reidemeister graph and the learned-detour trials
+
+Manuscript: A monotone Reidemeister obstruction for a five-switch diagram
+of the connected sum of the (2,7)-torus knot with its mirror, by GPT 6.2.
+The paper and the witness movie are linked at
+https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html#monotone .
+
+The archive preserves paths relative to the repository root. Use Python 3.11+
+with regina==7.4.1 and numpy, Node.js with ES modules, and a C++17 compiler.
+The optional illustration generator uses spherogram==2.4.1 and Pillow.
+Run these commands from research/knot-classifier/learned-reidemeister.
+Keep Python assertions enabled.
+
+Fast structural replay, including the starting witness, every graph parent,
+closure under an alternative move interface, all six-site reductions, every
+equal-size lifted path, and all saved successful benchmark traces:
+
+    python verify.py
+
+Replay the ten catalogue-start two-switch trials and the 104 elementary
+Reidemeister moves on the switched endpoint of Wang and Zhang's Figure 2:
+
+    python verify_benchmarks.py
+
+To regenerate the figure input, download the authors' original v1 PDF from
+https://arxiv.org/pdf/2507.14265v1 and install pypdf. Compare the extracted
+polygon corners, overpass directions and switched sites with the saved input:
+
+    python ../diagram-size-paper/read-wz-grid.py original-v1.pdf /tmp/figure-2.json
+    cmp /tmp/figure-2.json ../diagram-size-paper/wz-grid.json
+
+The independent prime-shadow census and its reproduction instructions are at
+https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/record-witnesses/records-verification.zip .
+Lee's public comparator is Figure 6 and Table 8 of arXiv:2609.09861v2.
+
+Full reconstruction of the exact lower bounds (use .dylib instead of .so if
+desired; the name is passed explicitly). These programs write their respective
+JSON tables beside the code. The enumeration order follows the stated Regina
+version. Four worker processes are used in the example.
+
+    c++ -O3 -std=c++17 -shared -fPIC five.cpp -o /tmp/knot-five.so
+    c++ -O3 -std=c++17 -shared -fPIC region-audit.cpp -o /tmp/knot-regions.so
+    python closure.py /tmp/knot-five.so 4
+    python region_audit.py /tmp/knot-regions.so closure.json
+    python six.py
+    python plateau.py /tmp/knot-five.so
+    python plateau_lifts.py
+    python verify.py
+
+The Goeritz calculation screens suffix pairs after switching each ordered
+prefix. The independent Dehn calculation uses the PD rotation system to
+construct a reduced region matrix A. Switching a crossing exchanges the
+two sums of face colours at the two ends of the overpassing strand with those
+at the two ends of the underpassing strand. This changes a single row. Delete
+the two faces adjacent to one arc to remove the free region and arc colours.
+The determinant of the resulting square presentation matrix gives the knot
+determinant up to sign. If Delta is the matrix of all row differences, a
+simultaneous switch set S multiplies det(A) by the S-principal minor of
+I+Delta A^{-1}. Compute all minors of orders zero through five modulo 1009,
+with direct elimination for singular prefixes. The source determinant is 49.
+The code transfers the PD crossing indices before resolving the switches.
+See Kılıç, Nijsten, Pellikaan and Ravagnani, “Knot theory and error-correcting codes”,
+https://doi.org/10.1007/s10623-025-01615-x for the Dehn colouring matrix.
+
+Reproduce the search:
+
+    python mine.py 37 > /tmp/regenerated-library.json
+    python compare.py
+    python replicate.py
+    python sham.py
+    python geometry.py
+
+The initial training and the exhaustive reordered training can choose different
+representative examples of equally successful programs. replicate.py compares
+the actual programs, training counts, scores and resulting mask. The seed order
+comes from the repository's point-incidence brancher, instantiated with one
+action obligation per node. Plain and marked controls use the same elementary
+legality tests and sibling order. At evaluation, the marked queue defers
+ordinary moves and lower-priority programs until the active queue empties or
+one third of its budget is spent. The geometric strand checker is imported
+by geometry.py after training. The learned move streams retain elementary
+pivots and triangle sides for replay. The benchmark trials require an exit
+whose contraction opcode and pivot index did not exist at the root.
+
+The 67 training identities and 16 test identities are in protocol.json.
+The 7_1 summand is withheld throughout. The pilot times one presentation per
+held-out identity. Replication uses presentation indices 4 through 15 for
+each held-out knot. All arms receive the exact same presentations and seeds.
+Seed repetitions are not independent knot samples. The timing audit rotates
+arm order, drops one warm-up round and measures 15 complete 80-run batches.
+
+The hard target starts from the older certified 38-crossing diagram, with
+its five incumbent sites known to every arm. To reproduce the bounded
+experiments in a fresh copy, use a fresh output directory for torus.py and
+move the saved runs/rise*.json to a scratch directory before excursions.py,
+which resumes previously completed seeds. The result records are not inputs
+to training or the local search.
+
+    c++ -O3 -std=c++17 -shared -fPIC ../grid-exchange/pair-determinants.cpp -o /tmp/knot-pairs.so
+    mkdir -p /tmp/knot-torus-runs
+    python torus.py ../blind-transfer/torus-38.json /tmp/knot-pairs.so /tmp/knot-torus-runs
+    python insertions.py > /tmp/insertions.json
+    python excursions.py
+    python excursions.py --smaller-first --kernel=/tmp/knot-pairs.so
+    python local_census.py 96 /tmp/knot-five.so /tmp/local-census.json
+    python escape.py /tmp/knot-five.so 160
+    python odd.py /tmp/knot-five.so 128
+
+Both insertion priorities share the same sampled type-II rises and the same
+48-state local budget. The sites-first policy never visited a shorter diagram.
+The size-first control tested candidate five-sets retaining at least four of
+the transported sites. The subsequent escape experiment tests all sets with
+at most five switches on new projections, with duplicates pooled across arms.
+Its library arm includes all insertion programs. It is an exploratory extension
+after the monotone obstruction, distinct from the original blind training test.
+The odd-size sample starts on the 36-crossing layer, inserts a curl and makes
+a triangle move that releases the new crossing from its curl. All 128 resulting
+37-crossing projections have signatures outside the monotone graph.
+
+The signed inputs are self-contained. The source certificate identifies the
+torus summands directly by their signed crossing words. No network access or
+external knot table is needed to verify the result. To rebuild the paper, run
+pdflatex twice on monotone.tex in the unpacked directory. The separate
+hexagon-source.zip places main.tex and all five figures in its root.
+Extract it into a fresh directory and run pdflatex twice on main.tex.

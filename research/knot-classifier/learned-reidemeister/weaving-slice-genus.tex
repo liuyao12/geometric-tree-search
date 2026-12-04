@@ -28,7 +28,8 @@
 \maketitle
 \begin{abstract}
 We prove Conjecture S of Di Prisa and \c Savk for weaving knots
-\(\W(p,q)\). The ordinary unknotting number is at most the Seifert
+\(\W(p,q)\) with \(p\ge3,\ q\ge2\) and \(\gcd(p,q)=1\).
+The ordinary unknotting number is at most the Seifert
 genus, and the figure-eight is the only knot in the family for which
 the smooth slice genus, unknotting number and Seifert genus coincide.
 The upper bound on unknotting number follows from Hanaki's theorem on
@@ -54,8 +55,9 @@ precisely when \(\gcd(p,q)=1\). We use the parameter range \(p\ge3,\ q\ge2\)
 of Di Prisa and \c Savk \cite{ds}. Their Conjecture~S asks whether
 \(u\le g_3\) throughout this range, with \(g_4=u=g_3\) only for the
 figure-eight. Here \(u\) denotes ordinary unknotting number and \(g_3\)
-Seifert genus. Section~\ref{s:changes} proves the inequality directly
-from the crossing diagram. The equality clause follows from the
+Seifert genus. E.-K. Lee and S.-J. Lee proved \(u\le g_3\) for every
+three-braid knot \cite{leelee}. Section~\ref{s:changes} proves the bound
+on each standard weaving diagram for any strand count. The equality clause follows from the
 surface estimates below. Their separate Problem~S asks for the smooth
 slice genus \(g_4\), the least genus of a connected, orientable, smoothly
 and properly embedded surface in \(B^4\) bounded by the knot.
@@ -370,9 +372,10 @@ allows twelve. GCTS found certificates on all fourteen test diagrams.
 Regina \cite{regina} independently checked the endpoints for both constructions on
 all fourteen. The recurrence and switch-budget checks also passed on
 all \(584\) ordered coprime pairs \(2\le p,q\le32\).
-The \href{\paperweb/moon-table.html#slice-paper}{companion page} gives the
-code, seeds and site lists. These experiments check implementations.
-The general result follows from the proofs above.
+The \href{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html\#slice-genus}{witness page for this paper}
+links the site lists, generator and independent endpoint checker.
+The switch certificates verify these finite instances. The construction
+in Lemma~\ref{l:free} supplies the freely signed sites for every coprime pair.
 
 \begin{figure}[ht]
 \centering
@@ -461,6 +464,10 @@ virtual pseudodiagram theory and new bounds on unknotting numbers and genus},
 \href{https://people.math.harvard.edu/~kronheim/thom1.pdf}{Gauge theory for
 embedded surfaces, I}, \emph{Topology} \textbf{32} (1993), 773--826,
 and \emph{II}, \textbf{34} (1995), 37--97.
+\bibitem{leelee} E.-K. Lee and S.-J. Lee,
+\href{https://doi.org/10.1142/S0218216513500478}{Unknotting number and
+genus of \(3\)-braid knots}, \emph{J. Knot Theory Ramifications}
+\textbf{22} (2013), 1350047.
 \bibitem{lisca} P. Lisca, \href{https://arpi.unipi.it/handle/11568/810805}{On
 \(3\)-braid knots of finite concordance order}, \emph{Trans. Amer. Math. Soc.}
 \textbf{369} (2017), 5087--5112.

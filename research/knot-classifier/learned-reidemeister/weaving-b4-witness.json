@@ -1,0 +1,164 @@
+{
+  "options": {
+    "maxLength": 11,
+    "maxDepth": 20,
+    "limit": 100000,
+    "seed": 17
+  },
+  "endpointBudget": 80,
+  "drawings": 302,
+  "runs": [
+    {
+      "k": 1,
+      "seed": 17,
+      "stats": {
+        "drawings": 302,
+        "sets": 3314,
+        "determinantFive": 0,
+        "unrecognized": 0
+      }
+    },
+    {
+      "k": 2,
+      "seed": 17,
+      "stats": {
+        "drawings": 302,
+        "sets": 16534,
+        "determinantFive": 372,
+        "unrecognized": 372
+      }
+    },
+    {
+      "k": 3,
+      "seed": 17,
+      "stats": {
+        "drawings": 1,
+        "sets": 26,
+        "determinantFive": 3,
+        "unrecognized": 2
+      }
+    }
+  ],
+  "witness": {
+    "word": [
+      3,
+      1,
+      2,
+      -3,
+      -2,
+      1,
+      -2,
+      1,
+      -2,
+      1,
+      -2
+    ],
+    "sites": [
+      0,
+      1,
+      6
+    ],
+    "certificate": {
+      "rotation": 0,
+      "stabilization": 3,
+      "steps": [
+        {
+          "op": "relation",
+          "at": 7,
+          "take": 2,
+          "put": [
+            3,
+            2,
+            -3,
+            -2
+          ]
+        },
+        {
+          "op": "commute",
+          "at": 10
+        }
+      ]
+    },
+    "targetPath": [
+      {
+        "strands": 4,
+        "word": [
+          -3,
+          -1,
+          2,
+          -3,
+          -2,
+          1,
+          2,
+          1,
+          -2,
+          1,
+          -2
+        ]
+      },
+      {
+        "strands": 4,
+        "word": [
+          -1,
+          -3,
+          2,
+          -3,
+          -2,
+          1,
+          2,
+          1,
+          -2,
+          1,
+          -2
+        ]
+      },
+      {
+        "strands": 4,
+        "word": [
+          1,
+          1,
+          -2,
+          -1,
+          -3,
+          2,
+          -3
+        ]
+      },
+      {
+        "strands": 4,
+        "word": [
+          -2,
+          -1,
+          2,
+          -3,
+          2,
+          -3,
+          1
+        ]
+      },
+      {
+        "strands": 4,
+        "word": [
+          -2,
+          -1,
+          2,
+          2,
+          -3,
+          2,
+          -3
+        ]
+      },
+      {
+        "strands": 3,
+        "word": [
+          1,
+          1,
+          -2,
+          1,
+          -2,
+          -1
+        ]
+      }
+    ]
+  }
+}

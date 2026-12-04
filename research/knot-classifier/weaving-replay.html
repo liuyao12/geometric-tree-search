@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weaving-knot witness replay · Geometric Tree Search</title>
+<meta name="description" content="Step through the published crossing changes, Reidemeister reductions and braid equivalences in the plane.">
+<link rel="stylesheet" href="publication.css"><script type="module" src="weaving-replay.mjs"></script></head><body>
+<header><div class="wrap mast"><a href="manuscripts.html">Knot manuscripts and witnesses</a><a href="../../apps/knot-movie/lattice.html">Live knot search</a></div></header>
+<main class="wrap"><h1>Weaving-knot witness replay</h1>
+<p class="lead">Follow a recorded proof one move at a time. At every crossing the overpass is continuous and the underpass has a gap.</p>
+<div class="station">
+<div class="fields"><label>Witness<select id="which" disabled><option>Loading proofs…</option></select></label>
+<label id="method-field" hidden>Crossing selection<select id="method"><option value="euclidean">Euclidean construction</option><option value="gcts">GCTS chord search</option></select></label></div>
+<div class="panel"><canvas role="img" id="knot" aria-label="Planar diagram of the current closed knot"></canvas>
+<div class="readout" aria-live="polite"><p id="event">Loading the move list…</p><p id="next"></p></div>
+<div class="transport"><button id="play" disabled>Play</button><button id="prev" aria-label="Previous move" disabled>Previous</button><button id="advance" aria-label="Next move" disabled>Next</button><input type="range" min="0" max="0" value="0" id="seek" aria-label="Move number" disabled><output id="position" for="seek"></output></div>
+</div><p id="replay-error" role="alert" hidden></p>
+<p id="notes" class="linkline"></p><div class="resources"><a href="manuscripts.html" id="paper">Manuscript and evidence</a><a href="learned-reidemeister/weaving-moves-verification.zip">Offline verifier and data</a><a id="permalink" href="weaving-replay.html">Link to this step</a></div>
+</div><footer><p>The rectangular drawings use <a href="https://snappy.computop.org/spherogram.html">Spherogram</a>. The published checker uses <a href="https://regina-normal.github.io/">Regina</a> to test the permitted moves and reads the signed crossings back from the drawn segments. A fresh layout may reposition the knot between moves.</p></footer></main></body></html>
