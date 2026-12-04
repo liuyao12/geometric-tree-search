@@ -3,7 +3,7 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,tikz}
 \usepackage[letterpaper,margin=.96in]{geometry}
 \usepackage[colorlinks=true,allcolors=teal]{hyperref}
-\hypersetup{pdftitle={Bounds on the smooth slice genus of weaving knots}}
+\hypersetup{pdftitle={Unknotting number and smooth slice genus of weaving knots},pdfauthor={GPT 6.2}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -12,8 +12,8 @@
 \newcommand{\W}{W}
 \newcommand{\gord}{d_{\mathrm G}}
 \newcommand{\paperweb}{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/learned-reidemeister}
-\title{Bounds on the smooth slice genus of weaving knots}
-\author{}
+\title{Unknotting number and smooth slice genus of weaving knots}
+\author{GPT 6.2}
 \date{December 2026}
 \makeatletter
 \renewcommand{\maketitle}{%
@@ -27,19 +27,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For a weaving knot \(\W(p,q)\) on an odd number \(p\) of strands we
-construct a smooth surface of genus \((p-1)/2\) in the four-ball,
-independently of the number \(q\) of repeats. On three strands the
-bound is sharp for every even \(q\) coprime to three, and hence determines
-the smooth slice genus of an infinite family in Problem S of Di Prisa
-and \c Savk. For even \(p\) the genus lies between \((q-1)/2\) and
-\((q+p-3)/2\). The construction splits the odd-strand braid into two
-halves. Their closures are orientation-reversed mirrors, with a marked
-return arc that gives a cap even when a half closes to a link. We deduce that the
-figure-eight is the unique weaving knot in the survey's range whose
-smooth slice genus equals its Seifert genus. Finally we determine the
-Gordian distance from \(8_{18}\) to the figure-eight. Both knots have
-slice genus one, yet three crossing changes are necessary and sufficient.
+We prove Conjecture S of Di Prisa and \c Savk for weaving knots
+\(\W(p,q)\). The ordinary unknotting number is at most the Seifert
+genus, and the figure-eight is the only knot in the family for which
+the smooth slice genus, unknotting number and Seifert genus coincide.
+The upper bound on unknotting number follows from Hanaki's theorem on
+positive braid shadows. We also give an explicit Euclidean algorithm
+for choosing crossings on the standard diagram, illustrated by
+certificates from Geometrically Constrained Tree Search.
+For odd \(p\) we construct a smooth surface of genus \((p-1)/2\)
+in the four-ball independently of \(q\). On three strands this bound
+is sharp for every even \(q\) coprime to three. For even \(p\) we
+bound the smooth slice genus between \((q-1)/2\) and \((q+p-3)/2\).
 \end{abstract}
 
 \section{The bounds}
@@ -52,7 +51,12 @@ Write \(B_p\) for the Artin braid group with generators
 The product is read from left to right in increasing index. The
 permutation of \(b_p\) is a \(p\)-cycle, so the closure is a knot
 precisely when \(\gcd(p,q)=1\). We use the parameter range \(p\ge3,\ q\ge2\)
-of Di Prisa and \c Savk \cite{ds}. Their Problem S asks for the smooth
+of Di Prisa and \c Savk \cite{ds}. Their Conjecture~S asks whether
+\(u\le g_3\) throughout this range, with \(g_4=u=g_3\) only for the
+figure-eight. Here \(u\) denotes ordinary unknotting number and \(g_3\)
+Seifert genus. Section~\ref{s:changes} proves the inequality directly
+from the crossing diagram. The equality clause follows from the
+surface estimates below. Their separate Problem~S asks for the smooth
 slice genus \(g_4\), the least genus of a connected, orientable, smoothly
 and properly embedded surface in \(B^4\) bounded by the knot.
 For three strands, Baader, Lewark, Misev
@@ -214,7 +218,7 @@ the proof of Theorem~\ref{t:main}.
 \begin{corollary}\label{c:equality}
 In the knot parameter range \(p\ge3,\ q\ge2\), the figure-eight
 \(\W(3,2)\) is the only weaving knot with \(g_4=g_3\). In this case
-\(g_4=u=g_3=1\), where \(u\) is the ordinary unknotting number.
+\(g_4=u=g_3=1\).
 \end{corollary}
 \begin{proof}
 The Seifert genus is \(g_3=(p-1)(q-1)/2\) \cite[Thm.~E]{ds}.
@@ -227,105 +231,186 @@ entire last row. The result destabilizes \(p-5\) times to
 The \(p-5\) saddles give \(g_4(\W(p,2))\le 1+(p-5)/2=(p-3)/2\).
 For \((p,q)=(3,2)\) one crossing change unknots the figure-eight.
 \end{proof}
-This proves the equality clause of Conjecture S in \cite{ds}.
-Its other clause asks whether \(u\le g_3\) for every weaving knot.
-The surfaces used here bound \(g_4\) from above. They leave that
-unknotting-number question open in general.
+Corollary~\ref{c:equality} proves the equality clause in Conjecture~S.
+We now establish the unknotting-number clause on the standard diagram.
 
-\section{Gordian distance to the figure-eight}
-The knots \(K=\W(3,4)=8_{18}\) and \(J=\W(3,2)=4_1\) both have smooth
-slice genus one and classical signature zero. Their ordinary Gordian
-distance \(\gord(K,J)\) minimizes crossing changes over all diagrams,
-with arbitrary isotopies between changes. Moon's table gives
-\(2\le\gord(K,J)\le3\) \cite[Appendix C, Table C.1, p.~127]{moon}.
-The Texas Experimental Geometry Lab's Gordian graph also contains a
-three-edge path between these knots \cite{texas}. Tanaka used signed
-crossing restrictions to decide other small-knot distances \cite{tanaka}.
+\section{Unknotting the standard diagram}\label{s:changes}
+The \emph{shadow} \(S_{p,q}\) is the plane diagram of \(b_p^q\) with
+all overpasses and underpasses forgotten. For a signing \(D\) of that
+shadow let \(u(D)\) be the fewest crossings of \(D\) whose simultaneous
+switch unknots it. We have \(u(K)\le u(D)\) for the knot \(K\) it represents.
 
-\begin{proposition}\label{p:gordian}
-\(\gord(8_{18},4_1)=3\). The three changes can be made on a single
-eleven-crossing four-braid diagram.
-\end{proposition}
-\begin{proof}
-Take \(\omega=e^{\pi i/3}\). The Jones values are
-\(V_K(\omega)=3\) and \(V_J(\omega)=-1\) \cite[Table~1]{jnp}.
-For a positive-to-negative change the quotient of the initial and
-final values belongs to
-\(\{1,-1,i\sqrt3,i/\sqrt3\}\), with reciprocal possibilities for
-a change in the other direction \cite[Prop.~4.2]{miyazawa}.
-The quotient \(-3\) forces at least two changes. With two changes
-both factors must have modulus \(\sqrt3\). Their product is negative,
-so they must have the same imaginary sign. Both changes would have
-the same direction.
-
-At \(\omega\) the Levine--Tristram signatures vanish by amphichirality.
-The respective nullities are \(2\) and \(0\). For an explicit calculation,
-the reduced Burau matrix of \(b_3\) has determinant one and trace
-\(1-t-t^{-1}\), which vanishes at \(t=\omega\). Thus \(b_3^2\)
-acts by \(-I\) and \(b_3^4\) by \(I\). The reduced fixed-space
-dimension equals the Alexander nullity in this case. The invariant covector
-\((1,t,t^2)\) splits off the constant line in the full three-strand
-coloring representation because \(1+t+t^2\ne0\).
-Equivalently this is the nullity of the Hermitian Seifert form at
-\(\omega\) \cite{conway}. The quantities \(\sigma_\omega+\eta_\omega\)
-and \(\sigma_\omega-\eta_\omega\) therefore go from \((2,-2)\) to
-\((0,0)\). Under crossing changes of a single direction both are monotone
-in the same direction, including at unit Alexander roots
-\cite[Prop.~2.7]{conway}. One would have to decrease and the other
-increase. This rules out two changes.
-
-For the upper bound let \(a,b,c\) denote the successive four-braid
-generators and \(A,B,C\) their inverses. Negatively stabilize
-\((aB)^4\) by appending \(C\), and cut the circular word before its
-last \(B\). The inverse braid relation gives \(BC=CBCb\). We obtain
-the source word and its changed form
+\begin{theorem}\label{t:switch}
+For coprime \(p,q\ge2\),
 \[
- C\,\underline B\,C\,b\,\underline a\,B\,a\,\underline B\,a\,B\,a
- \quad\longmapsto\quad
- C\,b\,C\,b\, A B a b a B\, a .
+   \max_{D\text{ signing of }S_{p,q}} u(D)=\frac{(p-1)(q-1)}2 .
 \]
-The middle subword \(ABabaB\) is trivial by \(aba=bab\). The remaining
-\(CbCba\) destabilizes at the single \(a\). Relabelling leaves
-\(BaBa\), a cyclic cut of \((aB)^2\). This gives the claimed diagram.
+In particular \(u(\W(p,q))\le g_3(\W(p,q))\). Together with
+Corollary~\ref{c:equality}, this proves Conjecture~S of \cite{ds}.
+\end{theorem}
+
+\begin{proof}[Proof from Hanaki's theorem]
+The trivializing number \(\operatorname{tr}(S)\) of a shadow is the
+least number of crossing choices one can prescribe so that every
+completion is an unknot. Reflecting all prescribed choices gives a
+second such prescription. On any signing the two Hamming distances
+on the prescribed sites sum to \(\operatorname{tr}(S)\). Thus
+\(u(D)\le\operatorname{tr}(S)/2\), as in \cite{henrich}.
+The all-positive signing of \(S_{p,q}\) is a positive braid diagram
+of \(T(p,q)\). Hanaki's diagram-level theorem gives
+\(\operatorname{tr}(S_{p,q})=2u(T(p,q))\)
+\cite[Thm.~6]{hanaki}. The torus-knot unknotting number is
+\((p-1)(q-1)/2\) \cite{km}. This proves the upper bound. The same
+positive signing attains it since \(u(D)\ge u(T(p,q))\). The formula
+for the Seifert genus of the weaving signing was given above.
 \end{proof}
 
-\paragraph{Search and verification.}
-The initial four-braid witness came from Geometrically Constrained Tree
-Search (GCTS), Liu's point-incidence search for compatible placements
-\cite{gcts}. An unmarked run selected a drawing and three distinct
-crossing sites. At seed \(17\) its three-switch pass found sites
-\(0,1,6\) on its \(26\)th triple. The proof above uses a shorter
-algebraic certificate on a different word, with sites \(1,4,7\)
-numbered from zero. Both witnesses replay under the Artin action.
-The genus estimates in Sections~1--3 follow from the band construction.
+This argument applies a published result to the named conjecture.
+We next give a weave-specific construction of the switch sites. Earlier
+constructions include minimal crossing sets for the positive torus
+signing \cite{siwach}, a bound for quasitoric three-braids \cite{prabhakar},
+and warping-degree bounds for subfamilies of weaving knots \cite{sgj}.
 
-For comparison, on \(48\) held-out solvable knot pairs with
-sixteen-crossing drawings, a score trained on \(192\) other pairs
-uses the crossing sites and the target Jones polynomial to give the
-top quarter of triples a first pass. Across eight common seeds it
-reduced GCTS's total endpoint tests from \(73{,}754\) to \(45{,}371\).
-A flat list shuffled within the same priority classes took \(45{,}195\)
-tests, and sorting directly by score took \(43{,}554\). These figures
-support transfer of the ranking across knot pairs. The replay files
-include the negative controls, all source drawings and endpoint
-certificates \cite{companion}. Earlier work using learning to select
-unknotting moves includes Applebaum and collaborators \cite{applebaum}.
+\subsection*{A formula for the freely signed crossings}
+On a parametrizing circle put two marks for the two visits to each
+crossing, joining them by a chord. Two chords intersect in their
+interiors exactly when their visits alternate. The chord characterization
+of trivializing sets permits all sites in a pairwise nonintersecting
+collection to retain their given signs \cite[Thm.~13]{hanaki},
+\cite[Lem.~3.7]{henrich}. We give the set and then the switches.
 
-\paragraph{Open cases.}
-The nonsquare determinant argument gives no obstruction at odd \(q\)
-in the three-strand family. For example, at \(q=5\) the slice disk
-improves our genus-one surface. For even \(p\) the gap between the
-two bounds is \((p-2)/2\), independent of \(q\). Identifying when
-the signature bound is attained would refine the asymptotic formula.
-For Gordian distance, the companion census excludes three switches
-from \(8_{18}\) to either \(8_3\) or \(8_{12}\) on a single drawing
-through sixteen crossings. Their unrestricted distances still lie
-in \(\{3,4\}\) \cite{companion}.
+Number the rows \(t=0,\ldots,q-1\) and columns \(i=1,\ldots,p-1\),
+writing \((t,i)\) for the letter \(\sigma_i^{\pm1}\) in row \(t\).
+Define \(F(p,q)\) recursively. Coordinates in a smaller rectangle keep
+their row and column numbers in the original rectangle.
+\begin{align*}
+ F(1,q)&=\varnothing, &
+ F(p,1)&=\{(0,i):1\le i<p\},\\
+ F(p,q)&=F(p,q-p) && (q>p>1),\\
+ F(p,q)&=F(p-q,q)\ \cup\ \{(t,p-q):0\le t<q\}
+                                      &&(p>q>1).
+\end{align*}
 
-\paragraph{Preparation.}
-OpenAI Codex was used to develop the arguments, run the computational
-checks, and write this manuscript. The geometrical search method
-and its role in the crossing-change calculation are identified above.
+\begin{lemma}\label{l:free}
+For coprime \(p,q\), \(F(p,q)\) has \(p-1\) sites and their chords
+are pairwise nonintersecting.
+\end{lemma}
+\begin{proof}
+Follow the strand that starts a row \(t\) in the leftmost position.
+It sweeps through the row from left to right, then moves one position
+back to the left in each subsequent row. Its successive visits are
+the two lists
+\[
+ A_t=((t,i))_{i=1}^{p-1},\qquad
+ B_t=((t+j,p-j))_{j=1}^{p-1},
+\]
+where row indices are reduced modulo \(q\). The next lists are
+\(A_{t+p},B_{t+p}\). Coprimality makes this a single circuit.
+For \(q=1\) the return list reverses the outward list, so all its
+chords are nested. For \(p=1\) there are no crossings.
+
+If \(q>p\), delete the last \(p\) rows. Their braid permutation is the
+identity, so deleting them and joining corresponding ends preserves the
+cyclic order of all visits to retained crossings. We may import the
+chords from \(S_{p,q-p}\).
+
+If \(p>q\), put \(m=p-q\). Both visits to \((t,m)\) occur in the
+single consecutive block \(A_t B_t\), the second at \(j=q\).
+The arc of the parametrizing circle between these two visits inside
+this block contains only sites in columns \(i\ge m\). These arcs for
+different \(t\) are disjoint, and none contains an endpoint from a
+column \(i<m\). After deleting columns \(i\ge m\), the entries left
+in \(A_t\) are its first \(m-1\), and the entries left in \(B_t\)
+have \(j=q+j'\), \(1\le j'<m\). They are precisely
+\((t+j',m-j')\) modulo \(q\). The next block starts at
+\(t+p\equiv t+m\pmod q\). Thus the surviving word is that of
+\(S_{m,q}\). We have added \(q\) disjoint chords to the \(m-1\)
+from that word, giving \(p-1\). Both reductions decrease \(p+q\).
+\end{proof}
+
+\paragraph{Turning the chords into switches.}
+Use the exterior-chord construction of Henrich and collaborators
+\cite[Lem.~3.7]{henrich}. Choose a chord in \(F\) with consecutive
+endpoints among the remaining marked endpoints. Traverse the lobe
+between these endpoints in the direction with empty marked interior.
+At every other crossing met by this lobe, prescribe the first visit
+on the lobe to pass over. This puts the lobe above its complement
+and makes its self-crossings descending. It contracts to a kink,
+whose crossing can have either sign. Reflecting all the prescriptions
+on the lobe works as well. Choose whichever prescription costs fewer
+switches, delete both occurrences of every touched site, and repeat.
+After the marked chords are exhausted, use the cheaper of the descending
+and ascending prescriptions on the rest. The algorithm acts on disjoint
+sets of sites and never switches a marked crossing. Its cost is at most
+\(\big((p-1)q-(p-1)\big)/2\). This proves the switch bound constructively
+for every signing, without an endpoint-recognition oracle.
+
+\paragraph{What the search found.}
+We gave Liu's Geometrically Constrained Tree Search (GCTS) \cite{gcts}
+the chord diagram and \(p-1\) ordered slots. A placement chooses a site
+for one slot. Repeated sites, out-of-order sites and interleaving chords
+are incompatible. The search received the chord criterion as input.
+It searched for the sites without the Euclidean recurrence or training
+examples. The lobe algorithm then converted each successful placement
+into crossing changes.
+
+On \(W(7,5)\), number sites by \(6t+i-1\). At seed \(17\) the search
+visited nine nodes including two dead ends and found free sites
+\(\{4,10,12,17,21,28\}\). The resulting eleven switches were
+\[
+      \{2,6,8,11,15,18,19,22,25,27,29\}.
+\]
+The recurrence gives the free column \(i=2\) and the site \((0,1)\).
+Its switch set, shown in Figure~\ref{f:switches}, is
+\[
+                 \{3,5,6,14,16,18,23,26\}.
+\]
+Both lists unknot the original thirty-crossing diagram. The theorem
+allows twelve. GCTS found certificates on all fourteen test diagrams.
+Regina \cite{regina} independently checked the endpoints for both constructions on
+all fourteen. The recurrence and switch-budget checks also passed on
+all \(584\) ordered coprime pairs \(2\le p,q\le32\).
+The \href{\paperweb/moon-table.html#slice-paper}{companion page} gives the
+code, seeds and site lists. These experiments check implementations.
+The general result follows from the proofs above.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.58cm,y=.45cm]
+\foreach \x in {0,...,5} {
+  \node[font=\small] at (\x,1) {\(\the\numexpr\x+1\relax\)};
+  \foreach \y in {0,...,4} \fill[black!35] (\x,-\y) circle (1pt);
+}
+\foreach \y in {0,...,4} {
+  \node[font=\small] at (-1,-\y) {\(\y\)};
+  \draw[teal!80!black,thick] (1,-\y) circle (3.2pt);
+}
+\draw[teal!80!black,thick] (0,0) circle (3.2pt);
+\foreach \s in {3,5,6,14,16,18,23,26} {
+  \pgfmathtruncatemacro{\xx}{mod(\s,6)}
+  \pgfmathtruncatemacro{\yy}{int(\s/6)}
+  \node at (\xx,-\yy) {\(\times\)};
+}
+\end{tikzpicture}
+\caption{The Euclidean prescription for \(W(7,5)\). Rows \(t\) run
+down and columns \(i\) across. Circles mark the six freely signed
+sites. Switch the eight crosses and leave each other sign as drawn.}
+\label{f:switches}
+\end{figure}
+
+\paragraph{Scope and open cases.}
+The smooth slice genus of \(W(3,q)\) for odd \(q\) is zero or one,
+so its determination reduces to sliceness. For even \(p\) the gap
+between our bounds is \((p-2)/2\), independent of \(q\).
+The exact ordinary unknotting numbers in Problem T of \cite{ds}
+remain a separate question. Our \href{\paperweb/weaving-paper.pdf}{companion
+paper} treats the minimum over all closed three-braid drawings.
+
+\paragraph{Acknowledgments.}
+The author thanks Yao Liu for suggesting Geometrically Constrained Tree
+Search as a method for finding crossing-change patterns. OpenAI Codex
+was used to develop the arguments, implement the experiments and write
+the paper.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
 \bibitem{aceto} P. Aceto, J. Meier, A. N. Miller, M. Miller, J. Park
@@ -336,11 +421,6 @@ covers bounding rational homology balls}, \emph{Algebr. Geom. Topol.}
 \href{https://doi.org/10.1016/j.heliyon.2024.e28945}{Alexander and
 Jones polynomials of weaving \(3\)-braid links and Whitney rank polynomials
 of Lucas lattice}, \emph{Heliyon} \textbf{10} (2024), e28945.
-\bibitem{applebaum} T. Applebaum, S. Blackwell, A. Davies, T. Edlich,
-A. Juh\'asz, M. Lackenby, N. Toma\v{s}ev and D. Zheng,
-\href{https://doi.org/10.1080/10586458.2025.2542174}{The unknotting
-number, hard unknot diagrams, and reinforcement learning},
-\emph{Experimental Mathematics}, doi:10.1080/10586458.2025.2542174.
 \bibitem{bi} S. Baader and M. Ishikawa,
 \href{https://doi.org/10.1017/S0305004125101710}{Combinatorial cusp
 count and clover invariants}, \emph{Math. Proc. Cambridge Philos. Soc.},
@@ -357,9 +437,9 @@ doi:10.1017/S0305004125101710.
 \href{https://doi.org/10.2140/agt.2015.15.2861}{Concordance group and
 stable commutator length in braid groups}, \emph{Algebr. Geom. Topol.}
 \textbf{15} (2015), 2861--2886.
-\bibitem{conway} A. Conway, \href{https://arxiv.org/abs/1903.04477}{The
-Levine--Tristram signature: a survey}, in \emph{2019--20 MATRIX Annals},
-Springer, 2021, 31--56.
+\bibitem{regina} B. A. Burton and collaborators,
+\href{https://regina-normal.github.io/}{Regina: Software for low-dimensional
+topology}, version 7.4.1.
 \bibitem{ds} A. Di Prisa and O. \c Savk,
 \href{https://doi.org/10.1016/j.exmath.2026.125777}{Turk's head knots and
 links: A survey}, \emph{Expositiones Math.} \textbf{44} (2026), 125777.
@@ -371,33 +451,34 @@ braids and concordance}, \emph{Winter Braids Lecture Notes}, doi:10.5802/wbln.43
 \href{https://hdl.handle.net/11094/7307}{Singularities of
 2-spheres in 4-space and cobordism of knots}, \emph{Osaka J. Math.}
 \textbf{3} (1966), 257--267.
-\bibitem{jnp} S. Joshi, K. Negi and M. Prabhakar,
-\href{https://doi.org/10.1016/j.topol.2023.108466}{Some evaluations of
-the Jones polynomial for certain families of weaving knots},
-\emph{Topology Appl.} \textbf{329} (2023), 108466.
-\bibitem{gcts} Y. Liu, \href{https://liuyao12.github.io/geometric-tree-search/GCTS-I.html}{Geometrically
-Constrained Tree Search I: Learning matching rules in tiling}, HTML manuscript.
+\bibitem{hanaki} R. Hanaki, \href{https://doi.org/10.2969/jmsj/06620435}{Trivializing
+number of knots}, \emph{J. Math. Soc. Japan} \textbf{66} (2014), 435--447.
+\bibitem{henrich} A. Henrich, N. MacNaughton, S. Narayan, O. Pechenik
+and J. Townsend, \href{https://arxiv.org/abs/0908.1981}{Classical and
+virtual pseudodiagram theory and new bounds on unknotting numbers and genus},
+\emph{J. Knot Theory Ramifications} \textbf{20} (2011), 625--650.
+\bibitem{km} P. B. Kronheimer and T. S. Mrowka,
+\href{https://people.math.harvard.edu/~kronheim/thom1.pdf}{Gauge theory for
+embedded surfaces, I}, \emph{Topology} \textbf{32} (1993), 773--826,
+and \emph{II}, \textbf{34} (1995), 37--97.
 \bibitem{lisca} P. Lisca, \href{https://arpi.unipi.it/handle/11568/810805}{On
 \(3\)-braid knots of finite concordance order}, \emph{Trans. Amer. Math. Soc.}
 \textbf{369} (2017), 5087--5112.
-\bibitem{miyazawa} Y. Miyazawa,
-\href{https://doi.org/10.1142/S0218216511009054}{Gordian distance and polynomial
-invariants}, \emph{J. Knot Theory Ramifications} \textbf{20} (2011), 895--907.
-\bibitem{moon} H. Moon, \href{https://doi.org/10.17077/etd.txuejt3x}{Calculating
-knot distances and solving tangle equations involving Montesinos links},
-Ph.D. dissertation, University of Iowa, 2010.
+\bibitem{gcts} Y. Liu, \href{https://liuyao12.github.io/geometric-tree-search/GCTS-I.html}{Geometrically
+Constrained Tree Search I: Learning matching rules in tiling}, HTML manuscript.
+\bibitem{prabhakar} M. Prabhakar,
+\href{https://www.m-hikari.com/ijma/ijma-password-2009/ijma-password5-8-2009/prabhakarIJMA5-8-2009-2.pdf}{A bound on the unknotting number},
+\emph{Int. J. Math. Anal.} \textbf{3} (2009), 339--345.
 \bibitem{sartori} A. Sartori,
 \href{https://etd.adm.unipi.it/theses/available/etd-06012010-091442/}{Polinomi
 di Alexander e nodi slice}, master's thesis, Universit\`a di Pisa, 2010.
-\bibitem{tanaka} T. Tanaka,
-\href{https://www.ed.gifu-u.ac.jp/file/3802.pdf}{Signed Gordian distances,
-the Jones polynomial and Rasmussen invariant of knots}, \emph{Sci. Rep.
-Fac. Educ. Gifu Univ. (Nat. Sci.)} \textbf{38} (2014), 5--14.
-\bibitem{texas} Texas Experimental Geometry Lab,
-\href{https://texas-experimental-geometry-lab.gitlab.io/projects/2026-spring/gordian/my-site/}{Gordian graph}, Spring 2026.
-\bibitem{companion} \href{\paperweb/moon-table.html}{Gordian distances in
-Moon's table}, accompanying diagrams, search data and replay programs.
-\href{\paperweb/weaving-paper.pdf}{Three-braid calculations and four-braid witness}.
-\href{\paperweb/moon16-replay.zip}{Sixteen-crossing experiment and certificates}.
+\bibitem{sgj} A. Shimizu, A. Gill and S. Joshi,
+\href{https://doi.org/10.32917/h2024018}{A note on the unknotting number
+and the region unknotting number of weaving knots}, \emph{Hiroshima Math. J.}
+\textbf{56} (2026), 247--269.
+\bibitem{siwach} V. Siwach and M. Prabhakar,
+\href{https://doi.org/10.5666/KMJ.2017.57.2.331}{On minimal unknotting
+crossing data for closed toric braids}, \emph{Kyungpook Math. J.}
+\textbf{57} (2017), 331--360.
 \end{thebibliography}
 \end{document}
