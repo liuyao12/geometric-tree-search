@@ -6,9 +6,8 @@ const names={"0_1":"Unknot","3_1":"Trefoil","4_1":"Figure-eight","5_1":"Cinquefo
 const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
 const cleanId=s=>s.replace(/([an])_/,"$1");
 let catalogue=[], byName=new Map(), start=null, chosen=null, evidence, best, upper;
-let frame=null, iterator=null, mode="idle", replaying=false, view="space";
+let frame=null, iterator=null, mode="idle", replaying=false;
 let clock=0, tick=0, transition=0, counted=0, backtracks=0, seedUsed=17, runLimits=null;
-let yaw=.49, drag=null;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 
 function message(error="") {$("error").hidden=!error;$("error").textContent=error;}
@@ -32,6 +31,7 @@ function load(g,id=null,sig=null) {
   const name=id?(names[id]??cleanId(id)):"Custom grid";
   $("name").textContent=name;$("grid-size").textContent=(id?cleanId(id)+"  /  ":"")+"Grid size "+g.n;
   $("board").setAttribute("aria-label",name+" on a size "+g.n+" lattice");
+  $("board").parentElement.classList.toggle("dense",g.n>13);
   $("xs").value=g.x.map(x=>x+1).join(", ");$("os").value=g.o.map(x=>x+1).join(", ");
   $("find").value=id?cleanId(id):"";storageUrl(id);message();
   $("log").replaceChildren();addLog("Starting grid · "+g.n+" rows, "+visits(g).length/2+" planar crossings.");
@@ -97,7 +97,7 @@ function describe(e) {
       e.ending==="lowcap"?"The crossing-change limit is below the lower bound. The traversal witness is available.":
       "Bounded grid passes exhausted. The best checked witness is available to replay."];
     case "replayStart":return ["Witness replay",best.kind==="grid"?"Replay the verified moves from the original grid.":"Replay the switches on the original diagram."];
-    case "flip":return ["Crossing change","Lift the horizontal strand at row "+(Math.floor(e.site/start.n)+1)+", column "+(e.site%start.n+1)+"."];
+    case "flip":return ["Crossing change","The horizontal strand now passes over at row "+(Math.floor(e.site/start.n)+1)+", column "+(e.site%start.n+1)+"."];
     case "proofEnd":return ["Verified",best.kind==="grid"?"The last grid is the elementary square.":"Every crossing is first met "+(best.over?"over":"under")+". This traversal proves the unknot."];
     default:return ["Search",""];
   }
@@ -117,7 +117,7 @@ function paint(now=performance.now()) {
   if(!frame)return;
   const span=mode==="fast"||reduced.matches?0:Math.min(300,Number($("speed").value)*.8);
   const t=span?Math.min(1,Math.max(0,(now-transition)/span)):1;
-  draw($("board"),frame,view,t*t*(3-2*t),yaw);
+  draw($("board"),frame,t*t*(3-2*t));
 }
 function startSearch() {
   stopClock();
@@ -194,20 +194,6 @@ $("save").onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(proof,null,2)],{type:"application/json"}));
   const a=document.createElement("a");a.href=url;a.download=(chosen??"custom-grid")+"-witness.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-for(const v of ["space","plane"]) $(v).onclick=()=>{
-  view=v;$("orbit-note").hidden=view==="plane";$("board").classList.toggle("flat",view==="plane");
-  for(const id of ["space","plane"])$(id).setAttribute("aria-pressed",String(id===view));paint();
-};
-$("board").onpointerdown=e=>{
-  if(view==="space"){drag={x:e.clientX,yaw};$("board").setPointerCapture(e.pointerId);}
-};
-$("board").onpointermove=e=>{if(drag){yaw=drag.yaw+(e.clientX-drag.x)*.009;paint();}};
-$("board").onlostpointercapture=()=>{drag=null;};
-$("board").onkeydown=e=>{
-  if(view==="space" && ["ArrowLeft","ArrowRight"].includes(e.key)){
-    e.preventDefault();yaw+=e.key==="ArrowLeft"?-.15:.15;paint();
-  }
 };
 $("find").onfocus=e=>e.target.select();
 $("find-form").onsubmit=e=>{e.preventDefault();lookup($("find").value);};
