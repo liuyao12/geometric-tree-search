@@ -1,0 +1,105 @@
+{
+  "8_3": {
+    "sizes": [
+      10,
+      13,
+      12
+    ],
+    "comparison": "second join",
+    "before": [
+      "nabcdefghiajgfekilmhkdcbjmlRYAkb-5h+a",
+      "mabcdbefghaijkhlcdlgfekjilvPvF494"
+    ],
+    "signedJonesAndHOMFLY": [
+      "x^14 - 3 x^12 + 5 x^10 - 7 x^8 + 9 x^6 - 9 x^4 + 8 x^2 - 6 + 4 x^-2 - 2 x^-4 + x^-6",
+      "x^2 y^2 + x^2 - y^4 - y^2 - 2 x^-2 y^4 - 3 x^-2 y^2 - x^-2 - x^-4 y^4 + x^-4 + x^-6 y^2"
+    ],
+    "fiveSheetedCoverHomology": [
+      [
+        "2 Z + Z_16",
+        "3 Z",
+        "3 Z + 2 Z_2",
+        "Z + 2 Z_3 + 2 Z_57"
+      ],
+      [
+        "2 Z + 2 Z_4",
+        "2 Z + 3 Z_2",
+        "2 Z + Z_75",
+        "3 Z",
+        "3 Z + Z_2",
+        "3 Z + Z_2",
+        "3 Z + Z_3",
+        "3 Z + Z_6",
+        "Z + 2 Z_3 + 2 Z_57",
+        "Z + Z_4 + Z_156"
+      ]
+    ],
+    "legs": {
+      "joins": [
+        3398323906,
+        2493865163
+      ],
+      "source": [
+        "bcde,afgc,abgh,ahhi,aiif,bejg,bfjc,cjdd,djee,fihg",
+        279,
+        0
+      ],
+      "middle": [
+        "bccd,aefg,ahha,aije,bdkk,bkjg,bflh,cglc,dmmj,difk,ejfe,gmmh,illi",
+        1138,
+        6
+      ],
+      "target": [
+        "bcdd,adef,aghd,acba,biif,bejg,cfkk,cjii,ehhe,fhll,gllg,jkkj",
+        433,
+        0
+      ]
+    }
+  },
+  "8_12": {
+    "sizes": [
+      8,
+      12,
+      12
+    ],
+    "comparison": "second join",
+    "before": [
+      "mabcdefghicbijgkldefjhalkvvvv-zYj",
+      "mabcdeafghijhdekfbcljilgkvvvv-KZj"
+    ],
+    "signedJonesAndHOMFLY": [
+      "-x^16 + 4 x^14 - 9 x^12 + 17 x^10 - 25 x^8 + 30 x^6 - 32 x^4 + 30 x^2 - 24 + 17 x^-2 - 9 x^-4 + 4 x^-6 - x^-8",
+      "-x^2 y^4 - 2 x^2 y^2 + 2 y^6 + 6 y^4 + 5 y^2 + 2 - x^-2 y^8 - 4 x^-2 y^6 - 7 x^-2 y^4 - 7 x^-2 y^2 - 2 x^-2 + 2 x^-4 y^6 + 6 x^-4 y^4 + 5 x^-4 y^2 + x^-4 - x^-6 y^4 - 2 x^-6 y^2"
+    ],
+    "fiveSheetedCoverHomology": [
+      [
+        "Z + 2 Z_569"
+      ],
+      [
+        "Z + 2 Z_237",
+        "Z + 2 Z_569"
+      ]
+    ],
+    "legs": {
+      "joins": [
+        66277148,
+        7464675
+      ],
+      "source": [
+        "bcde,afgc,abgd,ache,adhf,behg,bfhc,dgfe",
+        51,
+        0
+      ],
+      "middle": [
+        "bcde,afcc,abbg,aghe,adhi,bjjk,ckld,dlie,ehjj,fiif,fllg,gkkh",
+        3089,
+        3
+      ],
+      "target": [
+        "bccd,adef,agha,aieb,bdif,begg,cffj,ckli,dhje,gilk,hjll,hkkj",
+        3354,
+        1
+      ]
+    }
+  }
+}

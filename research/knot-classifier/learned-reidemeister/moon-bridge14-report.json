@@ -1,0 +1,147 @@
+{
+  "projectionFamily": "All reduced prime and composite planar knot projections with independently redrawn switch sites. Nugatory crossings away from a switch can be removed; a nugatory switched crossing cannot occur in a minimum three-change route between these targets.",
+  "primeProjectionCount": 214672,
+  "primeSignings": 3113773848,
+  "undirectedPrimeSwitches": 21619107212,
+  "primeRefinementDemands": 1245,
+  "eligibleUndirectedSwitches": 308116910,
+  "eligibleSignedEndpointsCountedOncePerProjection": 342713214,
+  "reducedPrimePairsSummedOverShards": 16425510,
+  "completePrimeExactClassCount": 1521,
+  "representativeGCTS": {
+    "8_3": {
+      "fingerprintRoutes": 104,
+      "representativeCounts": {
+        "tried": 104,
+        "differentPolynomial": 94,
+        "differentFiveSheetedCovers": 10
+      },
+      "proofs": []
+    },
+    "8_12": {
+      "fingerprintRoutes": 756,
+      "representativeCounts": {
+        "tried": 756,
+        "differentPolynomial": 680,
+        "differentFiveSheetedCovers": 76
+      },
+      "proofs": []
+    }
+  },
+  "cutoffs": {
+    "13": {
+      "primeFingerprintEdges": 203008,
+      "combinedFingerprintEdges": 210314,
+      "relevantKeys": 252,
+      "exactPrimeClassAndKeyCounts": [
+        282,
+        250
+      ],
+      "exactCompositeClassAndKeyCounts": [
+        16,
+        16
+      ],
+      "anchorSpectrumSizes": {
+        "8_18": 125,
+        "8_3": 251,
+        "8_12": 464
+      },
+      "targets": {
+        "8_3": {
+          "fingerprintRoutes": 10,
+          "exactPolynomialRoutes": 2,
+          "exactPolynomialAndFiveCoverRoutes": 0,
+          "chains": []
+        },
+        "8_12": {
+          "fingerprintRoutes": 134,
+          "exactPolynomialRoutes": 22,
+          "exactPolynomialAndFiveCoverRoutes": 0,
+          "chains": []
+        }
+      }
+    },
+    "14": {
+      "primeFingerprintEdges": 1018700,
+      "combinedFingerprintEdges": 1046546,
+      "relevantKeys": 1245,
+      "exactPrimeClassAndKeyCounts": [
+        1521,
+        1245
+      ],
+      "exactCompositeClassAndKeyCounts": [
+        83,
+        81
+      ],
+      "anchorSpectrumSizes": {
+        "8_18": 276,
+        "8_3": 702,
+        "8_12": 1465
+      },
+      "targets": {
+        "8_3": {
+          "fingerprintRoutes": 104,
+          "exactPolynomialRoutes": 16,
+          "exactPolynomialAndFiveCoverRoutes": 0,
+          "chains": []
+        },
+        "8_12": {
+          "fingerprintRoutes": 756,
+          "exactPolynomialRoutes": 86,
+          "exactPolynomialAndFiveCoverRoutes": 0,
+          "chains": []
+        }
+      }
+    }
+  },
+  "primeClassReplay": {
+    "originalPrimeSwitchesChecked": 1521,
+    "minimumSizeCounts": {
+      "6": 2,
+      "8": 3,
+      "9": 1,
+      "10": 14,
+      "11": 58,
+      "12": 130,
+      "13": 297,
+      "14": 1016
+    }
+  },
+  "deletionReplays": {
+    "states": 61886,
+    "moves": 218644
+  },
+  "independentReductionAudit": {
+    "seed": 982041,
+    "signedDiagrams": 17432,
+    "nontrivialReductions": 15790,
+    "byCrossings": {
+      "3": 8,
+      "4": 16,
+      "5": 64,
+      "6": 192,
+      "7": 1280,
+      "8": 6912,
+      "9": 480,
+      "10": 480,
+      "11": 480,
+      "12": 480,
+      "13": 1920,
+      "14": 5120
+    },
+    "nontrivialByCrossings": {
+      "3": 6,
+      "4": 12,
+      "5": 58,
+      "6": 164,
+      "7": 1126,
+      "8": 5960,
+      "9": 419,
+      "10": 441,
+      "11": 449,
+      "12": 452,
+      "13": 1802,
+      "14": 4901
+    }
+  }
+}
