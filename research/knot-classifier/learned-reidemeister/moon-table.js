@@ -16,6 +16,7 @@ const undecided = r => r.old && !exact(r.old);
 const certified = r => undecided(r) && !r.disputed && exact(r.interval);
 const signed = r => certified(r) && r.test[1] === r.interval[1] && r.test[1] > Math.max(r.test[0],r.old[0]);
 const filters = {
+  colouring:r => Boolean(r.colouring),
   sweep:certified, independent:r => certified(r) && exact(r.independent), sign:signed,
   extra:r => undecided(r) && !r.disputed && !certified(r) && exact(r.best),
   partial:r => undecided(r) && !r.disputed && !exact(r.interval) &&
@@ -51,6 +52,12 @@ function evidence(record, cell) {
     coords.append(a);
   }
   cell.append(coords);
+  if (record.colouring) {
+    const c = record.colouring.certificate;
+    paragraph(cell,'Over '+math(B+'mathbb F_{'+c.p+'}')+' at '+math('t='+c.t)+
+      ', the reduced Alexander colouring dimensions are '+math(c.reducedNullities.join(', '))+
+      '. Their difference gives the lower bound '+math(String(c.lower))+'.');
+  }
   if (record.disputed) paragraph(cell,'A physical chirality has a proven bound incompatible with this printed interval. We omit the disputed range from the bounds.');
   paragraph(cell,'Independent calculation across the allowed hands: '+span(record.independent)+'.');
   for (const v of record.variants) {
@@ -87,7 +94,7 @@ function render() {
   body.replaceChildren();
   for (const r of found.slice(page*perPage,(page+1)*perPage)) {
     const tr=body.insertRow();
-    for (const value of [math(r.moon.map(knot).join(', '+B+';')),r.old?span(r.old):'Reversed',span(r.interval),span(r.best)])
+    for (const value of [math(r.moon.map(knot).join(', '+B+';')),r.old?span(r.old):'Reversed',span(r.interval),span(r.colouring?.bounds || r.best)])
       tr.insertCell().textContent=value;
     const btn=document.createElement('button');
     btn.textContent='Details';
@@ -110,6 +117,15 @@ for (const id of ['filter','query']) byId(id).addEventListener(id==='query'?'inp
 const params=new URLSearchParams(location.search);
 if(Object.hasOwn(filters,params.get('scope'))) byId('filter').value=params.get('scope');
 byId('query').value=params.get('q') || '';
-fetch('moon-table.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
-  .then(data=>{all=data;render();})
+const load = async path => {
+  const response = await fetch(path);
+  if (!response.ok) throw Error(response.status);
+  return response.json();
+};
+Promise.all([load('moon-table.json'), load('moon-colouring.json')])
+  .then(([data, supplement])=>{
+    const additions = new Map(supplement.improved.map(row=>[row.pair.join('|'),row]));
+    all=data.map(row=>({...row,colouring:additions.get(row.moon.join('|'))}));
+    render();
+  })
   .catch(()=>{byId('status').textContent='The catalogue could not load. The data and replay files are also available in the download.';});

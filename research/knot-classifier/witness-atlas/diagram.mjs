@@ -1,12 +1,13 @@
 // The checked crossing array is in Regina's current label order.
-export function drawDiagram(canvas, picture, flips, nextSite, labels) {
+export function drawDiagram(canvas, picture, flips, nextSite, labels, switching) {
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return [];
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
+  if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+  if (canvas.height !== Math.round(height * dpr)) canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0,0,width,height);
   if (!picture) return [];
   const {corners, crossings} = picture;
   const xs = corners.map(p => p[0]), ys = corners.map(p => p[1]);
@@ -23,11 +24,14 @@ export function drawDiagram(canvas, picture, flips, nextSite, labels) {
   ctx.closePath();ctx.stroke();
   const changed = new Set(flips), gap = Math.min(scale * .36, ctx.lineWidth * 1.85);
   const points = crossings.map(([x,y,axis], i) => {
-    const cx = X(x), cy = Y(y), horizontal = (axis === "h") !== changed.has(i);
-    ctx.clearRect(cx-gap,cy-gap,2*gap,2*gap);
+    const cx = X(x), cy = Y(y), phase = switching?.site === i ? switching.progress : 0;
+    const horizontal = ((axis === "h") !== changed.has(i)) !== (phase > .5);
+    const opening = gap * Math.abs(1 - 2 * phase);
+    if (!opening) return [cx,cy];
+    ctx.clearRect(cx-opening,cy-opening,2*opening,2*opening);
     ctx.beginPath();
-    ctx.moveTo(cx-(horizontal?gap:0),cy-(horizontal?0:gap));
-    ctx.lineTo(cx+(horizontal?gap:0),cy+(horizontal?0:gap));ctx.stroke();
+    ctx.moveTo(cx-(horizontal?opening:0),cy-(horizontal?0:opening));
+    ctx.lineTo(cx+(horizontal?opening:0),cy+(horizontal?0:opening));ctx.stroke();
     return [cx,cy];
   });
   if (points[nextSite]) {
