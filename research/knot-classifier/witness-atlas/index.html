@@ -8,6 +8,7 @@
   <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <script type="module" src="atlas.mjs"></script>
+  <script type="module" src="compare.mjs"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to catalogue</a>
@@ -16,13 +17,13 @@
 </div></header>
 <main id="main" class="wrap">
   <div class="intro"><div><h1>Unknotting witness atlas</h1>
-    <p>Follow a knot to the unknot, one move at a time. Each proof records the starting diagram, the crossing changes and the isotopies.</p></div>
+    <p>Watch a knot change into the unknot or into another knot. Each witness records the diagrams, crossing changes and isotopies along the way.</p></div>
     <a class="primary" href="#contribute">Contribute a witness</a></div>
   <p id="load-error" class="notice" role="alert" hidden></p>
   <section class="workbench" id="catalogue" aria-label="Witness catalogue">
     <aside><h2>Weaving knots</h2><p class="aside-note" id="seed-count">Loading witnesses…</p>
       <div id="knots" class="knots" aria-label="Choose a knot"></div>
-      <div class="aside-foot"><a href="../learned-reidemeister/weaving-paper.pdf">Read the three-braid paper</a>
+      <div class="aside-foot"><a href="#distances">Distances between knots</a><a href="../learned-reidemeister/weaving-paper.pdf">Read the three-braid paper</a>
       <a href="catalog.json" download>Download the catalogue</a></div>
     </aside>
     <article class="viewer" aria-labelledby="current-knot">
@@ -41,17 +42,25 @@
           <button class="link" id="save-record" type="button">Download proof</button>
           <button class="link" id="use-record" type="button">Use in a contribution</button></div></div>
       <details id="moves-section"><summary>Move list and reused crossings</summary><p id="edge-links"></p><ol id="move-list" start="1"></ol></details>
-      <details id="endpoint-section" hidden><summary>Exact endpoint and crossing reference</summary><pre id="endpoint-data"></pre></details>
+      <details id="endpoint-section" hidden><summary id="endpoint-title">Exact endpoint and crossing reference</summary><pre id="endpoint-data"></pre></details>
     </article>
   </section>
-  <section id="community" class="section"><div class="section-head"><div><h2>Reusable crossings and community proofs</h2>
+  <section id="distances" class="section"><h2>Gordian distance between knots</h2>
+    <p>The Gordian distance \(d_G(K,J)\) counts the fewest crossing changes from \(K\) to \(J\). Reidemeister moves are free. A path gives an upper bound. Different knot determinants rule out distance zero.</p>
+    <p><a id="watch-pair" href="#catalogue">Watch the cinquefoil become the trefoil</a> in one crossing change and one Reidemeister move.</p>
+    <p id="seed-distances"></p>
+    <details><summary>Determinants of the catalogue knots</summary><ul id="knot-determinants"></ul></details>
+    <div id="compare-braids"></div>
+    <div class="actions"><a href="distances.json" download>Download the checked distances</a><a href="../learned-reidemeister/moon-table.html">Moon’s table of knot pairs</a><a href="../learned-reidemeister/weaving-paper.pdf">Read the distance proofs</a></div>
+  </section>
+  <section id="community" class="section"><div class="section-head"><div><h2>Reusable crossings and community witnesses</h2>
     <p>A crossing record proves a path with exactly one switch. A later proof can cite its ID whenever it reaches the same labelled diagram.</p></div>
     <button type="button" id="refresh">Refresh contributions</button></div>
-    <label class="compact">Show <select id="collection"><option value="local">Seed crossings for the selected knot</option><option value="all">All community records</option><option value="edge">Community crossings</option><option value="proof">Community proofs</option></select></label>
+    <label class="compact">Show <select id="collection"><option value="local">Seed crossings for the selected knot</option><option value="all">All community records</option><option value="edge">Community crossings</option><option value="proof">Community unknotting proofs</option><option value="path">Community knot-to-knot paths</option></select></label>
     <p id="registry-status" class="subtle" role="status"></p><div id="records" class="record-list"></div>
   </section>
   <section id="contribute" class="section"><h2>Contribute a witness</h2>
-    <p>Submit a path to one crossing-free circle or contribute a single crossing change. The checker replays each move in Regina and checks the endpoint. Accepted records can be cited by their permanent IDs.</p>
+    <p>Submit an unknotting proof, a single crossing change or a path between two knots. For a knot-to-knot path, specify both diagrams. The checker replays the moves in Regina, checks the exact endpoint and compares the knot determinants.</p>
     <div class="compose"><div class="compose-tools"><h3>Start a record</h3>
       <label class="compact">Starting diagram <select id="start" aria-label="Starting diagram"></select></label>
       <label class="compact">Crossing index <input id="site" type="number" value="0" min="0" step="1"></label>
@@ -59,6 +68,8 @@
       <button id="make-proof" type="button">Copy the selected witness</button>
       <button id="continue-edge" type="button" disabled>Continue from the selected crossing</button>
       <button id="make-braid" type="button">Start with another closed braid</button>
+      <button id="make-path" type="button">Start a knot-to-knot path</button>
+      <p class="subtle">The path template opens the cinquefoil-to-trefoil example. Edit <code>start</code>, <code>target</code> and <code>moves</code> for your own pair.</p>
       <details><summary>Move format</summary><p>Crossings are numbered from zero in the diagram immediately before each move. A braid uses signed Artin generator indices. A reference of the form <code>["use", "edge-…"]</code> replays a checked crossing record.</p><p><a href="https://github.com/liuyao12/geometric-tree-search/blob/main/research/knot-classifier/witness-atlas/format.md">Certificate format and checker</a></p></details>
     </div><div class="editor">
       <label for="payload">Witness JSON</label>

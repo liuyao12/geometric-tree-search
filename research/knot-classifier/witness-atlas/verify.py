@@ -45,6 +45,40 @@ def labelled(link):
     return {"signs": signs, "visits": visits}
 
 
+def knot_determinant(link):
+    """Absolute determinant of a reduced Fox colouring matrix for a classical knot."""
+    require(link.countComponents() == 1 and link.isClassical(), "Expected one classical knot")
+    n = link.size()
+    if n <= 1:
+        return 1
+    # Name each arc by the crossing at which its initial underpass occurs.
+    # At every crossing, twice the overpassing colour equals the sum of
+    # the incoming and outgoing underpassing colours. Any cofactor suffices.
+    visits = labelled(link)["visits"]
+    arc = next(-visit - 1 for visit in reversed(visits) if visit < 0)
+    rows = [[0] * n for _ in range(n)]
+    for visit in visits:
+        site = abs(visit) - 1
+        if visit > 0:
+            rows[site][arc] += 2
+        else:
+            rows[site][arc] -= 1
+            rows[site][site] -= 1
+            arc = site
+    cofactor = regina.MatrixInt([row[:-1] for row in rows[:-1]])
+    return abs(int(cofactor.det().stringValue()))
+
+
+def distance_bounds(start, end, switches):
+    """The checked path gives the upper bound. Distinct determinants exclude zero."""
+    require(type(switches) is int and switches >= 0, "Invalid number of crossing changes")
+    first, last = knot_determinant(start), knot_determinant(end)
+    lower = int(first != last)
+    require(lower <= switches, "A zero-switch path must preserve the knot determinant")
+    return {"lower": lower, "upper": switches, "source_determinant": str(first),
+            "target_determinant": str(last)}
+
+
 def braid_diagram(n, word):
     require(type(n) is int and 1 <= n <= MAX_CROSSINGS + 1, "Invalid braid strand count")
     require(type(word) is list and len(word) <= MAX_CROSSINGS, "Invalid braid word length")
@@ -168,7 +202,9 @@ class Atlas:
         require(type(raw) is dict and not (set(raw) - FIELDS), "Unknown contribution fields")
         require({"start", "kind", "credit", "moves"} <= set(raw), "Missing kind, start, credit or moves")
         kind = raw["kind"]
-        require(kind in ("edge", "proof"), "Expected edge or proof")
+        require(kind in ("edge", "proof", "path"), "Expected edge, proof or path")
+        if kind == "path":
+            require("target" in raw, "A knot-to-knot path needs an explicit target")
         credit = raw["credit"]
         require(type(credit) is str and credit.strip() and len(credit) <= 160 and
                 all(c.isprintable() for c in credit), "Supply a printable contributor credit (up to 160 characters)")
@@ -182,7 +218,9 @@ class Atlas:
                 raise Invalid("Invalid source URL") from exc
             require(host, "Invalid source URL")
         moves = raw["moves"]
-        require(type(moves) is list and 1 <= len(moves) <= MAX_MOVES, "Supply 1 to 512 moves")
+        minimum = 0 if kind == "path" else 1
+        require(type(moves) is list and minimum <= len(moves) <= MAX_MOVES,
+                f"Supply {minimum} to {MAX_MOVES} moves")
         dependencies = set()
         start = self._diagram(raw["start"], chain, checked, dependencies)
         current = regina.Link(start)
@@ -206,7 +244,7 @@ class Atlas:
         switches = sum(move[0] == "switch" for move in primitive)
         if kind == "edge":
             require(switches == 1, "A reusable edge must contain exactly one crossing change")
-        else:
+        elif kind == "proof":
             require(current.size() == 0 and current.countComponents() == 1, "Proof must end at one crossing-free circle")
         if "target" in raw:
             target = self._diagram(raw["target"], chain, checked, dependencies)
@@ -218,9 +256,13 @@ class Atlas:
         record["id"] = kind + "-" + digest(["witness-atlas/v1", source_state, primitive])
         return Verified(record, primitive, start, current)
 
-    def check(self, raw):
+    def check(self, raw, *, with_distance=False):
         """Strict raw submission in; normalized, content-addressed record out."""
-        return self._run(raw, set(), set()).record
+        result = self._run(raw, set(), set())
+        record = result.record
+        if with_distance or record["kind"] == "path":
+            record["distance"] = distance_bounds(result.start, result.end, record["switches"])
+        return record
 
     def trace(self, record):
         """Expand checked references into independent source/after snapshots and primitive moves."""
@@ -247,7 +289,7 @@ def main():
     atlas = Atlas(catalog, accepted)
     if args.check:
         require(args.check.stat().st_size <= MAX_BYTES, "Contribution exceeds 64 KiB")
-        print(json.dumps(atlas.check(json.loads(args.check.read_bytes())), ensure_ascii=False))
+        print(json.dumps(atlas.check(json.loads(args.check.read_bytes()), with_distance=True), ensure_ascii=False))
     else:
         for proof in catalog["proofs"]:
             result = atlas.check({k: v for k, v in proof.items() if k in FIELDS})
