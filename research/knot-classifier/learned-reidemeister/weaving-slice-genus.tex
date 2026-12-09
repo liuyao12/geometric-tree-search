@@ -3,7 +3,7 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,tikz}
 \usepackage[letterpaper,margin=.96in]{geometry}
 \usepackage[colorlinks=true,allcolors=teal]{hyperref}
-\hypersetup{pdftitle={Unknotting number and smooth slice genus of weaving knots},pdfauthor={Yao Liu}}
+\hypersetup{pdftitle={Unknotting number and smooth slice genus of weaving knots},pdfauthor={GPT-6.2-Astra and Yao Liu}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -34,10 +34,12 @@ We prove Di Prisa and \c Savk's Conjecture~S for the weaving knots
 \(W(p,q)\) with \(p\ge3\), \(q\ge2\) and \(\gcd(p,q)=1\).
 The unknotting number is at most the Seifert genus, and the figure-eight
 is the only member whose smooth slice genus equals its Seifert genus.
-For odd \(p\) we construct a surface of genus \((p-1)/2\) in the
-four-ball, independently of \(q\). In particular, \(W(3,q)\) has smooth
-slice genus one for every even \(q\) coprime to three. For even \(p\)
-the smooth slice genus lies between \((q-1)/2\) and \((q+p-3)/2\).
+For odd \(p\), two surface constructions give
+\(g_4(W(p,q))\leq\min\{(p-1)/2,q-1\}\). We determine the smooth
+slice genus of every two-row weaving knot. The knot \(W(7,2)\) is slice and
+all the others have genus one in the four-ball. For three strands the
+genus is one for every even \(q\) coprime to three. For fixed even
+\(p\), the smooth slice genus grows as \(q/2+O_p(1)\).
 Hanaki's theorem on positive braid diagrams gives the unknotting bound.
 A Euclidean algorithm specifies switch sites on the standard diagram,
 and Geometrically Constrained Tree Search supplies finite examples.
@@ -70,12 +72,14 @@ four-genus equals their Seifert genus \cite{blmt}.
 For every weaving knot in this range,
 \[
 \begin{array}{ll}
- g_4(\W(p,q))\le (p-1)/2, & p\ \text{odd},\\[2pt]
- (q-1)/2\le g_4(\W(p,q))\le (q+p-3)/2, & p\ \text{even}.
+ g_4(\W(p,q))\le \min\{(p-1)/2,\,q-1\}, & p\ \text{odd},\\[2pt]
+ \dfrac{q-1}{2}\le g_4(\W(p,q))\le
+ \dfrac{q-1}{2}+\min\{(p-2)/2,\,q-1\}, & p\ \text{even}.
 \end{array}
 \]
-In particular, \(g_4(\W(3,q))=1\) for every even \(q\) coprime to
-three, and also for \(q\in\{7,11,17,23\}\).
+For odd \(p\ge3\), \(g_4(\W(p,2))=1\) except at \(p=7\), where it is zero.
+Also \(g_4(\W(3,q))=1\) for every even \(q\) coprime to three and
+for \(q\in\{7,11,17,23\}\).
 \end{theorem}
 
 Brandenbursky and K\k{e}dra bounded the smooth four-ball genus of the
@@ -193,22 +197,102 @@ is a link. For example, for \(\W(3,7)\) the first half is
 transposition, and its closure has two components. The cap consists of
 a disk and an annulus. Adding the two bands gives the genus-one surface.
 
+\paragraph{A bound from the number of rows.}
+For \(p=2m+1\), write one row as \(b_p=AxyB\), where \(x\) and \(y\)
+are the letters in columns \(m\) and \(m+1\). Then \(A\) and \(B\)
+use columns strictly to the left and right of these two columns,
+\(B=\rho(A^{-1})\), and \(y=\rho(x^{-1})\). Smooth \(x,y\) in the
+first \(q-1\) rows and keep the last row intact. Since \(B\) commutes
+with \(A\) and \(x\), the resulting braid is
+\[
+ (AB)^{q-1}AxyB=\alpha B^{q-1}yB,\qquad \alpha=A^q x .
+\]
+Conjugating by \(B^{q-1}\) gives
+\(B^{-(q-1)}(\alpha B^{q-1}yB)B^{q-1}
+=\alpha yB^q=\alpha\rho(\alpha^{-1})\).
+
+Here the first factor uses strands \(1,\ldots,m+1\) and the second
+uses \(m+1,\ldots,2m+1\). Their closed product is the connected sum
+of the two braid closures along the marked strand \(m+1\), allowing
+the closures to be links (Figure~\ref{f:sum}). Indeed, draw the two braid boxes side by
+side, close the strands exclusive to each box on its own side, and
+join the two remaining pairs of ends across the separating sphere.
+Cutting at this sphere recovers the two closures opened at their
+common strand. The reflection and half-turn in Lemma~\ref{l:double}
+exchange the boxes and fix that strand. Thus the two cut tangles are
+\(T\) and its oppositely oriented mirror. Their union bounds
+\(T\times[0,1]\), with one disk and an annulus for each closed
+component of \(T\). The cap has Euler characteristic one. Reattaching
+the \(2(q-1)\) saddles gives characteristic \(1-2(q-1)\). Every
+component meets the incoming link, so for a knot the resulting
+surface is connected and has genus \(q-1\).
+For example, for \(\W(5,2)\) the left braid is
+\(\alpha=\sigma_1^2\sigma_2^{-1}\), a stabilization of the Hopf
+link braid. The smoothed link has three components. Its cap is a
+disk and an annulus, giving genus one after the two bands are attached.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.82cm,line cap=round]
+  \draw[densely dashed,gray] (0,-1.55) -- (0,1.55);
+  \draw (-2.8,-.5) rectangle (-.7,.5);
+  \draw (.7,-.5) rectangle (2.8,.5);
+  \node at (-1.75,0) {\(\alpha\)};
+  \node at (1.75,0) {\(\rho(\alpha^{-1})\)};
+  \draw[double] (-2.48,.5) .. controls (-2.48,1.48) and (-3.45,1.48) .. (-3.45,0)
+    .. controls (-3.45,-1.48) and (-2.48,-1.48) .. (-2.48,-.5);
+  \draw[double] (2.48,.5) .. controls (2.48,1.48) and (3.45,1.48) .. (3.45,0)
+    .. controls (3.45,-1.48) and (2.48,-1.48) .. (2.48,-.5);
+  \draw[teal!75!black,thick,rounded corners=5pt] (-1,.5) -- (-1,1.12)
+    -- (1,1.12) -- (1,.5);
+  \draw[teal!75!black,thick,rounded corners=5pt] (1,-.5) -- (1,-1.12)
+    -- (-1,-1.12) -- (-1,-.5);
+  \draw[teal!75!black,thick,->] (.35,1.12) -- (-.35,1.12);
+  \draw[teal!75!black,thick,->] (-.35,-1.12) -- (.35,-1.12);
+\end{tikzpicture}
+\caption{The closed product after the middle-column smoothings. The
+outer double lines denote the return bundles exclusive to each box.
+Only the two arcs of the marked strand cross the separating sphere
+(dashed). The right box is drawn with its braid direction upward.}
+\label{f:sum}
+\end{figure}
+
 For even \(p\), coprimality makes \(q\) odd. Retain the last
 letter \(\sigma_{p-1}^{\pm1}\) of the last row and smooth its
 occurrence in every other row. The \(q-1\) oriented smoothings leave
 a stabilization of \(b_{p-1}^q\). Removing a generator by an oriented
 saddle and removing a Markov stabilization by isotopy are the standard
-braid cobordism operations \cite{feller}. Lemma~\ref{l:double} gives a
-cap of Euler characteristic \(2-(p-1)\) for the resulting link. After
-the \(q-1\) saddles the total characteristic is \(4-p-q\).
-The initial boundary was a knot and every component of the cap
-meets the connected saddle trace. The genus is therefore
-\((p+q-3)/2\), including when \(\gcd(p-1,q)>1\).
+braid cobordism operations \cite{feller}. The two odd-strand
+constructions give caps of Euler characteristics \(3-p\) and
+\(1-2(q-1)\), respectively, for the resulting link. The \(q-1\)
+saddles subtract \(q-1\) from either characteristic. Every cap
+component meets the connected trace from the original knot, including
+when \(\gcd(p-1,q)>1\). Taking the better genus gives the even-strand
+upper bound in Theorem~\ref{t:main}.
 The classical signature has absolute value \(q-1\) for even \(p\)
 \cite[\S6.7]{ds}. The signature bound
 \(\tfrac12|\sigma|\le g_4\) gives the other endpoint.
 For fixed even \(p\), this determines the limiting slope
 \(\lim_{\gcd(p,q)=1,\,q\to\infty}g_4(\W(p,q))/q=1/2\).
+
+\paragraph{Exact genus for two rows.}
+The row bound gives \(g_4(\W(p,2))\le1\) for every odd \(p\ge3\).
+Dowdall, Mattman, Meek and Solis proved that the determinant is the
+Pell number \(P_p\), with \(P_0=0,\ P_1=1,\ P_{n+2}=2P_{n+1}+P_n\)
+\cite[Thm.~2]{dmms}. A slice knot has square determinant by Fox--Milnor
+\cite{fm}. To see which \(P_p\) can be square, write
+\((1+\sqrt2)^p=a_p+P_p\sqrt2\). For odd \(p\) the norm is \(-1\).
+If \(P_p=b^2\), then \(a_p^2+1=2b^4\). Ljunggren's theorem gives
+the positive solutions \((a_p,b)=(1,1),(239,13)\)
+\cite{ljunggren,steiner}. Since \(P_1=1,\ P_7=169\) and the positive
+Pell numbers are strictly increasing, only \(p=7\) remains in our
+range. The identification \(\W(7,2)=12_{a477}\) is recorded in
+\cite[Table~1]{ds}. A symmetric union presentation of this ribbon
+knot appears in \cite[Fig.~5]{el}. This supplies the zero case.
+Brod's two-row result concerns H-sliceness in definite four-manifolds
+\cite[Lem.~B.6]{brod}. Her determinant formula also implies
+nonsliceness in \(B^4\) for odd \(p\ge3,\ p\ne7\), and even
+\(q\ge4\) coprime to \(p\) \cite[Thm.~B.4]{brod}.
 
 For three strands it remains to decide when the upper bound one is
 attained. The determinant is \(L_{2q}-2\), where \(L_j\) is the Lucas
@@ -228,12 +312,10 @@ In the knot parameter range \(p\ge3,\ q\ge2\), the figure-eight
 \begin{proof}
 The Seifert genus is \(g_3=(p-1)(q-1)/2\) \cite[Thm.~E]{ds}.
 For \(q>2\) the odd-strand bound is strictly smaller. For even \(p\)
-the gap between \(g_3\) and our upper bound is \((p-2)(q-2)/2>0\).
-It remains to handle \(q=2\) and odd \(p\ge5\). In the first of the two
-rows smooth every letter beyond \(\sigma_4^{\pm1}\), retaining the
-entire last row. The result destabilizes \(p-5\) times to
-\(\W(5,2)=8_{12}\), of smooth slice genus one \cite[Table~1]{ds}.
-The \(p-5\) saddles give \(g_4(\W(p,2))\le 1+(p-5)/2=(p-3)/2\).
+subtracting the upper estimate \((p+q-3)/2\) from \(g_3\)
+already gives \((p-2)(q-2)/2>0\).
+For \(q=2\) and odd \(p\ge5\), the row bound gives
+\(g_4\le1<(p-1)/2=g_3\).
 For \((p,q)=(3,2)\) one crossing change unknots the figure-eight.
 \end{proof}
 Corollary~\ref{c:equality} proves the equality clause in Conjecture~S.
@@ -376,7 +458,9 @@ Regina \cite{regina} independently checked the endpoints for both constructions 
 all fourteen. The recurrence and switch-budget checks also passed on
 all \(584\) ordered coprime pairs \(2\le p,q\le32\).
 The ancillary files contain the switch lists and their Regina endpoint
-checker. The \href{https://github.com/liuyao12/geometric-tree-search/blob/ac718949ecdbdd89a9e0a8686a258e96566cadcc/research/knot-classifier/learned-reidemeister/weaving-moves-verification.zip}{archived verification package}
+checker. A second checker resolves the middle columns on 27 sample
+diagrams, compares the resulting signed diagrams with the factored
+braids, and checks ten two-row determinants. The \href{https://github.com/liuyao12/geometric-tree-search/blob/ac718949ecdbdd89a9e0a8686a258e96566cadcc/research/knot-classifier/learned-reidemeister/weaving-moves-verification.zip}{archived verification package}
 also contains the generator and planar move transcripts. The
 \href{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html\#slice-genus}{witness page}
 replays both constructions.
@@ -410,12 +494,14 @@ sites. Switch the eight crosses and leave each other sign as drawn.}
 \paragraph{Scope and open cases.}
 The smooth slice genus of \(W(3,q)\) for odd \(q\) is zero or one,
 so its determination reduces to sliceness. For even \(p\) the gap
-between our bounds is \((p-2)/2\), independent of \(q\).
+between our bounds is at most \((p-2)/2\), uniformly in \(q\).
 The exact ordinary unknotting numbers in Problem T of \cite{ds}
 remain a separate question. Our \href{\paperweb/weaving-paper.pdf}{companion
 paper} treats the minimum over all closed three-braid drawings.
 
-\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{aceto} P. Aceto, J. Meier, A. N. Miller, M. Miller, J. Park
 and A. I. Stipsicz, \href{https://doi.org/10.2140/agt.2021.21.3569}{Branched
 covers bounding rational homology balls}, \emph{Algebr. Geom. Topol.}
@@ -440,6 +526,9 @@ doi:10.1017/S0305004125101710.
 \href{https://doi.org/10.2140/agt.2015.15.2861}{Concordance group and
 stable commutator length in braid groups}, \emph{Algebr. Geom. Topol.}
 \textbf{15} (2015), 2861--2886.
+\bibitem{brod} E. Brod,
+\href{https://arxiv.org/abs/2610.41996}{Rationally slice knots that are
+not biprojectively H-slice}, arXiv:2610.41996v2 (2026).
 \bibitem{regina} B. A. Burton and collaborators,
 \href{https://regina-normal.github.io/}{Regina: Software for low-dimensional
 topology}, version 7.4.1.
@@ -448,6 +537,13 @@ topology}, version 7.4.1.
 links: A survey}, \emph{Expositiones Math.} \textbf{44} (2026), 125777.
 Numbered references in the text follow
 \href{https://arxiv.org/html/2409.20106v3#S6.SS7}{arXiv:2409.20106v3}.
+\bibitem{dmms} N. E. Dowdall, T. W. Mattman, K. Meek and P. R. Solis,
+\href{https://arxiv.org/abs/0811.0044}{On the Harary--Kauffman conjecture
+and Turk's head knots}, \emph{Kobe J. Math.} \textbf{27} (2010), 1--20.
+\bibitem{el} M. Eisermann and C. Lamm,
+\href{https://arxiv.org/abs/0705.4578}{Equivalence of symmetric union
+diagrams}, \emph{J. Knot Theory Ramifications} \textbf{16} (2007),
+879--898.
 \bibitem{feller} P. Feller, \href{https://doi.org/10.5802/wbln.43}{Positive
 braids and concordance}, \emph{Winter Braids Lecture Notes}, doi:10.5802/wbln.43.
 \bibitem{fm} R. H. Fox and J. W. Milnor,
@@ -471,6 +567,9 @@ genus of \(3\)-braid knots}, \emph{J. Knot Theory Ramifications}
 \bibitem{lisca} P. Lisca, \href{https://arpi.unipi.it/handle/11568/810805}{On
 \(3\)-braid knots of finite concordance order}, \emph{Trans. Amer. Math. Soc.}
 \textbf{369} (2017), 5087--5112.
+\bibitem{ljunggren} W. Ljunggren, Zur Theorie der Gleichung
+\(x^2+1=Dy^4\), \emph{Avh. Norske Vid.-Akad. Oslo I}
+(1942), no.~5, 1--27.
 \bibitem{gcts} Y. Liu, \href{https://liuyao12.github.io/geometric-tree-search/GCTS-I.html}{Geometrically
 Constrained Tree Search I: Learning matching rules in tiling}, HTML manuscript.
 \bibitem{prabhakar} M. Prabhakar,
@@ -490,5 +589,10 @@ and the region unknotting number of weaving knots}, \emph{Hiroshima Math. J.}
 \href{https://doi.org/10.5666/KMJ.2017.57.2.331}{On minimal unknotting
 crossing data for closed toric braids}, \emph{Kyungpook Math. J.}
 \textbf{57} (2017), 331--360.
+\bibitem{steiner} R. Steiner and N. Tzanakis,
+\href{https://doi.org/10.1016/S0022-314X(05)80029-0}{Simplifying the
+solution of Ljunggren's equation \(X^2+1=2Y^4\)},
+\emph{J. Number Theory} \textbf{37} (1991), 123--132.
 \end{thebibliography}
+\endgroup
 \end{document}
