@@ -1,0 +1,442 @@
+{
+  "knots": {
+    "W3-4": "45",
+    "W3-5": "121",
+    "W3-7": "841",
+    "W3-8": "2205",
+    "W3-10": "15125",
+    "W3-11": "39601"
+  },
+  "edges": {
+    "edge-701a2e00a3da0f76c4f66ddf8bd3e23e326dd1ed1ef08203b01a12716a596188": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "45",
+      "target_determinant": "3"
+    },
+    "edge-b4b2a3e5ce17852ecda59e58ab44592a18768ed327caf53b9c3d12cd6dbd3aa9": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "45",
+      "target_determinant": "3"
+    },
+    "edge-4c4d32747ee1c91b510647fcc66e7a7ed56ddd9aae1738eea40f90fac5fddecb": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "45",
+      "target_determinant": "3"
+    },
+    "edge-1af59b3eedb454ba7415fbc6b2ff1c724f0b9bb9f6cdb44e7bf5689b5af5e344": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "45",
+      "target_determinant": "3"
+    },
+    "edge-3f3687dad600e3d07ab02bf77f026b2a4b21b7a33e3706a3204136ccccd0ea72": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "45",
+      "target_determinant": "3"
+    },
+    "edge-cc6c2898a32dbcf0671d40144b0ab60a5e9b202ce3a3529fd6854e202cbea21c": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "121",
+      "target_determinant": "11"
+    },
+    "edge-4480728c8296e9fc67efd2978e702ff3776f8eaae4050c62bee8c1cfbcf69fa4": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "121",
+      "target_determinant": "11"
+    },
+    "edge-8ce75b568862782400e9923d798a5e9b2e7a9ee5f9cd3f7ce65a20294866f588": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "121",
+      "target_determinant": "11"
+    },
+    "edge-575af4838ca2693c7c2e7cca0eabe26c5d640ac985b87d60448ce585d02ae967": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "121",
+      "target_determinant": "11"
+    },
+    "edge-bea5c3102dbca5c54da2801175bc16f2d3d80aeab98232140fed13f0bc9dde2d": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "121",
+      "target_determinant": "11"
+    },
+    "edge-834c0d2531b40c3086de379efafcd6edbc615c9aef1b9df55efe65f33e725a18": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "841",
+      "target_determinant": "87"
+    },
+    "edge-bd6020ad634ef1be697120052b7652a10baf91bfe11c0b9969f4fb3d4718c91c": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "841",
+      "target_determinant": "87"
+    },
+    "edge-4e7bacb5f4c13c1439fd6d4ce741d5c3b9a667809d1e4d92857d60ef62751a2a": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "841",
+      "target_determinant": "87"
+    },
+    "edge-e779f81317b2df5e4199c4a717cbc7d6ccd7cd8319cba2b9b63fd5ce3c2f0e1e": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "841",
+      "target_determinant": "87"
+    },
+    "edge-2194a1bedc3ebf794cd352974db6eaf9a121d04224192b0eba74d41d62e5e399": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "841",
+      "target_determinant": "87"
+    },
+    "edge-5b6255de652eac98fb454b8ec7cb413b32f3794356995ff97ab74019a515758e": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-513127d8fa29d61d1afc272229ab0d49a3aae5c57eb91b197adb5dbed8728e0d": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-f6c041e570298bc4694c68cceaf616f6119a93afa2062210605509e764b6421e": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-5dc2b8a1ac5601b1926e188603320f5a0a26614b583df25d7c76ae8743648b37": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-7ca6d83f7403850aa6a4e1170f6b9f5cbd4d74136225b95689c6d969fce42192": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-ec3aea6f9a77eebbe308893d2d64fbd07780b51ac5f6d86e3e552e6fb2ad50d0": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-9f797b914dfa355aee5c4ccfac438d645d9c11ce127cc3a8ba496c854c092376": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "2205",
+      "target_determinant": "231"
+    },
+    "edge-d09157776e3f2594b53dee97dd868036e3fcac46c3a11e7f1eba2f999cd27377": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-85207cc8ac6774f7decf78942a4ba476df03175941b6c2c512cfde55ba84230f": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-34ae5bb68eefad7e650b47441196ffe5dc0ff968516b459c25412c1184231969": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-8010274939136ffd18f8b189ede84c50bdcce22e06ca64423d01c3b16c89cea2": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-7299e78aa9564481e0d382bda910a45d88e337235b426662040eebb46b93678a": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-27f16ade1500f3838ac83e91e1827d895018ce99f78f9caed88e168152593fc7": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-c215837ab4b5b364e9608f2fc59c1a88ec4313680bd51b7af410738d9f1e3bab": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "15125",
+      "target_determinant": "1595"
+    },
+    "edge-187609390adc522da98b975e02859f59c4a3d494a1bc82112f69e24ce9f59bea": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    },
+    "edge-5806cefb7a6cc23be4ff340167bd34128f265e17b3dc5a23596fed61c7f9fab9": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    },
+    "edge-e867298bd5d128de6845d7812a9400630f21363c1a5b6f8e5a085e45ae0fa301": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    },
+    "edge-ce089cb43c05eefbcdb4d53b77595672b2765f39be0bb9e91e47ae8b4850fe8d": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    },
+    "edge-92e15288e1ea190a0527ca5fcba0a85eadf7c68303d135b8d15cca565c53d17f": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    },
+    "edge-d04c1b13a2e2f08f33b898b9c0c9cd8cf8270b3665c278e55bdacd2428e840b1": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    },
+    "edge-0003e76430582cb393453b179e9535e65fdbce757761117dad8acecd6cc2295f": {
+      "lower": 1,
+      "upper": 1,
+      "source_determinant": "39601",
+      "target_determinant": "4179"
+    }
+  },
+  "example": {
+    "record": {
+      "kind": "path",
+      "start": {
+        "strands": 2,
+        "braid": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "target": {
+        "strands": 2,
+        "braid": [
+          1,
+          1,
+          1
+        ]
+      },
+      "moves": [
+        [
+          "switch",
+          0
+        ],
+        [
+          "r2",
+          0
+        ]
+      ],
+      "credit": "Geometric Tree Search project",
+      "switches": 1,
+      "source_state": "diagram-86f2d2500c9ac9c9ed0994779158b71fab427299e08044f1ccf3eed0cb32837c",
+      "target_state": "diagram-3717117f96cf87731006c664c6a4a2b644f745890256ebecb6ac7ce3d7556a43",
+      "target_diagram": {
+        "signs": [
+          1,
+          1,
+          1
+        ],
+        "visits": [
+          1,
+          -2,
+          3,
+          -1,
+          2,
+          -3
+        ]
+      },
+      "dependencies": [],
+      "id": "path-c888227ab78e704871fe89e65afc72b4d74547d62b8cf44539c5f959b9881062",
+      "distance": {
+        "lower": 1,
+        "upper": 1,
+        "source_determinant": "5",
+        "target_determinant": "3"
+      }
+    },
+    "movie": {
+      "drawings": [
+        {
+          "corners": [
+            [
+              3,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "crossings": [
+            [
+              2,
+              1,
+              "v"
+            ],
+            [
+              1,
+              2,
+              "v"
+            ],
+            [
+              1,
+              3,
+              "h"
+            ],
+            [
+              3,
+              3,
+              "v"
+            ],
+            [
+              3,
+              1,
+              "h"
+            ]
+          ]
+        },
+        {
+          "corners": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "crossings": [
+            [
+              2,
+              2,
+              "v"
+            ],
+            [
+              2,
+              1,
+              "h"
+            ],
+            [
+              1,
+              1,
+              "v"
+            ]
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "drawing": 0,
+          "flips": []
+        },
+        {
+          "drawing": 0,
+          "flips": [
+            0
+          ]
+        },
+        {
+          "drawing": 1,
+          "flips": []
+        }
+      ],
+      "moves": [
+        [
+          "switch",
+          0
+        ],
+        [
+          "r2",
+          0
+        ]
+      ]
+    }
+  }
+}

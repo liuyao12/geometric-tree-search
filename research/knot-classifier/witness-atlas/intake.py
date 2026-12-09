@@ -44,11 +44,20 @@ def parse_body(body):
         return result
     try:
         data = json.loads(body, object_pairs_hook=unique)
-    except (json.JSONDecodeError, RecursionError) as exc:
+    except Invalid:
+        raise
+    except (ValueError, RecursionError) as exc:
         raise Invalid("Could not parse this JSON object.") from exc
     if not isinstance(data, dict):
         raise Invalid("The submission must be one JSON object.")
     return data
+
+
+def endpoint_name(spec, state):
+    if isinstance(spec, str):
+        return spec
+    detail = "Closed braid" if isinstance(spec, dict) and "braid" in spec else "Signed diagram"
+    return f"{detail} ({state[8:20]})"
 
 
 class GitStore:
@@ -118,7 +127,11 @@ def publish(store, record=None, meta=None, movie=None):
                 return head
             summary = {key: record[key] for key in
                        ("id", "kind", "switches", "source_state", "target_state", "dependencies", "credit")}
-            summary["start_name"] = record["start"] if isinstance(record["start"], str) else "Contributed diagram"
+            summary["start_name"] = endpoint_name(record["start"], record["source_state"])
+            target = record.get("target", "unknot" if record["kind"] == "proof" else None)
+            summary["target_name"] = endpoint_name(target, record["target_state"])
+            if "distance" in record:
+                summary["distance"] = record["distance"]
             summary.update(meta, record="records/" + ident + ".json", movie=None)
             files[summary["record"]] = record
             if movie is not None:
@@ -223,7 +236,7 @@ def check_issue(store, issue):
     try:
         raw = parse_body(body)
         accepted = accepted_edges(store, store.head(), raw)
-        record = atlas_for(accepted).check(raw)
+        record = atlas_for(accepted).check(raw, with_distance=True)
     except (Invalid, RecursionError, UnicodeError) as exc:
         detail = str(exc).replace("\n", " ").replace("\r", " ").replace("@", "＠")[:400]
         receipt(store, number, "The witness did not pass automatic replay. Edit the issue body to check a revision.\n\n    " + detail,
@@ -234,8 +247,16 @@ def check_issue(store, issue):
     publish(store, record, meta, movie)
     ident = record["id"]
     url = ATLAS_URL + "?record=" + quote(ident)
-    endpoint = "one crossing-free circle" if record["kind"] == "proof" else "the exact signed target diagram"
-    receipt(store, number, f"**Verified by Regina.** The moves reach {endpoint} using {record['switches']} crossing change(s). "
+    source = endpoint_name(record["start"], record["source_state"])
+    target = endpoint_name(record.get("target"), record["target_state"])
+    if record["kind"] == "proof":
+        target = "one crossing-free circle"
+    distance = record["distance"]
+    lower, upper = distance["lower"], distance["upper"]
+    interval = f"$d_G={lower}$" if lower == upper else f"${lower} \\le d_G \\le {upper}$"
+    receipt(store, number, f"**Verified by Regina.** The path from {source} to {target} uses {upper} crossing change(s). "
+            f"The endpoint determinants are {distance['source_determinant']} and {distance['target_determinant']}. "
+            f"The certified Gordian distance bounds are {interval}. "
             f"[Open this record in the witness atlas]({url}).\n\nReference: `{ident}`", revision)
 
 
@@ -272,11 +293,11 @@ def smoke(store):
     meta = {"issue": None, "submitter": "workflow smoke check", "submitted_at": None}
     edge_raw = {"kind": "edge", "credit": raw["credit"], "start": "after:" + raw["moves"][0][1],
                 "moves": raw["moves"][1:3]}
-    edge = atlas_for({}).check(edge_raw)
+    edge = atlas_for({}).check(edge_raw, with_distance=True)
     publish(staged, edge, meta)
     composed = dict(raw, moves=[raw["moves"][0], ["use", edge["id"]], *raw["moves"][3:]])
     accepted = accepted_edges(staged, staged.head(), composed)
-    record = atlas_for(accepted).check(composed)
+    record = atlas_for(accepted).check(composed, with_distance=True)
     if record["id"] != seed["id"] or record["switches"] != 2 or edge["id"] not in record["dependencies"]:
         raise RuntimeError("Referenced community edge changed the proof")
     movie = render_movie(composed, accepted)
@@ -288,8 +309,23 @@ def smoke(store):
         raise RuntimeError("Stored witness or movie differs from verified output")
     if publish(staged, record, meta, movie) != trial:
         raise RuntimeError("Submitting the same proof twice changed the registry")
+    pair = {"kind": "path", "credit": raw["credit"],
+            "start": {"strands": 2, "braid": [1]*5}, "target": {"strands": 2, "braid": [1]*3},
+            "moves": [["switch", 0], ["r2", 0]]}
+    pair_record = atlas_for({}).check(pair)
+    pair_movie = render_movie(pair, {})
+    if not pair_movie or len(pair_movie["frames"]) != 3:
+        raise RuntimeError("Knot-to-knot replay did not produce three frames")
+    pair_commit = publish(staged, pair_record, meta, pair_movie)
+    entries = staged.index(pair_commit)["records"]
+    pair_summary = next(row for row in entries if row["id"] == pair_record["id"])
+    expected = {"lower": 1, "upper": 1, "source_determinant": "5", "target_determinant": "3"}
+    saved_pair = staged.read(pair_commit, pair_summary["record"])
+    if saved_pair["distance"] != expected or pair_summary["distance"] != expected:
+        raise RuntimeError("Registered knot-to-knot distance disagrees with the certificate")
     print(f"Verified two false controls, reuse of a stored single change in a two-switch proof, "
-          f"{len(movie['frames'])} replay frames, registry readback and duplicate handling.")
+          f"{len(movie['frames'])} replay frames, registry readback and duplicate handling. "
+          "Verified and stored a three-frame cinquefoil-to-trefoil path of exact Gordian distance one.")
 
 
 if __name__ == "__main__":

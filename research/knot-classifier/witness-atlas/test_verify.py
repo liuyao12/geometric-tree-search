@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from verify import Atlas, FIELDS, Invalid, labelled
+from verify import Atlas, FIELDS, Invalid, braid_diagram, distance_bounds, knot_determinant, labelled
 
 
 class WitnessTests(unittest.TestCase):
@@ -81,6 +81,69 @@ class WitnessTests(unittest.TestCase):
         self.assertEqual(self.atlas.check(original)["switches"], 1)
         with self.assertRaisesRegex(Invalid, "exactly one"):
             self.atlas.check(dict(original, moves=[changes[0],changes[2]]))
+
+    def test_pairwise_distance_one(self):
+        path = dict(kind="path", credit="Example", start={"strands": 2, "braid": [1]*5},
+                    target={"strands": 2, "braid": [1]*3}, moves=[["switch", 0], ["r2", 0]])
+        result = self.atlas.check(path)
+        self.assertEqual(result["distance"], {"source_determinant": "5", "target_determinant": "3",
+                                              "lower": 1, "upper": 1})
+        self.assertTrue(result["id"].startswith("path-"))
+        self.assertEqual(self.atlas.check(dict(path, target=result["target_diagram"]))["id"], result["id"])
+        with self.assertRaisesRegex(Invalid, "target"):
+            self.atlas.check({k: v for k, v in path.items() if k != "target"})
+        for wrong in ("unknot", "W3-4", {"strands": 2, "braid": [-1]*3}):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(Invalid, "target"):
+                self.atlas.check(dict(path, target=wrong))
+        with self.assertRaisesRegex(Invalid, "Unknown contribution fields"):
+            self.atlas.check(dict(path, distance={"lower": 5}))
+
+    def test_paths_of_distance_zero(self):
+        for key in ("unknot", "W3-7"):
+            path = dict(kind="path", credit="Example", start=key, target=key, moves=[])
+            result = self.atlas.check(path)
+            self.assertEqual((result["distance"]["lower"], result["distance"]["upper"]), (0, 0))
+            self.assertEqual(len(self.atlas.trace(result)[0]), 1)
+        curl = dict(kind="path", credit="Example", start={"signs": [1], "visits": [1,-1]},
+                    target="unknot", moves=[["r1", 0]])
+        self.assertEqual(self.atlas.check(curl)["distance"]["upper"], 0)
+        with self.assertRaisesRegex(Invalid, "target"):
+            self.atlas.check(dict(curl, moves=[]))
+        with self.assertRaisesRegex(Invalid, "moves"):
+            self.atlas.check(dict(curl, kind="proof", moves=[]))
+
+    def test_equal_determinants_leave_a_positive_cost_undecided(self):
+        # Both handed trefoils have determinant three. The drawn path gives only an upper bound.
+        path = dict(kind="path", credit="Example", start={"strands": 2, "braid": [1]*3},
+                    target={"strands": 2, "braid": [-1]*3}, moves=[["switch",i] for i in range(3)])
+        bound = self.atlas.check(path)["distance"]
+        self.assertEqual(bound, {"lower": 0, "upper": 3, "source_determinant": "3", "target_determinant": "3"})
+        with self.assertRaisesRegex(Invalid, "target"):
+            self.atlas.check(dict(path, moves=[]))
+
+    def test_edge_reference_with_named_and_after_targets(self):
+        key = self.proof["moves"][0][1]
+        path = dict(kind="path", start="W3-7", target="after:"+key,
+                    moves=[["use",key]], credit="Example")
+        checked = self.atlas.check(path)
+        self.assertEqual(checked["dependencies"], [key])
+        self.assertEqual(checked["distance"]["lower"], 1)
+        self.assertEqual(checked["distance"]["upper"], 1)
+
+    def test_fox_cofactors_against_alexander_polynomials(self):
+        for edge in self.catalog["edges"]:
+            states, _ = self.atlas.trace(edge)
+            with self.subTest(edge=edge["id"]):
+                for state in states:
+                    p = state.alexander()
+                    value = sum((-1)**i * int(p[i].stringValue()) for i in range(p.degree()+1))
+                    self.assertEqual(knot_determinant(state), abs(value))
+                self.assertEqual(distance_bounds(states[0], states[-1], 1)["lower"], 1)
+        a, b = braid_diagram(2,[1]*3), braid_diagram(2,[1]*5)
+        with self.assertRaisesRegex(Invalid, "zero-switch"):
+            distance_bounds(a, b, 0)
+        with self.assertRaisesRegex(Invalid, "number of crossing changes"):
+            distance_bounds(a, a, -1)
 
 
 if __name__ == "__main__":

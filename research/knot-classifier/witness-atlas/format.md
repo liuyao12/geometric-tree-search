@@ -1,6 +1,6 @@
 # Contributing a knot witness
 
-A contribution is a JSON object containing `kind`, `start`, `moves` and `credit`. The optional `source` is an HTTPS reference. Supply an optional `target` to have the checker compare that diagram with the endpoint it computes.
+A contribution is a JSON object containing `kind`, `start`, `moves` and `credit`. The optional `source` is an HTTPS reference. Knot-to-knot paths require a `target`; other records can optionally supply one. The checker compares that diagram with the endpoint it computes.
 
 Use `"proof"` for a sequence ending in a single crossing-free circle. Its number of crossing changes gives an upper bound for its starting knot. Use `"edge"` for a sequence containing exactly one crossing change. An edge may also include Reidemeister moves before and after that switch. An edge ending at an unnamed diagram can be published and reused.
 
@@ -27,6 +27,28 @@ This example has identifier `edge-834c0d2531b40c3086de379efafcd6edbc615c9aef1b9d
 - A signed oriented diagram can be supplied as `{"signs":[1], "visits":[1,-1]}`. Here the two arrays describe one positive curl. The signs follow crossing-label order. The oriented traversal uses the positive one-based label for an overpass and the negative label for an underpass. Every overpass and underpass must appear exactly once. The verifier checks planarity. The exact verified endpoint of every edge is also exported in this format.
 
 A reusable edge requires exactly the same crossing labels, crossing signs, strand order and orientation at the join. The starting point of the traversal around the oriented circle is immaterial. The checker derives a SHA-256 ID from the source and the expanded move sequence. Source drawings and checked endpoints have separate IDs. A named target must match the registered drawing after any intervening Reidemeister moves.
+
+## Paths between two knots
+
+Use `"kind": "path"` and supply both `start` and `target`. The checker verifies the moves against the starting diagram and matches the final labelled diagram to the specified target. An empty path is permitted when the endpoint diagrams already match. A path containing only Reidemeister moves proves equivalence. Existing `"edge"` records can be cited within a path.
+
+The following path goes from the cinquefoil to the trefoil. It switches the first crossing and removes the resulting bigon. Its cost is one crossing change.
+
+```json
+{
+  "kind": "path",
+  "start": {"strands": 2, "braid": [1, 1, 1, 1, 1]},
+  "target": {"strands": 2, "braid": [1, 1, 1]},
+  "moves": [["switch", 0], ["r2", 0]],
+  "credit": "Geometric Tree Search project"
+}
+```
+
+The **Gordian distance** $d_G(K,J)$ is the minimum number of crossing changes over all paths between the two knot types, with ambient isotopies free. A path with $s$ switches certifies $d_G(K,J)\le s$. The knot determinant $\lvert\Delta_K(-1)\rvert$ is invariant under isotopy. Different endpoint determinants certify $d_G(K,J)\ge 1$. In the example the determinants are $5$ and $3$, so $d_G=1$. Equal determinants alone leave equivalence unresolved. The checker reports the lower and upper bounds separately in `distance`; its determinant values are decimal strings so readers can retain the full integer precision. [Knot determinant](https://knotinfo.org/linkinfo/descriptions/determinant.html) · [Definition of Gordian distance](https://people.maths.ox.ac.uk/lackenby/unknotting.pdf)
+
+Knot equivalence permits arbitrary Reidemeister moves, including moves that increase diagram size. Two different diagram IDs can therefore describe the same knot. Coward and Lackenby give a complete finite algorithm for deciding equivalence of classical links. The determinant check is a fast way to certify individual cases. [Coward and Lackenby, *An upper bound on Reidemeister moves*](https://arxiv.org/abs/1104.1882)
+
+The atlas uses the absolute value of a cofactor of the Fox colouring matrix. Label each arc by its initial undercrossing. For each crossing with overpassing colour $o$ and incident underpassing colours $a,b$, add the equation $2o-a-b=0$, combining coefficients when an arc repeats. Delete the last row and column and take the absolute integer determinant. A crossing-free circle has determinant $1$. The regression checks compare this calculation with the Alexander polynomial. [Fox colouring matrices and their relation to the Alexander polynomial](https://doi.org/10.1007/s10623-025-01615-x)
 
 ## Elementary moves
 

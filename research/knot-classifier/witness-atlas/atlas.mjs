@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const registry = "https://raw.githubusercontent.com/liuyao12/geometric-tree-search/witness-registry/";
 const issueURL = "https://github.com/liuyao12/geometric-tree-search/issues/new";
 const records = new Map(), community = new Map();
-let catalogue, drawings, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
+let catalogue, drawings, distances, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
 let registryStatus = "", lastFrame = null, points = [], transition, savedEditor = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const short = id => id.slice(0, 13);
@@ -13,7 +13,8 @@ const seedProofs = id => catalogue.proofs.filter(p => p.start === id);
 const formula = (q) => "\\(W(3," + q + ")\\)";
 const sourceName = start => typeof start === "string" ?
   (start.startsWith("after:") ? "Endpoint of " + short(start.slice(6)) : start) :
-  (start?.braid ? "Closed braid on " + start.strands + " strands" : "Signed planar diagram");
+  (start?.braid ? "Closed braid on " + start.strands + " strands (" + start.braid.length + " crossings)" : "Signed planar diagram");
+const kindNames = {edge:"Reusable crossing", proof:"Unknotting proof", path:"Knot-to-knot path"};
 let mathQueue = Promise.resolve();
 function typeset(element) {
   if (window.MathJax?.typesetPromise) {
@@ -40,7 +41,7 @@ function rawRecord(record) {
     .filter(k => Object.hasOwn(record,k)).map(k => [k,record[k]]));
 }
 function registryFile(dir, id) {
-  if (!/^(edge|proof)-[0-9a-f]{64}$/.test(id)) throw Error("Invalid record identifier.");
+  if (!/^(edge|proof|path)-[0-9a-f]{64}$/.test(id)) throw Error("Invalid record identifier.");
   return registry + dir + "/" + id + ".json";
 }
 async function getRecord(id) {
@@ -95,7 +96,8 @@ function update(animate = false) {
   $("prev").disabled = !step; $("next").disabled = step >= n;
   $("step-name").textContent = moveName(moves[step-1]);
   $("step-hint").textContent = step < n ? "Next move: " + moveName(moves[step]) + "." :
-    selected.kind === "proof" ? "Endpoint: one crossing-free circle." : "Endpoint: this labelled diagram can start another certificate.";
+    {proof:"Endpoint: one crossing-free circle.", path:"The final diagram matches the specified target.",
+      edge:"Endpoint: this labelled diagram can start another certificate."}[selected.kind];
   const list = $("move-list");
   list.querySelector("[aria-current]")?.removeAttribute("aria-current");
   list.children[step-1]?.firstChild.setAttribute("aria-current","step");
@@ -123,6 +125,21 @@ function buildSidebar() {
   $("start").replaceChildren(...catalogue.knots.map(k=>option(k.id,k.q+" repeats"+(k.alias?" · "+k.alias:""))));
   $("seed-count").textContent = catalogue.proofs.length+" proofs on "+catalogue.knots.length+" knots";
 }
+function showDistanceCatalogue() {
+  const counts = Object.values(distances.knots);
+  const exact = Object.values(distances.edges).filter(d => d.lower === 1 && d.upper === 1).length;
+  const pairs = counts.length * (counts.length - 1) / 2;
+  const explanation = new Set(counts).size === counts.length
+    ? "The " + counts.length + " catalogue knots have different determinants, distinguishing all " + pairs + " pairs. " : "";
+  $("seed-distances").textContent = explanation + "For " + exact + " reusable crossing records the endpoint determinants differ. The switch therefore realizes the exact distance of one.";
+  const list = $("knot-determinants");
+  list.replaceChildren(...catalogue.knots.map(k =>
+    element("li", "\\(\\det W(3," + k.q + ")=" + distances.knots[k.id] + "\\)")));
+  typeset(list);
+  const example = distances.example.record;
+  const watch = $("watch-pair");
+  watch.href = "?record=" + encodeURIComponent(example.id) + "#catalogue";
+}
 function populateSelector() {
   for (const b of $("knots").children) b.setAttribute("aria-pressed",String(b.dataset.knot === knot?.id));
   const sel = $("witness"); sel.replaceChildren();
@@ -131,25 +148,42 @@ function populateSelector() {
     $("start").value = knot.id;
     $("site").max = 2*knot.q-1;
   }
-  if (![...sel.options].some(o => o.value === selected.id)) sel.add(option(selected.id,selected.kind==="edge"?"Single crossing":"Community proof"));
+  if (![...sel.options].some(o => o.value === selected.id)) sel.add(option(selected.id,kindNames[selected.kind]));
   sel.value = selected.id; sel.disabled = sel.options.length<2;
 }
 function recordCaption() {
-  $("record-type").textContent = selected.kind==="edge"?"Reusable crossing":community.has(selected.id)?"Community proof":"Unknotting proof";
-  $("current-knot").textContent = knot ? formula(knot.q) : sourceName(selected.start); typeset($("current-knot"));
+  $("record-type").textContent = kindNames[selected.kind];
+  const start = knot ? formula(knot.q) : sourceName(selected.start);
+  let heading = start;
+  if (selected.kind === "path") {
+    const target = knotFor(selected.target);
+    heading = selected.id === distances.example.record.id ? "Cinquefoil to trefoil" :
+      start + " to " + (target ? formula(target.q) : sourceName(selected.target));
+  }
+  $("current-knot").textContent = heading; typeset($("current-knot"));
   if (knot && selected.kind === "proof" && !community.has(selected.id)) {
     const upper = Math.min(...seedProofs(knot.id).map(p=>p.switches));
     const bounds = upper === knot.lower ? "\\(u="+upper+"\\)" : "\\("+knot.lower+"\\leq u\\leq "+upper+"\\)";
     $("bound").replaceChildren(document.createTextNode(selected.switches+" crossing changes in this witness. Ordinary unknotting number: "+bounds+". "));
     const a=element("a","Proof of the bounds"); a.href=knot.lower_source; $("bound").append(a); typeset($("bound"));
+  } else if (selected.distance || distances.edges[selected.id]) {
+    const d = selected.distance || distances.edges[selected.id];
+    const exact = d.lower === d.upper;
+    const value = exact ? "d_G=" + d.upper : d.lower + "\\leq d_G\\leq " + d.upper;
+    $("bound").textContent = (exact ? "Exact Gordian distance " : "Certified bounds ") + "\\(" + value + "\\). " +
+      "The endpoint determinants are \\(" + d.source_determinant + "\\) and \\(" + d.target_determinant + "\\). " +
+      "The replay uses " + selected.switches + (selected.switches === 1 ? " crossing change." : " crossing changes.");
+    typeset($("bound"));
   } else {
     $("bound").textContent = selected.switches+" crossing change"+(selected.switches===1?"":"s")+
       (selected.kind==="edge"?" between checked diagrams.":" to the unknot.");
   }
   $("credit").textContent = "Credit: "+selected.credit;
-  $("endpoint-section").hidden=selected.kind!=="edge";
-  $("endpoint-data").textContent=selected.kind==="edge"?JSON.stringify({use:["use",selected.id],
-    continue_from:"after:"+selected.id,endpoint:selected.target_diagram},null,2):"";
+  $("endpoint-section").hidden = selected.kind === "proof";
+  $("endpoint-title").textContent = selected.kind === "edge" ? "Exact endpoint and crossing reference" : "Starting diagram and checked target";
+  const endpoint = selected.kind === "edge" ? {use:["use",selected.id], continue_from:"after:"+selected.id, endpoint:selected.target_diagram}
+    : {start:selected.start, target:selected.target, endpoint:selected.target_diagram};
+  $("endpoint-data").textContent = JSON.stringify(endpoint,null,2);
   if (typeof selected.source==="string" && /^https?:\/\//i.test(selected.source)) {
     const a=element("a","Source");a.href=selected.source;$("credit").append(" · ",a);
   }
@@ -163,13 +197,13 @@ function recordCaption() {
   }
   if (selected.kind === "edge") {
     const uses=catalogue.proofs.filter(p=>p.dependencies.includes(selected.id)).length+
-      [...community.values()].filter(r=>r.kind==="proof" && r.dependencies?.includes(selected.id)).length;
-    links.append(document.createTextNode("Referenced by "+uses+" catalogue proof"+(uses===1?"":"s")+". ID: "+selected.id));
+      [...community.values()].filter(r=>r.dependencies?.includes(selected.id)).length;
+    links.append(document.createTextNode("Referenced by "+uses+" catalogue witness"+(uses===1?"":"es")+". ID: "+selected.id));
   }
   $("use-record").textContent = selected.kind==="edge"?"Reuse this crossing":"Use in a contribution";
-  $("save-record").textContent = selected.kind==="edge"?"Download crossing":"Download proof";
+  $("save-record").textContent = {edge:"Download crossing", proof:"Download proof", path:"Download path"}[selected.kind];
   $("continue-edge").disabled=selected.kind!=="edge";
-  $("make-proof").disabled=selected.kind!=="proof";
+  $("make-proof").disabled = selected.kind === "edge";
 }
 async function selectRecord(id, initial = 0) {
   const serial=++loadSerial;stop();showError("");
@@ -177,6 +211,7 @@ async function selectRecord(id, initial = 0) {
     const r=await getRecord(id), sequence=await expand(r.moves);
     let visual=null;
     if (drawings.paths[id]) visual={frames:drawings.paths[id],drawings:drawings.drawings};
+    else if (id === distances.example.record.id) visual = distances.example.movie;
     else if (community.get(id)?.movie) {
       try {visual=await json(registryFile("movies",id));} catch {visual=null;}
     }
@@ -200,7 +235,8 @@ function renderLibrary() {
   if (!list.length && mode!=="local") box.textContent="No matching contributions in the loaded register.";
   for (const record of list) {
     const label=mode==="local"?"Crossing "+record.moves[0][1] :
-      (record.kind==="edge"?"Crossing":"Proof")+" · "+(record.start_name||sourceName(record.start))+" · "+record.credit;
+      kindNames[record.kind]+" · "+(record.start_name||sourceName(record.start))+
+      (record.kind === "path" && record.target_name ? " to " + record.target_name : "")+" · "+record.credit;
     box.append(action(label,async()=>{await selectRecord(record.id);$("catalogue").scrollIntoView();}));
   }
 }
@@ -231,12 +267,18 @@ function reuse() {
     const sample=catalogue.proofs.find(p=>p.dependencies.includes(selected.id));
     if(sample) edit(draft("proof",sample.start,sample.moves));
     else edit(draft("proof",selected.start,[["use",selected.id]]));
-  } else edit(draft("proof",selected.start,selected.moves));
+  } else {
+    const value = draft(selected.kind, selected.start, selected.moves);
+    if (Object.hasOwn(selected,"target")) value.target = selected.target;
+    edit(value);
+  }
 }
 function payload() {
   const v=JSON.parse($("payload").value);
-  if(!v || typeof v!=="object" || !["proof","edge"].includes(v.kind) || !v.start ||
-      !Array.isArray(v.moves) || !v.moves.length) throw Error("Supply a proof or edge with a starting diagram and at least one move.");
+  if(!v || typeof v!=="object" || !Object.hasOwn(kindNames,v.kind) || !v.start || !Array.isArray(v.moves))
+    throw Error("Supply a record kind, a starting diagram and a list of moves.");
+  if(v.kind === "path" && !v.target) throw Error("Specify the target diagram for this path.");
+  if(v.kind !== "path" && !v.moves.length) throw Error("This kind of witness requires at least one move.");
   v.credit=$("by").value.trim() || v.credit;
   if(typeof v.credit!=="string" || !v.credit.trim())throw Error("Add a contributor credit first.");
   if(new TextEncoder().encode(JSON.stringify(v,null,2)).length>60000)throw Error("The issue intake accepts up to 60,000 bytes of JSON.");
@@ -247,7 +289,9 @@ function prepare() {
   const a=$("issue-link");a.hidden=true;
   try {
     const body=payload(), data=JSON.parse(body), url=new URL(issueURL);
-    url.searchParams.set("title","Knot witness: "+(data.kind==="edge"?"crossing change":"unknotting proof")+" · "+sourceName(data.start));
+    let title = "Knot witness: " + kindNames[data.kind] + " · " + sourceName(data.start);
+    if (data.kind === "path") title += " to " + sourceName(data.target);
+    url.searchParams.set("title",title);
     const withBody=new URL(url);withBody.searchParams.set("body",body);
     if(withBody.href.length<=7500) {
       a.href=withBody.href;notice("Your JSON is ready. Open the prefilled issue, then choose Create on GitHub.");
@@ -280,6 +324,10 @@ $("make-edge").onclick=()=>{
 };
 $("continue-edge").onclick=()=>{if(selected?.kind==="edge")edit(draft("proof","after:"+selected.id,[]));};
 $("make-braid").onclick=()=>edit(draft("edge",{strands:2,braid:[1,1,1]},[["switch",0]]));
+$("make-path").onclick=()=>{
+  const {start,target,moves} = distances.example.record;
+  edit({...draft("path",start,moves),target});
+};
 $("send").onclick=prepare;
 for(const field of [$("payload"),$("by")])field.addEventListener("input",()=>{$("issue-link").hidden=true;notice("");});
 $("copy").onclick=async()=>{
@@ -296,9 +344,9 @@ $("drawing").onclick=e=>{
 new ResizeObserver(()=>{if(selected)paint();}).observe($("stage"));
 async function init(){
   const params=new URLSearchParams(location.search),id=params.get("record");
-  [catalogue,drawings]=await Promise.all([json("catalog.json"),json("frames.json")]);
-  for(const r of [...catalogue.proofs,...catalogue.edges])records.set(r.id,r);
-  buildSidebar();
+  [catalogue,drawings,distances]=await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json")]);
+  for(const r of [...catalogue.proofs,...catalogue.edges,distances.example.record])records.set(r.id,r);
+  buildSidebar();showDistanceCatalogue();
   const target=id||seedProofs("W3-7")[0].id;
   if(records.has(target)){await selectRecord(target,Number(params.get("step")));await refresh();}
   else {await refresh();await selectRecord(target,Number(params.get("step")));}
