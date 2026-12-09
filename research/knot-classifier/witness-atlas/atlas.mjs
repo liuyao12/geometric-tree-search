@@ -7,7 +7,7 @@ const issueURL = "https://github.com/liuyao12/geometric-tree-search/issues/new";
 const records = new Map(), community = new Map(), curatedMovies = new Map();
 const fourSwitchTargets = new Map();
 const deltaEdgeId = "edge-81b5f9ce126219e08d1598331f337a604e65d539730ca0b6bb81044c202bf03f";
-let catalogue, drawings, distances, moonPath, bridgeControl, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
+let catalogue, drawings, distances, moonPath, bridgeControl, familyPath, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
 let registryStatus = "", points = [], animationFrame = 0, savedEditor = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const short = id => id.slice(0, 13);
@@ -209,6 +209,7 @@ function recordCaption() {
       start + " to " + (target ? formula(target.q) : sourceName(selected.target));
     if (selected.id === moonPath.record.id) heading = "\\(4_1 \\mathbin{\\#} 4_1\\) to \\(8_{16}\\)";
     if (selected.id === bridgeControl.record.id) heading = "\\(8_{18}\\) to the figure-eight";
+    if (selected.id === familyPath.record.id) heading = "\\(8_{18}\\) to \\(10_{17}\\) through the unknot";
     if (fourSwitchTargets.has(selected.id)) {
       const path = fourSwitchTargets.get(selected.id);
       heading = "\\(8_{18}\\) to \\(8_{" + path.namedTarget.split("_")[1] + "}\\)";
@@ -229,7 +230,13 @@ function recordCaption() {
         "\\). Every switch is on an eight-crossing drawing. "
       : "All four switches occur on the same fifteen-crossing drawing. Four is optimal among single drawings with at most sixteen crossings. ");
     const proof = element("a", throughUnknot ? "Lower bound and census for separate drawings" : "Lower bound and single-drawing census");
-    proof.href = "../learned-reidemeister/moon-table.html#" + (throughUnknot ? "three-drawings" : "sixteen");
+    proof.href = "../learned-reidemeister/moon-table.html#" + (throughUnknot ? "independent-fifteen" : "sixteen");
+    $("bound").append(proof);
+    typeset($("bound"));
+  } else if (selected.id === familyPath.record.id) {
+    $("bound").textContent = "Exact Gordian distance \\(d_G=3\\). The first two switches use a stored unknotting proof. An unmarked GCTS search supplied the last switch. ";
+    const proof = element("a","Family and lower-bound proof");
+    proof.href = "../learned-reidemeister/moon-table.html#rational-family";
     $("bound").append(proof);
     typeset($("bound"));
   } else if (selected.id === bridgeControl.record.id) {
@@ -429,11 +436,11 @@ reducedMotion.addEventListener("change",()=>{if(selected)paint();});
 async function init(){
   const params=new URLSearchParams(location.search),id=params.get("record");
   let targets, viaUnknot;
-  [catalogue,drawings,distances,moonPath,bridgeControl,targets,viaUnknot] = await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json"),json("moon-path.json"),
-    json("../learned-reidemeister/moon-bridge-new-control.json"),json("moon-four-paths.json"),json("moon-eight-paths.json")]);
+  [catalogue,drawings,distances,moonPath,bridgeControl,targets,viaUnknot,familyPath] = await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json"),json("moon-path.json"),
+    json("../learned-reidemeister/moon-bridge-new-control.json"),json("moon-four-paths.json"),json("moon-eight-paths.json"),json("moon-family-path.json")]);
   for (const path of [...targets,...viaUnknot]) fourSwitchTargets.set(path.record.id,path);
   for(const r of [...catalogue.proofs,...catalogue.edges])records.set(r.id,r);
-  for(const {record,movie:frames} of [distances.example,moonPath,bridgeControl,...targets,...viaUnknot]) {
+  for(const {record,movie:frames} of [distances.example,moonPath,bridgeControl,...targets,...viaUnknot,familyPath]) {
     records.set(record.id,record);
     curatedMovies.set(record.id,frames);
   }

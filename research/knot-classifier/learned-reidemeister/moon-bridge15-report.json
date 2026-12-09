@@ -1,0 +1,426 @@
+{
+  "projectionFamily": "Three independently chosen signed switch diagrams, arbitrary ambient isotopy between changes. Reduced prime and composite one-component plane projections, including signed resolutions that represent the unknot or composite knots.",
+  "primeProjectionsThrough15": 1079262,
+  "primeProjectionsAt15": 864590,
+  "totalPrimeSignings": 31444658968,
+  "totalUndirectedPrimeSwitches": 234100745612,
+  "primeFingerprintEdges": 5699029,
+  "mixedFingerprintEdges": 5812186,
+  "compositeFingerprintEdges": 173558,
+  "sourceNeighbourCounts": {
+    "8_18": 834,
+    "8_3": 2007,
+    "8_12": 4219
+  },
+  "demandedFingerprintEdges": 5609,
+  "sourceDemandedEdges": [
+    5603,
+    304
+  ],
+  "oldCachedDemands": 1245,
+  "newFingerprintEdgeDemands": 4364,
+  "eligibleSwitchesAt15AfterDisjointBigonReduction": 186257532,
+  "candidatePrimePairsAt15SummedOverBatches": 112529128,
+  "pairsAt15EliminatedBySimultaneousRedraw": 107656512,
+  "totalRetainedPrimeExactClasses": 7751,
+  "totalCompositeExactClasses": 316,
+  "outcomes": {
+    "8_3": {
+      "fingerprintRoutes": 594,
+      "exactPolynomialRoutes": 68,
+      "exactPolynomialAndFiveCoverRoutes": 0,
+      "concreteCompatibleClasses": 0
+    },
+    "8_12": {
+      "fingerprintRoutes": 3814,
+      "exactPolynomialRoutes": 286,
+      "exactPolynomialAndFiveCoverRoutes": 0,
+      "concreteCompatibleClasses": 0
+    }
+  },
+  "signedClassReplay": {
+    "originalPrimeSwitchesChecked": 7751,
+    "minimumSizeCounts": {
+      "6": 2,
+      "8": 3,
+      "9": 9,
+      "10": 24,
+      "11": 80,
+      "12": 181,
+      "13": 534,
+      "14": 1764,
+      "15": 5154
+    }
+  },
+  "allMarkedGCTS": {
+    "8_3": {
+      "otherTargetOnly": {
+        "counts": {
+          "freshTotal": 490,
+          "oldTotal": 104,
+          "oldRemoved": 32,
+          "freshRemoved": 12
+        },
+        "matchingReasons": {
+          "polynomial": 40,
+          "degreeFive": 4
+        },
+        "unmarkedLeaves": 594,
+        "markedLeaves": 550
+      },
+      "allFourteenCrossingTargets": {
+        "counts": {
+          "freshTotal": 490,
+          "oldTotal": 104,
+          "oldRemoved": 104,
+          "freshRemoved": 64
+        },
+        "matchingReasons": {
+          "polynomial": 150,
+          "degreeFive": 18
+        },
+        "unmarkedLeaves": 594,
+        "markedLeaves": 426
+      }
+    },
+    "8_12": {
+      "otherTargetOnly": {
+        "counts": {
+          "freshTotal": 3058,
+          "oldTotal": 756,
+          "oldRemoved": 44,
+          "freshRemoved": 9
+        },
+        "matchingReasons": {
+          "polynomial": 51,
+          "degreeFive": 2
+        },
+        "unmarkedLeaves": 3814,
+        "markedLeaves": 3761
+      },
+      "allFourteenCrossingTargets": {
+        "counts": {
+          "freshTotal": 3058,
+          "freshRemoved": 333,
+          "oldTotal": 756,
+          "oldRemoved": 756
+        },
+        "matchingReasons": {
+          "polynomial": 933,
+          "degreeFive": 156
+        },
+        "unmarkedLeaves": 3814,
+        "markedLeaves": 2725
+      }
+    }
+  },
+  "representativeGCTS": {
+    "8_3": {
+      "counts": {
+        "tried": 594,
+        "differentFiveSheetedCovers": 58,
+        "differentPolynomial": 536
+      },
+      "witnesses": []
+    },
+    "8_12": {
+      "counts": {
+        "tried": 3814,
+        "differentPolynomial": 3586,
+        "differentFiveSheetedCovers": 228
+      },
+      "witnesses": []
+    }
+  },
+  "geometricMarks": {
+    "8_3": {
+      "otherTargetOnly": {
+        "counts": {
+          "freshTotal": 490,
+          "oldTotal": 104,
+          "oldRemoved": 33,
+          "freshRemoved": 24
+        },
+        "matchingReasons": {
+          "polynomial": 53,
+          "degreeFive": 4
+        },
+        "unmarkedLeaves": 594,
+        "markedLeaves": 537
+      },
+      "allFourteenCrossingTargets": {
+        "counts": {
+          "freshTotal": 490,
+          "oldTotal": 104,
+          "oldRemoved": 104,
+          "freshRemoved": 84
+        },
+        "matchingReasons": {
+          "polynomial": 164,
+          "degreeFive": 24
+        },
+        "unmarkedLeaves": 594,
+        "markedLeaves": 406
+      }
+    },
+    "8_12": {
+      "otherTargetOnly": {
+        "counts": {
+          "freshTotal": 3058,
+          "oldTotal": 756,
+          "oldRemoved": 46,
+          "freshRemoved": 15
+        },
+        "matchingReasons": {
+          "polynomial": 59,
+          "degreeFive": 2
+        },
+        "unmarkedLeaves": 3814,
+        "markedLeaves": 3753
+      },
+      "allFourteenCrossingTargets": {
+        "counts": {
+          "freshTotal": 3058,
+          "freshRemoved": 443,
+          "oldTotal": 756,
+          "oldRemoved": 756
+        },
+        "matchingReasons": {
+          "polynomial": 1027,
+          "degreeFive": 172
+        },
+        "unmarkedLeaves": 3814,
+        "markedLeaves": 2615
+      }
+    }
+  },
+  "markLibrary": {
+    "uniqueMarks": 1034,
+    "verified": true
+  },
+  "backtrackOnly": {
+    "8_3": {
+      "otherTargetOnly": {
+        "counts": {
+          "freshTotal": 490,
+          "oldTotal": 104,
+          "oldRemoved": 31,
+          "freshRemoved": 24
+        },
+        "matchingReasons": {
+          "polynomial": 53,
+          "degreeFive": 2
+        },
+        "unmarkedLeaves": 594,
+        "markedLeaves": 539
+      },
+      "allFourteenCrossingTargets": {
+        "counts": {
+          "freshTotal": 490,
+          "oldTotal": 104,
+          "oldRemoved": 104,
+          "freshRemoved": 74
+        },
+        "matchingReasons": {
+          "polynomial": 164,
+          "degreeFive": 14
+        },
+        "unmarkedLeaves": 594,
+        "markedLeaves": 416
+      }
+    },
+    "8_12": {
+      "otherTargetOnly": {
+        "counts": {
+          "freshTotal": 3058,
+          "oldTotal": 756,
+          "oldRemoved": 44,
+          "freshRemoved": 15
+        },
+        "matchingReasons": {
+          "polynomial": 59
+        },
+        "unmarkedLeaves": 3814,
+        "markedLeaves": 3755
+      },
+      "allFourteenCrossingTargets": {
+        "counts": {
+          "freshTotal": 3058,
+          "freshRemoved": 336,
+          "oldTotal": 756,
+          "oldRemoved": 756
+        },
+        "matchingReasons": {
+          "polynomial": 994,
+          "degreeFive": 98
+        },
+        "unmarkedLeaves": 3814,
+        "markedLeaves": 2722
+      }
+    }
+  },
+  "backtrackOnlyFreshTiming": {
+    "unmarked": {
+      "leaves": 3548,
+      "cpuSeconds": 4.731053,
+      "elapsedSeconds": 5.294686332999845,
+      "evaluatedPolynomialDiagrams": 5592,
+      "evaluatedCoverDiagrams": 475
+    },
+    "decreasing": {
+      "leaves": 3255,
+      "cpuSeconds": 4.478587999999999,
+      "elapsedSeconds": 4.883281041998998,
+      "evaluatedPolynomialDiagrams": 5264,
+      "evaluatedCoverDiagrams": 473
+    },
+    "geometric": {
+      "leaves": 3138,
+      "cpuSeconds": 4.588607,
+      "elapsedSeconds": 5.080525708995992,
+      "evaluatedPolynomialDiagrams": 5142,
+      "evaluatedCoverDiagrams": 458
+    }
+  },
+  "backtrackOnlyCrossTargetTiming": {
+    "unmarked": {
+      "leaves": 3548,
+      "cpuSeconds": 4.690068000000001,
+      "elapsedSeconds": 4.831692583000404,
+      "evaluatedPolynomialDiagrams": 5592,
+      "evaluatedCoverDiagrams": 475
+    },
+    "decreasing": {
+      "leaves": 3527,
+      "cpuSeconds": 4.622296,
+      "elapsedSeconds": 4.840584667006624,
+      "evaluatedPolynomialDiagrams": 5571,
+      "evaluatedCoverDiagrams": 473
+    },
+    "geometric": {
+      "leaves": 3509,
+      "cpuSeconds": 4.709554,
+      "elapsedSeconds": 4.910099208995234,
+      "evaluatedPolynomialDiagrams": 5557,
+      "evaluatedCoverDiagrams": 473
+    }
+  },
+  "totalTiming": {
+    "unmarked": {
+      "leaves": 4408,
+      "cpuSeconds": 5.405788,
+      "elapsedSeconds": 5.553249250006047,
+      "evaluatedPolynomialDiagrams": 6811,
+      "evaluatedCoverDiagrams": 636
+    },
+    "decreasing": {
+      "leaves": 3151,
+      "cpuSeconds": 4.516163,
+      "elapsedSeconds": 4.702719709006487,
+      "evaluatedPolynomialDiagrams": 5182,
+      "evaluatedCoverDiagrams": 473
+    },
+    "geometric": {
+      "leaves": 3021,
+      "cpuSeconds": 4.59036,
+      "elapsedSeconds": 4.712401958997361,
+      "evaluatedPolynomialDiagrams": 5044,
+      "evaluatedCoverDiagrams": 457
+    }
+  },
+  "freshTiming": {
+    "unmarked": {
+      "leaves": 3548,
+      "cpuSeconds": 4.72232,
+      "elapsedSeconds": 5.129629375005607,
+      "evaluatedPolynomialDiagrams": 5592,
+      "evaluatedCoverDiagrams": 475
+    },
+    "decreasing": {
+      "leaves": 3151,
+      "cpuSeconds": 4.342895,
+      "elapsedSeconds": 4.711658832995454,
+      "evaluatedPolynomialDiagrams": 5182,
+      "evaluatedCoverDiagrams": 473
+    },
+    "geometric": {
+      "leaves": 3021,
+      "cpuSeconds": 4.561777,
+      "elapsedSeconds": 4.992784208006924,
+      "evaluatedPolynomialDiagrams": 5044,
+      "evaluatedCoverDiagrams": 457
+    }
+  },
+  "crossTargetFreshTiming": {
+    "unmarked": {
+      "leaves": 3548,
+      "cpuSeconds": 4.492803,
+      "elapsedSeconds": 5.037842332996661,
+      "evaluatedPolynomialDiagrams": 5592,
+      "evaluatedCoverDiagrams": 475
+    },
+    "decreasing": {
+      "leaves": 3527,
+      "cpuSeconds": 4.599456,
+      "elapsedSeconds": 5.266879999995581,
+      "evaluatedPolynomialDiagrams": 5571,
+      "evaluatedCoverDiagrams": 473
+    },
+    "geometric": {
+      "leaves": 3509,
+      "cpuSeconds": 4.583486,
+      "elapsedSeconds": 5.323137582992786,
+      "evaluatedPolynomialDiagrams": 5557,
+      "evaluatedCoverDiagrams": 473
+    }
+  },
+  "gaussRedrawAudit": {
+    "sampledSwitches": 78872,
+    "verifiedLowerings": 77750,
+    "verifiedNonemptyRIIISequences": 5911
+  },
+  "oppositeSignBigonChecks": 11247234,
+  "controls": {
+    "prime": {
+      "source": [
+        15
+      ],
+      "target": [
+        9
+      ],
+      "routesAt14": 0,
+      "routesAt15": 2,
+      "signatureDifference": 6,
+      "visited": 1
+    },
+    "composite": {
+      "source": [
+        3,
+        5,
+        7
+      ],
+      "target": [
+        3,
+        5
+      ],
+      "routesAt14": 0,
+      "routesAt15": 16,
+      "signatureDifference": 6,
+      "visited": 7
+    }
+  },
+  "cap14BigonReductionRegression": {
+    "unreducedUnionClasses": 1521,
+    "reducedUnionClasses": 1521,
+    "missingClasses": 0,
+    "extraneousClasses": 0,
+    "minimumMismatches": 0
+  },
+  "cap14TriangleReductionRegression": {
+    "unreducedUnionClasses": 1521,
+    "reducedUnionClasses": 1521,
+    "missingClasses": 0,
+    "extraneousClasses": 0,
+    "minimumMismatches": 0
+  }
+}

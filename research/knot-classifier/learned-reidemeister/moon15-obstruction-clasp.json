@@ -1,0 +1,144 @@
+{
+  "source": "8_18",
+  "sourceAtlasSeed": "W3-4-01",
+  "sourceUnknottingSigns": [
+    1,
+    -1
+  ],
+  "concordanceJoin": "The crossing-free unknot is smoothly concordant to either hand of the ribbon knot 6_1.",
+  "ribbonReference": "Owens and Swenton, An algorithm to find ribbon disks for alternating knots, Figure 1, https://www.maths.gla.ac.uk/~bowens/papers/ribbonalg.pdf",
+  "linkingCertificate": {
+    "sourceThreePrimarySelfLinkNumeratorsOverThree": [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2
+    ],
+    "actualThreePrimaryGramDeterminantMod3": 1,
+    "mixedTwoPointTests": [
+      {
+        "target": "8_3",
+        "determinant": 765,
+        "putativeMixedBinaryDeterminant": -85,
+        "putativeThreePrimaryGramDeterminantMod3": 2
+      },
+      {
+        "target": "8_12",
+        "determinant": 1305,
+        "putativeMixedBinaryDeterminant": -145,
+        "putativeThreePrimaryGramDeterminantMod3": 2
+      }
+    ]
+  },
+  "mixedLower": "The boundary linking form has no nonzero isotropic subgroup: its 3-primary plane is anisotropic and its other primary parts have prime order. The discriminant group of an immersed-disk filling therefore equals the full boundary group. With two opposite signs the half-integer surgery matrix reduces at 3 to a binary A=3C of determinant -det(K). The unit determinant of C is nonsquare mod 3, giving a split linking plane, which is impossible.",
+  "sameSignLower": "A same-sign immersed disk would make the knot H-slice in a sum of projective planes of one sign; the target is H-slice for both signs by its signed ribbon witnesses. This would make 8_18 H-slice in that sign as well, contrary to Brod's Theorem A and amphichirality.",
+  "references": [
+    "Owens and Strle, Proposition 2.1 and Theorem 2.2, https://arxiv.org/abs/1311.6702",
+    "Owens and Strle, Definite manifolds bounded by rational homology three spheres, section 2, https://www.maths.gla.ac.uk/~bowens/papers/mac.pdf",
+    "Brod, Rationally slice knots that are not biprojectively H-slice, Theorem A, https://arxiv.org/abs/2610.41996"
+  ],
+  "conclusion": "Each pair has smooth concordance Gordian distance three. Its connected difference has smooth four-ball clasp number three, attained with either mixed sign count.",
+  "scope": "Concordance at the join is a free four-dimensional operation. The three-dimensional Gordian-distance upper bound remains four.",
+  "paths": [
+    {
+      "target": "8_3",
+      "ribbonKnot": "6_1",
+      "oldCrossingSignFromRibbonToTarget": 1,
+      "switchSite": 0,
+      "endpoints": [
+        {
+          "name": "6_1",
+          "beforeReductions": "jabcdefgcbahidgfeihtJL5jp",
+          "namedSignature": "gabcdefdcbafevvpp"
+        },
+        {
+          "name": "8_3",
+          "beforeReductions": "jabcdefgahifedcbgihRLsbp4",
+          "namedSignature": "iabcdefghdcbahgfevvfp8a"
+        }
+      ],
+      "archiveEdgeIndex": 1673,
+      "allOldCrossingSigns": [
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "target": "8_3",
+      "ribbonKnot": "m6_1",
+      "oldCrossingSignFromRibbonToTarget": -1,
+      "switchSite": 1,
+      "endpoints": [
+        {
+          "name": "m6_1",
+          "beforeReductions": "jabcdefgcbahidgfeihVqAf6W",
+          "namedSignature": "gabcdefbafedcvvdd"
+        },
+        {
+          "name": "8_3",
+          "beforeReductions": "jabcdeafghibedcihgflLwHp8",
+          "namedSignature": "iabcdefghdcbahgfevvfp8a"
+        }
+      ],
+      "archiveEdgeIndex": 3578,
+      "allOldCrossingSigns": [
+        1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "target": "8_12",
+      "ribbonKnot": "6_1",
+      "oldCrossingSignFromRibbonToTarget": 1,
+      "switchSite": 1,
+      "endpoints": [
+        {
+          "name": "6_1",
+          "beforeReductions": "jabcdecbfghigfedahixmLBNp",
+          "namedSignature": "gabcdefdcbafevvpp"
+        },
+        {
+          "name": "8_12",
+          "beforeReductions": "jabcadefgbcghifeihdtzv5tM",
+          "namedSignature": "iabcdefdghcbhgafevvfpzc"
+        }
+      ],
+      "archiveEdgeIndex": 1664,
+      "allOldCrossingSigns": [
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "target": "8_12",
+      "ribbonKnot": "m6_1",
+      "oldCrossingSignFromRibbonToTarget": -1,
+      "switchSite": 6,
+      "endpoints": [
+        {
+          "name": "8_12",
+          "beforeReductions": "jabcadefgbcghifeihdtzv5tM",
+          "namedSignature": "iabcdefdghcbhgafevvfpzc"
+        },
+        {
+          "name": "m6_1",
+          "beforeReductions": "jabcadefgedhibcihgft1sjt4",
+          "namedSignature": "gabcdefbafedcvvdd"
+        }
+      ],
+      "archiveEdgeIndex": 2891,
+      "allOldCrossingSigns": [
+        1,
+        -1,
+        -1
+      ]
+    }
+  ]
+}

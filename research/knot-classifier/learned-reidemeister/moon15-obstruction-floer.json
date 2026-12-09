@@ -1,0 +1,46 @@
+{
+  "theorem": "The full two-variable Alishahi\u2013Eftekhary invariant ell(8_18,J) is one for each target.",
+  "targets": [
+    "8_3",
+    "8_12"
+  ],
+  "reference": "Alishahi and Eftekhary, Knot Floer homology and the unknotting number, Theorem 2.2 and Definition 3.1, https://arxiv.org/abs/1810.05125",
+  "thinComplexReference": "Petkova, Cables of thin knots and bordered Heegaard Floer homology, Lemma 7, https://arxiv.org/abs/0911.2679",
+  "upper": "Between the tower summands use identity one way and multiplication by w in the other; extend both maps by zero on the squares. dh+hd=w(1-projection) on each complex. Either order of the degrees zero and one is possible.",
+  "lower": "Exponent zero would give a chain homotopy equivalence; reducing modulo (u,w) contradicts the different hat ranks.",
+  "certificate": [
+    {
+      "name": "8_18",
+      "hatRank": 45,
+      "tau": 0,
+      "unitSquares": 11,
+      "freeBigrading": [
+        0,
+        0
+      ],
+      "checkedHomotopyColumns": 45
+    },
+    {
+      "name": "8_3",
+      "hatRank": 17,
+      "tau": 0,
+      "unitSquares": 4,
+      "freeBigrading": [
+        0,
+        0
+      ],
+      "checkedHomotopyColumns": 17
+    },
+    {
+      "name": "8_12",
+      "hatRank": 29,
+      "tau": 0,
+      "unitSquares": 7,
+      "freeBigrading": [
+        0,
+        0
+      ],
+      "checkedHomotopyColumns": 29
+    }
+  ]
+}

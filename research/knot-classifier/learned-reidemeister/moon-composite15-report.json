@@ -1,0 +1,92 @@
+{
+  "compositeMinimumCrossingDistribution": {
+    "6": 9,
+    "9": 79,
+    "7": 6,
+    "8": 31,
+    "12": 2179,
+    "10": 206,
+    "11": 719,
+    "15": 130762,
+    "13": 8118,
+    "14": 31449
+  },
+  "compositeFingerprintEdges": 173558,
+  "mixedPrime14Composite15": {
+    "caps": {
+      "prime": 14,
+      "composite": 15
+    },
+    "targets": {
+      "8_3": {
+        "fingerprintRoutes": 104,
+        "exactPolynomialRoutes": 16,
+        "exactPolynomialAndFiveCoverRoutes": 0,
+        "chains": []
+      },
+      "8_12": {
+        "fingerprintRoutes": 760,
+        "exactPolynomialRoutes": 86,
+        "exactPolynomialAndFiveCoverRoutes": 0,
+        "chains": []
+      }
+    },
+    "primeAddedKeys": 2,
+    "primeAddedExactClasses": 2,
+    "compositeExactClasses": 221
+  },
+  "fullPrime15Composite15": {
+    "demandedCompositeKeys": 304,
+    "exactCompositeClasses": 316,
+    "fingerprintRoutePairs": {
+      "8_3": 594,
+      "8_12": 3814
+    },
+    "allOriginalSwitchDiagramsReplayed": 316,
+    "minimumExactClassCosts": {
+      "15": 189,
+      "14": 80,
+      "12": 14,
+      "13": 26,
+      "9": 2,
+      "11": 5
+    }
+  },
+  "independentControls": {
+    "primeEdges": 41597,
+    "primeVertices": 4543,
+    "distinctCompositeEdges": 173558,
+    "spectatorLevels": [
+      {
+        "spectators": 1,
+        "edges": 169819
+      },
+      {
+        "spectators": 2,
+        "edges": 8080
+      },
+      {
+        "spectators": 3,
+        "edges": 552
+      },
+      {
+        "spectators": 4,
+        "edges": 45
+      }
+    ],
+    "direct": {
+      "sampleRule": "One SHA-256-selected signed and relatively oriented connected sum for every factor-shadow multiset at 14 and 15; all sites per selected signing.",
+      "coverage": {
+        "15": {
+          "factorMultisets": 10294,
+          "switches": 154410
+        },
+        "14": {
+          "factorMultisets": 2364,
+          "switches": 33096
+        }
+      },
+      "orderedEdgeHash": "215baa91103d80e1f12d8d29e458009c7a0cb6fc4e23b7405810ed0a74e69d28"
+    }
+  }
+}
