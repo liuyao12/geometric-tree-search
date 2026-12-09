@@ -1,0 +1,99 @@
+{
+  "projectionClass": "prime one-component planar knot shadows at each crossing change; all signings and independent redraws between changes",
+  "fingerprintLimit": 13,
+  "exactRefinementLimit": 13,
+  "shadows": 43980,
+  "signingsPerFingerprintPass": 317156120,
+  "exactRefinementShadows": 43980,
+  "exactRefinementCandidateLegRealizations": 3976234,
+  "flankFingerprintCounts": {
+    "8_18": 122,
+    "8_3": 248,
+    "8_12": 461,
+    "4_1": 1411
+  },
+  "shadowCountsBySize": [
+    {
+      "size": 3,
+      "primeKnotShadows": 1,
+      "codeDigest": "899975d59fcdc1a7942b38d02d27fe54e0a8297560111de82da4f90bf0240ca2"
+    },
+    {
+      "size": 4,
+      "primeKnotShadows": 1,
+      "codeDigest": "b18f04537a0fc4cc7d7648ed5c0243682eaeab75b4dcf823ff37aca4423c5796"
+    },
+    {
+      "size": 5,
+      "primeKnotShadows": 2,
+      "codeDigest": "673c74ec8f7cd21e9058367416d00433bc34c82b7df2b97a64c17708d86b18c6"
+    },
+    {
+      "size": 6,
+      "primeKnotShadows": 3,
+      "codeDigest": "e549c76a28ab3cec4b827a79bb5ceeb4a501008ed233764d380c75c6dd8a85c3"
+    },
+    {
+      "size": 7,
+      "primeKnotShadows": 10,
+      "codeDigest": "f269c390198922536fa52f1bd0c67a0ca6c1bf8d687a5c0a05497aa49d6b1ab9"
+    },
+    {
+      "size": 8,
+      "primeKnotShadows": 27,
+      "codeDigest": "775787936f940fd9c3d86f605a777e110bef87e4d1ddabb2332d4792440d9cc7"
+    },
+    {
+      "size": 9,
+      "primeKnotShadows": 101,
+      "codeDigest": "1a9d1a102bde8a6b84786895ec72aeed8bcfa0720c798ee9f4cb0e385dfc9b05"
+    },
+    {
+      "size": 10,
+      "primeKnotShadows": 364,
+      "codeDigest": "f0fa506b102a59d2faa4a5bdf1a8d56fabeaf72c5318e8d98c0be8f193ea063d"
+    },
+    {
+      "size": 11,
+      "primeKnotShadows": 1610,
+      "codeDigest": "1a052cbdc4983a0f4c0d162abbd4c01a074660faf9e0e07f9ad5a747e95f9b59"
+    },
+    {
+      "size": 12,
+      "primeKnotShadows": 7202,
+      "codeDigest": "1aa3f9f6a7c84f09ce1594195ff1468e25921e27ca235f39fef3088378b06914"
+    },
+    {
+      "size": 13,
+      "primeKnotShadows": 34659,
+      "codeDigest": "bd7e5b06afb0d7b9a9afd1d54c2c7164888fd39f764ed67aa4f98065ce42ca61"
+    }
+  ],
+  "targets": {
+    "8_3": {
+      "totalQuotientRoutes": 8,
+      "representativeCheck": {
+        "tried": 8,
+        "differentPolynomial": 6,
+        "differentFiveSheetedCovers": 2
+      },
+      "fullyRefinedCompatibleClasses": 0
+    },
+    "8_12": {
+      "totalQuotientRoutes": 134,
+      "representativeCheck": {
+        "tried": 134,
+        "differentFiveSheetedCovers": 22,
+        "differentPolynomial": 112
+      },
+      "fullyRefinedCompatibleClasses": 0
+    }
+  },
+  "positiveControl": {
+    "target": "4_1",
+    "firstCertifiedAt": 2,
+    "moveCount": 21,
+    "changes": 3,
+    "atlas": "moon-bridge-new-control.json"
+  }
+}

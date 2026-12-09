@@ -1,11 +1,13 @@
 import {drawDiagram} from "./diagram.mjs";
+import {drawLocalMove, localCaption} from "./local-move.mjs";
 
 const $ = id => document.getElementById(id);
 const registry = "https://raw.githubusercontent.com/liuyao12/geometric-tree-search/witness-registry/";
 const issueURL = "https://github.com/liuyao12/geometric-tree-search/issues/new";
-const records = new Map(), community = new Map();
-let catalogue, drawings, distances, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
-let registryStatus = "", lastFrame = null, points = [], transition, savedEditor = "";
+const records = new Map(), community = new Map(), curatedMovies = new Map();
+const fourSwitchTargets = new Map();
+let catalogue, drawings, distances, moonPath, bridgeControl, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
+let registryStatus = "", points = [], animationFrame = 0, savedEditor = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const short = id => id.slice(0, 13);
 const knotFor = id => catalogue.knots.find(k => k.id === id);
@@ -74,23 +76,60 @@ function moveName(move) {
 function stop() {
   clearInterval(timer); timer = null; $("play").textContent = "Play";
 }
-function paint(animate = false) {
+function paint(previous = null) {
+  cancelAnimationFrame(animationFrame);
+  animationFrame = 0;
   const canvas = $("drawing"), ghost = $("ghost"), frame = movie?.frames[step];
-  if (animate && lastFrame != null && frame && lastFrame !== frame.drawing && !reducedMotion.matches) {
-    ghost.width = canvas.width; ghost.height = canvas.height;
-    ghost.getContext("2d").drawImage(canvas,0,0);
-    transition?.cancel();
-    transition = ghost.animate([{opacity:.65},{opacity:0}],{duration:185,fill:"forwards"});
-  } else {
-    transition?.cancel(); ghost.getContext("2d").clearRect(0,0,ghost.width,ghost.height);
-  }
-  const picture = frame && movie.drawings[frame.drawing], next = moves[step];
-  points = drawDiagram(canvas,picture,frame?.flips || [],next?.[1],$("labels").checked);
+  const labels = $("labels").checked, nextSite = moves[step]?.[1];
+  const picture = frame && movie.drawings[frame.drawing];
+  const adjacent = previous !== null && Math.abs(step-previous) === 1;
+  const index = adjacent ? Math.min(previous,step) : Math.max(0,step-1);
+  const move = moves[index], reverse = adjacent && previous > step;
+  const source = movie?.frames[index], sourcePicture = source && movie.drawings[source.drawing];
+  const switchMove = move?.[0] === "switch";
+  const horizontal = switchMove && sourcePicture &&
+    ((sourcePicture.crossings[move[1]][2] === "h") !== source.flips.includes(move[1]));
+  const local = $("local-drawing"), model = $("local-model");
+  model.hidden = !picture || !move;
+  if (!model.hidden) $("local-action").textContent = localCaption(move, reverse);
   $("crossings").textContent = picture ? picture.crossings.length + " crossings in this diagram" : "";
   canvas.setAttribute("aria-label",picture ? $("crossings").textContent + ". " + moveName(moves[step-1]) : "Drawing unavailable");
-  lastFrame = frame?.drawing;
+  function settle() {
+    animationFrame = 0;
+    ghost.style.opacity = "0";
+    canvas.style.opacity = "1";
+    points = drawDiagram(canvas,picture,frame?.flips || [],nextSite,labels);
+    if (!model.hidden) drawLocalMove(local, move, step > index ? 1 : 0, horizontal);
+  }
+  if (!picture || !adjacent || reducedMotion.matches) { settle(); return; }
+  const old = movie.frames[previous], before = movie.drawings[old.drawing];
+  // Switching changes only the overpass. The other moves can have wholly
+  // different lattice layouts, so blend those checked drawings separately.
+  const switchInPlace = switchMove && old.drawing === frame.drawing;
+  points = [];
+  if (!switchInPlace) {
+    drawDiagram(ghost,before,old.flips,reverse ? null : move[1],labels);
+    drawDiagram(canvas,picture,frame.flips,reverse ? move[1] : null,labels);
+  }
+  const startTime = performance.now();
+  function tick(now) {
+    const t = Math.min(1, Math.max(0,(now-startTime)/960));
+    if (t === 1) { settle(); return; }
+    const smooth = t*t*(3-2*t), phase = reverse ? 1-smooth : smooth;
+    drawLocalMove(local, move, phase, horizontal);
+    if (switchInPlace) {
+      ghost.style.opacity = "0";
+      canvas.style.opacity = "1";
+      drawDiagram(canvas,sourcePicture,source.flips,move[1],labels,{site:move[1],progress:phase});
+    } else {
+      ghost.style.opacity = String(1-smooth);
+      canvas.style.opacity = String(smooth);
+    }
+    animationFrame = requestAnimationFrame(tick);
+  }
+  tick(startTime);
 }
-function update(animate = false) {
+function update(previous = null) {
   const n = moves.length;
   $("seek").value = step; $("position").textContent = step + " / " + n;
   $("prev").disabled = !step; $("next").disabled = step >= n;
@@ -106,12 +145,13 @@ function update(animate = false) {
   if (step) url.searchParams.set("step",step);
   const permalink = new URL(url); permalink.hash = ""; $("permalink").href = permalink.href;
   history.replaceState(null,"",url);
-  paint(animate);
+  paint(previous);
   if (step >= n) stop();
 }
 function seek(n, animate = true) {
   if (!selected) return;
-  step = Math.max(0,Math.min(n,moves.length)); update(animate);
+  const previous = step;
+  step = Math.max(0,Math.min(n,moves.length)); update(animate ? previous : null);
 }
 function buildSidebar() {
   $("knots").replaceChildren();
@@ -139,6 +179,11 @@ function showDistanceCatalogue() {
   const example = distances.example.record;
   const watch = $("watch-pair");
   watch.href = "?record=" + encodeURIComponent(example.id) + "#catalogue";
+  $("watch-moon-path").href = "?record=" + encodeURIComponent(moonPath.record.id) + "#catalogue";
+  $("watch-bridge-control").href = "?record=" + encodeURIComponent(bridgeControl.record.id) + "#catalogue";
+  for (const [id,target] of fourSwitchTargets) {
+    $("watch-"+target).href = "?record=" + encodeURIComponent(id) + "#catalogue";
+  }
 }
 function populateSelector() {
   for (const b of $("knots").children) b.setAttribute("aria-pressed",String(b.dataset.knot === knot?.id));
@@ -159,6 +204,9 @@ function recordCaption() {
     const target = knotFor(selected.target);
     heading = selected.id === distances.example.record.id ? "Cinquefoil to trefoil" :
       start + " to " + (target ? formula(target.q) : sourceName(selected.target));
+    if (selected.id === moonPath.record.id) heading = "\\(4_1 \\mathbin{\\#} 4_1\\) to \\(8_{16}\\)";
+    if (selected.id === bridgeControl.record.id) heading = "\\(8_{18}\\) to the figure-eight";
+    if (fourSwitchTargets.has(selected.id)) heading = "\\(8_{18}\\) to \\(8_{" + fourSwitchTargets.get(selected.id).split("_")[1] + "}\\)";
   }
   $("current-knot").textContent = heading; typeset($("current-knot"));
   if (knot && selected.kind === "proof" && !community.has(selected.id)) {
@@ -166,6 +214,29 @@ function recordCaption() {
     const bounds = upper === knot.lower ? "\\(u="+upper+"\\)" : "\\("+knot.lower+"\\leq u\\leq "+upper+"\\)";
     $("bound").replaceChildren(document.createTextNode(selected.switches+" crossing changes in this witness. Ordinary unknotting number: "+bounds+". "));
     const a=element("a","Proof of the bounds"); a.href=knot.lower_source; $("bound").append(a); typeset($("bound"));
+  } else if (fourSwitchTargets.has(selected.id)) {
+    $("bound").textContent = "Ordinary Gordian distance \\(3\\leq d_G\\leq4\\). All four switches occur on the same fifteen-crossing drawing. " +
+      "Four is optimal among single drawings with at most sixteen crossings. ";
+    const proof = element("a","Lower bound and single-drawing census");
+    proof.href = "../learned-reidemeister/moon-table.html#sixteen";
+    $("bound").append(proof);
+    typeset($("bound"));
+  } else if (selected.id === bridgeControl.record.id) {
+    $("bound").textContent = "Exact Gordian distance \\(d_G=3\\). The replay uses three crossing changes. " +
+      "The signed sixth-root obstruction rules out paths with two or fewer. ";
+    const proof = element("a","Read the shortest-distance proof");
+    proof.href = "../learned-reidemeister/moon-table.html#target-search";
+    $("bound").append(proof);
+    typeset($("bound"));
+  } else if (selected.id === moonPath.record.id) {
+    const o = moonPath.obstruction;
+    $("bound").textContent = "Exact Gordian distance \\(d_G=" + o.lower + "\\). The two switches pass through the figure-eight knot. " +
+      "The Alexander colouring dimensions \\(" + o.start.colouring_dimension + "\\) and \\(" + o.end.colouring_dimension + "\\) rule out a shorter path. ";
+    const proof = element("a","Why two switches are necessary");
+    proof.href = "#moon-obstruction";
+    proof.onclick = () => {$("moon-obstruction").open = true;};
+    $("bound").append(proof);
+    typeset($("bound"));
   } else if (selected.distance || distances.edges[selected.id]) {
     const d = selected.distance || distances.edges[selected.id];
     const exact = d.lower === d.upper;
@@ -211,12 +282,12 @@ async function selectRecord(id, initial = 0) {
     const r=await getRecord(id), sequence=await expand(r.moves);
     let visual=null;
     if (drawings.paths[id]) visual={frames:drawings.paths[id],drawings:drawings.drawings};
-    else if (id === distances.example.record.id) visual = distances.example.movie;
+    else if (curatedMovies.has(id)) visual = curatedMovies.get(id);
     else if (community.get(id)?.movie) {
       try {visual=await json(registryFile("movies",id));} catch {visual=null;}
     }
     if (serial!==loadSerial) return;
-    selected=r; moves=sequence; knot=knotFor(r.start); movie=visual; lastFrame=null;
+    selected=r; moves=sequence; knot=knotFor(r.start); movie=visual;
     populateSelector();recordCaption();renderLibrary();
     $("frame-message").hidden=!!movie;
     $("frame-message").textContent=movie?"":"This record passed the move checker. Its lattice drawings are unavailable; the move list can still be replayed.";
@@ -312,7 +383,7 @@ $("seek").oninput=()=>{stop();seek(Number($("seek").value),false);};
 $("play").onclick=()=>{
   if(timer){stop();return;}
   if(step===moves.length)seek(0,false);
-  $("play").textContent="Pause";timer=setInterval(()=>seek(step+1),880);
+  $("play").textContent="Pause";timer=setInterval(()=>seek(step+1),1450);
 };
 $("witness").onchange=()=>selectRecord($("witness").value);
 $("labels").onchange=()=>paint();$("collection").onchange=renderLibrary;$("refresh").onclick=refresh;
@@ -342,10 +413,18 @@ $("drawing").onclick=e=>{
     $("step-hint").textContent="Crossing "+$("site").value+" selected for a contribution. Use “Make a single crossing change” below.";}
 };
 new ResizeObserver(()=>{if(selected)paint();}).observe($("stage"));
+reducedMotion.addEventListener("change",()=>{if(selected)paint();});
 async function init(){
   const params=new URLSearchParams(location.search),id=params.get("record");
-  [catalogue,drawings,distances]=await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json")]);
-  for(const r of [...catalogue.proofs,...catalogue.edges,distances.example.record])records.set(r.id,r);
+  let targets;
+  [catalogue,drawings,distances,moonPath,bridgeControl,targets] = await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json"),json("moon-path.json"),
+    json("../learned-reidemeister/moon-bridge-new-control.json"),json("moon-four-paths.json")]);
+  for (const path of targets) fourSwitchTargets.set(path.record.id,path.namedTarget);
+  for(const r of [...catalogue.proofs,...catalogue.edges])records.set(r.id,r);
+  for(const {record,movie:frames} of [distances.example,moonPath,bridgeControl,...targets]) {
+    records.set(record.id,record);
+    curatedMovies.set(record.id,frames);
+  }
   buildSidebar();showDistanceCatalogue();
   const target=id||seedProofs("W3-7")[0].id;
   if(records.has(target)){await selectRecord(target,Number(params.get("step")));await refresh();}
