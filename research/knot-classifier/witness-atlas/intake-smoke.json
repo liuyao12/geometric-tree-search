@@ -1,0 +1,10 @@
+{
+  "kind": "proof",
+  "start": "W3-4",
+  "credit": "Witness Atlas deployment check",
+  "moves": [
+    ["use", "edge-701a2e00a3da0f76c4f66ddf8bd3e23e326dd1ed1ef08203b01a12716a596188"],
+    ["switch", 3], ["r3", 0, 1], ["r2", 0], ["r2", 0], ["r2", 0],
+    ["r1", 0], ["r1", 0]
+  ]
+}

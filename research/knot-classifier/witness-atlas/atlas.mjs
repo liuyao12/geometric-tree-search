@@ -1,0 +1,306 @@
+import {drawDiagram} from "./diagram.mjs";
+
+const $ = id => document.getElementById(id);
+const registry = "https://raw.githubusercontent.com/liuyao12/geometric-tree-search/witness-registry/";
+const issueURL = "https://github.com/liuyao12/geometric-tree-search/issues/new";
+const records = new Map(), community = new Map();
+let catalogue, drawings, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
+let registryStatus = "", lastFrame = null, points = [], transition, savedEditor = "";
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const short = id => id.slice(0, 13);
+const knotFor = id => catalogue.knots.find(k => k.id === id);
+const seedProofs = id => catalogue.proofs.filter(p => p.start === id);
+const formula = (q) => "\\(W(3," + q + ")\\)";
+const sourceName = start => typeof start === "string" ?
+  (start.startsWith("after:") ? "Endpoint of " + short(start.slice(6)) : start) :
+  (start?.braid ? "Closed braid on " + start.strands + " strands" : "Signed planar diagram");
+let mathQueue = Promise.resolve();
+function typeset(element) {
+  if (window.MathJax?.typesetPromise) {
+    mathQueue = mathQueue.then(() => window.MathJax.typesetPromise([element])).catch(() => {});
+  }
+}
+function element(tag, text, className) {
+  const el = document.createElement(tag); el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+function action(text, fn) {
+  const b = element("button", text); b.type = "button"; b.onclick = fn; return b;
+}
+function option(value,text) { return new Option(text,value); }
+function showError(message) { $("load-error").textContent = message; $("load-error").hidden = !message; }
+async function json(url, options) {
+  const r = await fetch(url, options);
+  if (!r.ok) throw new Error("Could not load " + new URL(url,location.href).pathname + " (" + r.status + ").");
+  return r.json();
+}
+function rawRecord(record) {
+  return Object.fromEntries(["kind","start","credit","source","target","moves"]
+    .filter(k => Object.hasOwn(record,k)).map(k => [k,record[k]]));
+}
+function registryFile(dir, id) {
+  if (!/^(edge|proof)-[0-9a-f]{64}$/.test(id)) throw Error("Invalid record identifier.");
+  return registry + dir + "/" + id + ".json";
+}
+async function getRecord(id) {
+  if (!records.has(id)) {
+    if (!community.has(id)) throw Error("This record is absent from the current catalogue.");
+    const parsed = await json(registryFile("records",id));
+    if (parsed.id !== id) throw Error("The stored record does not match its identifier.");
+    records.set(id, parsed);
+  }
+  return records.get(id);
+}
+async function expand(sequence, stack = new Set()) {
+  const result = [];
+  for (const m of sequence) {
+    if (m[0] !== "use") { result.push(m); continue; }
+    if (stack.has(m[1])) throw Error("Circular edge reference.");
+    const edge = await getRecord(m[1]);
+    result.push(...await expand(edge.moves, new Set([...stack,m[1]])));
+  }
+  return result;
+}
+function moveName(move) {
+  if (!move) return "Starting diagram";
+  const [op,i] = move;
+  const names = {switch:"Switch crossing ",r1:"Remove a curl at crossing ",r2:"Remove a bigon at crossing ",
+    r3:"Slide a strand across crossing ",r1up:"Insert a curl near crossing ",r2up:"Insert a bigon near crossing "};
+  if (op === "r1up" && i === -1) return "Insert a curl on the circle";
+  return (names[op] || op+" ") + i;
+}
+function stop() {
+  clearInterval(timer); timer = null; $("play").textContent = "Play";
+}
+function paint(animate = false) {
+  const canvas = $("drawing"), ghost = $("ghost"), frame = movie?.frames[step];
+  if (animate && lastFrame != null && frame && lastFrame !== frame.drawing && !reducedMotion.matches) {
+    ghost.width = canvas.width; ghost.height = canvas.height;
+    ghost.getContext("2d").drawImage(canvas,0,0);
+    transition?.cancel();
+    transition = ghost.animate([{opacity:.65},{opacity:0}],{duration:185,fill:"forwards"});
+  } else {
+    transition?.cancel(); ghost.getContext("2d").clearRect(0,0,ghost.width,ghost.height);
+  }
+  const picture = frame && movie.drawings[frame.drawing], next = moves[step];
+  points = drawDiagram(canvas,picture,frame?.flips || [],next?.[1],$("labels").checked);
+  $("crossings").textContent = picture ? picture.crossings.length + " crossings in this diagram" : "";
+  canvas.setAttribute("aria-label",picture ? $("crossings").textContent + ". " + moveName(moves[step-1]) : "Drawing unavailable");
+  lastFrame = frame?.drawing;
+}
+function update(animate = false) {
+  const n = moves.length;
+  $("seek").value = step; $("position").textContent = step + " / " + n;
+  $("prev").disabled = !step; $("next").disabled = step >= n;
+  $("step-name").textContent = moveName(moves[step-1]);
+  $("step-hint").textContent = step < n ? "Next move: " + moveName(moves[step]) + "." :
+    selected.kind === "proof" ? "Endpoint: one crossing-free circle." : "Endpoint: this labelled diagram can start another certificate.";
+  const list = $("move-list");
+  list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  list.children[step-1]?.firstChild.setAttribute("aria-current","step");
+  const url = new URL(location.href);
+  url.search = ""; url.searchParams.set("record",selected.id);
+  if (step) url.searchParams.set("step",step);
+  const permalink = new URL(url); permalink.hash = ""; $("permalink").href = permalink.href;
+  history.replaceState(null,"",url);
+  paint(animate);
+  if (step >= n) stop();
+}
+function seek(n, animate = true) {
+  if (!selected) return;
+  step = Math.max(0,Math.min(n,moves.length)); update(animate);
+}
+function buildSidebar() {
+  $("knots").replaceChildren();
+  for (const k of catalogue.knots) {
+    const b = action("",()=>selectRecord(seedProofs(k.id)[0].id));
+    b.dataset.knot = k.id; b.setAttribute("aria-label","Three-strand weave with "+k.q+" repeats");
+    b.append(element("span",formula(k.q)),element("small",seedProofs(k.id).length+" proofs"));
+    $("knots").append(b);
+  }
+  typeset($("knots"));
+  $("start").replaceChildren(...catalogue.knots.map(k=>option(k.id,k.q+" repeats"+(k.alias?" · "+k.alias:""))));
+  $("seed-count").textContent = catalogue.proofs.length+" proofs on "+catalogue.knots.length+" knots";
+}
+function populateSelector() {
+  for (const b of $("knots").children) b.setAttribute("aria-pressed",String(b.dataset.knot === knot?.id));
+  const sel = $("witness"); sel.replaceChildren();
+  if (knot) {
+    for (const [i,p] of seedProofs(knot.id).entries()) sel.add(option(p.id,(i+1)+" · sites "+p.sites.join(", ")));
+    $("start").value = knot.id;
+    $("site").max = 2*knot.q-1;
+  }
+  if (![...sel.options].some(o => o.value === selected.id)) sel.add(option(selected.id,selected.kind==="edge"?"Single crossing":"Community proof"));
+  sel.value = selected.id; sel.disabled = sel.options.length<2;
+}
+function recordCaption() {
+  $("record-type").textContent = selected.kind==="edge"?"Reusable crossing":community.has(selected.id)?"Community proof":"Unknotting proof";
+  $("current-knot").textContent = knot ? formula(knot.q) : sourceName(selected.start); typeset($("current-knot"));
+  if (knot && selected.kind === "proof" && !community.has(selected.id)) {
+    const upper = Math.min(...seedProofs(knot.id).map(p=>p.switches));
+    const bounds = upper === knot.lower ? "\\(u="+upper+"\\)" : "\\("+knot.lower+"\\leq u\\leq "+upper+"\\)";
+    $("bound").replaceChildren(document.createTextNode(selected.switches+" crossing changes in this witness. Ordinary unknotting number: "+bounds+". "));
+    const a=element("a","Proof of the bounds"); a.href=knot.lower_source; $("bound").append(a); typeset($("bound"));
+  } else {
+    $("bound").textContent = selected.switches+" crossing change"+(selected.switches===1?"":"s")+
+      (selected.kind==="edge"?" between checked diagrams.":" to the unknot.");
+  }
+  $("credit").textContent = "Credit: "+selected.credit;
+  $("endpoint-section").hidden=selected.kind!=="edge";
+  $("endpoint-data").textContent=selected.kind==="edge"?JSON.stringify({use:["use",selected.id],
+    continue_from:"after:"+selected.id,endpoint:selected.target_diagram},null,2):"";
+  if (typeof selected.source==="string" && /^https?:\/\//i.test(selected.source)) {
+    const a=element("a","Source");a.href=selected.source;$("credit").append(" · ",a);
+  }
+  $("move-list").replaceChildren(...moves.map((m,i)=>{
+    const item=document.createElement("li");item.append(action(moveName(m),()=>{stop();seek(i+1);}));return item;
+  }));
+  const links=$("edge-links");links.replaceChildren();
+  for (const id of selected.dependencies || []) {
+    const a=element("a","View reused crossing "+short(id));a.href="?record="+encodeURIComponent(id);
+    a.onclick=e=>{e.preventDefault();selectRecord(id);};links.append(a," ");
+  }
+  if (selected.kind === "edge") {
+    const uses=catalogue.proofs.filter(p=>p.dependencies.includes(selected.id)).length+
+      [...community.values()].filter(r=>r.kind==="proof" && r.dependencies?.includes(selected.id)).length;
+    links.append(document.createTextNode("Referenced by "+uses+" catalogue proof"+(uses===1?"":"s")+". ID: "+selected.id));
+  }
+  $("use-record").textContent = selected.kind==="edge"?"Reuse this crossing":"Use in a contribution";
+  $("save-record").textContent = selected.kind==="edge"?"Download crossing":"Download proof";
+  $("continue-edge").disabled=selected.kind!=="edge";
+  $("make-proof").disabled=selected.kind!=="proof";
+}
+async function selectRecord(id, initial = 0) {
+  const serial=++loadSerial;stop();showError("");
+  try {
+    const r=await getRecord(id), sequence=await expand(r.moves);
+    let visual=null;
+    if (drawings.paths[id]) visual={frames:drawings.paths[id],drawings:drawings.drawings};
+    else if (community.get(id)?.movie) {
+      try {visual=await json(registryFile("movies",id));} catch {visual=null;}
+    }
+    if (serial!==loadSerial) return;
+    selected=r; moves=sequence; knot=knotFor(r.start); movie=visual; lastFrame=null;
+    populateSelector();recordCaption();renderLibrary();
+    $("frame-message").hidden=!!movie;
+    $("frame-message").textContent=movie?"":"This record passed the move checker. Its lattice drawings are unavailable; the move list can still be replayed.";
+    $("seek").max=moves.length;$("seek").disabled=!moves.length;$("play").disabled=!moves.length;
+    seek(Number.isSafeInteger(initial)?initial:0,false);
+  } catch(e) {if(serial===loadSerial)showError(e.message);}
+}
+function renderLibrary() {
+  if (!catalogue) return;
+  const mode=$("collection").value, box=$("records");box.replaceChildren();
+  const k=knot||knotFor($("start").value)||catalogue.knots[0];
+  const list=mode==="local" ? catalogue.edges.filter(r=>r.start===k.id) :
+    [...community.values()].filter(r=>mode==="all"||mode===r.kind);
+  $("registry-status").textContent=mode==="local" ?
+    list.length+" reusable first crossings for the weave with "+k.q+" repeats. "+registryStatus : registryStatus;
+  if (!list.length && mode!=="local") box.textContent="No matching contributions in the loaded register.";
+  for (const record of list) {
+    const label=mode==="local"?"Crossing "+record.moves[0][1] :
+      (record.kind==="edge"?"Crossing":"Proof")+" · "+(record.start_name||sourceName(record.start))+" · "+record.credit;
+    box.append(action(label,async()=>{await selectRecord(record.id);$("catalogue").scrollIntoView();}));
+  }
+}
+async function refresh() {
+  $("refresh").disabled=true;
+  try {
+    const response=await fetch(registry+"index.json?v="+Date.now(),{cache:"no-store"});
+    if(!response.ok) throw Error("The registry returned "+response.status);
+    const index=await response.json();
+    if(!Array.isArray(index.records))throw Error("Missing record index");
+    community.clear();for(const r of index.records)community.set(r.id,r);
+    registryStatus=community.size+" checked community record"+(community.size===1?"":"s")+".";
+  } catch {registryStatus="The community register could not be loaded. Use Refresh to try again.";}
+  $("refresh").disabled=false;renderLibrary();
+}
+function draft(kind,start,operations) {return {kind,start,credit:$("by").value.trim(),moves:operations};}
+function setEditor(value) {
+  $("payload").value=JSON.stringify(value,null,2);$("submit-status").textContent="";
+  $("issue-link").hidden=true;savedEditor=$("payload").value;
+}
+function edit(value) {
+  if ($("payload").value.trim() && savedEditor!==$("payload").value && !confirm("Replace the edited witness JSON?"))return;
+  setEditor(value);location.hash="contribute";
+}
+function reuse() {
+  if (!selected)return;
+  if(selected.kind==="edge") {
+    const sample=catalogue.proofs.find(p=>p.dependencies.includes(selected.id));
+    if(sample) edit(draft("proof",sample.start,sample.moves));
+    else edit(draft("proof",selected.start,[["use",selected.id]]));
+  } else edit(draft("proof",selected.start,selected.moves));
+}
+function payload() {
+  const v=JSON.parse($("payload").value);
+  if(!v || typeof v!=="object" || !["proof","edge"].includes(v.kind) || !v.start ||
+      !Array.isArray(v.moves) || !v.moves.length) throw Error("Supply a proof or edge with a starting diagram and at least one move.");
+  v.credit=$("by").value.trim() || v.credit;
+  if(typeof v.credit!=="string" || !v.credit.trim())throw Error("Add a contributor credit first.");
+  if(new TextEncoder().encode(JSON.stringify(v,null,2)).length>60000)throw Error("The issue intake accepts up to 60,000 bytes of JSON.");
+  return JSON.stringify(v,null,2);
+}
+function notice(text,error=false) {const n=$("submit-status");n.textContent=text;n.dataset.error=String(error);}
+function prepare() {
+  const a=$("issue-link");a.hidden=true;
+  try {
+    const body=payload(), data=JSON.parse(body), url=new URL(issueURL);
+    url.searchParams.set("title","Knot witness: "+(data.kind==="edge"?"crossing change":"unknotting proof")+" · "+sourceName(data.start));
+    const withBody=new URL(url);withBody.searchParams.set("body",body);
+    if(withBody.href.length<=7500) {
+      a.href=withBody.href;notice("Your JSON is ready. Open the prefilled issue, then choose Create on GitHub.");
+    } else {
+      a.href=url.href;notice("Copy the JSON below, open the issue and paste it into the body before choosing Create.");
+    }
+    a.hidden=false;
+  } catch(e) {notice(e.message,true);}
+}
+function download() {
+  const blob=new Blob([JSON.stringify(rawRecord(selected),null,2)+"\n"],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=element("a","");
+  a.href=url;a.download=selected.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("prev").onclick=()=>{stop();seek(step-1);};
+$("next").onclick=()=>{stop();seek(step+1);};
+$("seek").oninput=()=>{stop();seek(Number($("seek").value),false);};
+$("play").onclick=()=>{
+  if(timer){stop();return;}
+  if(step===moves.length)seek(0,false);
+  $("play").textContent="Pause";timer=setInterval(()=>seek(step+1),880);
+};
+$("witness").onchange=()=>selectRecord($("witness").value);
+$("labels").onchange=()=>paint();$("collection").onchange=renderLibrary;$("refresh").onclick=refresh;
+$("save-record").onclick=download;$("use-record").onclick=reuse;$("make-proof").onclick=reuse;
+$("start").onchange=()=>{$("site").max=knotFor($("start").value).q*2-1;$("site").value=0;};
+$("make-edge").onclick=()=>{
+  if (!$("site").reportValidity() || !Number.isInteger($("site").valueAsNumber)) return;
+  edit(draft("edge",$("start").value,[["switch",$("site").valueAsNumber]]));
+};
+$("continue-edge").onclick=()=>{if(selected?.kind==="edge")edit(draft("proof","after:"+selected.id,[]));};
+$("make-braid").onclick=()=>edit(draft("edge",{strands:2,braid:[1,1,1]},[["switch",0]]));
+$("send").onclick=prepare;
+for(const field of [$("payload"),$("by")])field.addEventListener("input",()=>{$("issue-link").hidden=true;notice("");});
+$("copy").onclick=async()=>{
+  try {await navigator.clipboard.writeText(payload());notice("Copied the submission JSON.");}
+  catch(e){notice("Copy unavailable: "+e.message,true);}
+};
+$("drawing").onclick=e=>{
+  if(step!==0 || !knot || !points.length)return;
+  const rect=$("drawing").getBoundingClientRect(), x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const distances=points.map(([cx,cy])=>Math.hypot(cx-x,cy-y)),nearest=Math.min(...distances);
+  if(nearest<=13){$("start").value=knot.id;$("site").value=distances.indexOf(nearest);
+    $("step-hint").textContent="Crossing "+$("site").value+" selected for a contribution. Use “Make a single crossing change” below.";}
+};
+new ResizeObserver(()=>{if(selected)paint();}).observe($("stage"));
+async function init(){
+  const params=new URLSearchParams(location.search),id=params.get("record");
+  [catalogue,drawings]=await Promise.all([json("catalog.json"),json("frames.json")]);
+  for(const r of [...catalogue.proofs,...catalogue.edges])records.set(r.id,r);
+  buildSidebar();
+  const target=id||seedProofs("W3-7")[0].id;
+  if(records.has(target)){await selectRecord(target,Number(params.get("step")));await refresh();}
+  else {await refresh();await selectRecord(target,Number(params.get("step")));}
+}
+init().catch(e=>showError(e.message));

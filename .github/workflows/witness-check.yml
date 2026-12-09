@@ -1,0 +1,38 @@
+name: Check knot witness
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  replay:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.issue.title, 'Knot witness:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Load the repository checker
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /research/knot-classifier/witness-atlas/
+            /research/knot-classifier/diagram-size-paper/make-grids.py
+            /research/knot-classifier/diagram-size-paper/lattice.py
+            /research/knot-classifier/learned-reidemeister/weaving-moves-check.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the mathematical verifier and drawing library
+        run: python -m pip install 'regina==7.4.1' 'spherogram==2.4.1' 'networkx==3.7'
+      - name: Replay and register the contribution
+        working-directory: research/knot-classifier/witness-atlas
+        env:
+          WITNESS_TOKEN: ${{ github.token }}
+        run: python intake.py
