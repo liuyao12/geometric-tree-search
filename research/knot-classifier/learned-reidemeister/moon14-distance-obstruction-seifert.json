@@ -1,0 +1,319 @@
+{
+  "domain": "S-equivalence classes of integral Seifert matrices",
+  "pairs": [
+    [
+      "8_18",
+      "8_3"
+    ],
+    [
+      "8_18",
+      "8_12"
+    ]
+  ],
+  "signedPathForEachPair": [
+    1,
+    -1,
+    -1
+  ],
+  "algebraicDistanceIntervalForEachPair": [
+    3,
+    3
+  ],
+  "algebraicDistanceForEachPair": 3,
+  "lowerBound": "Both endpoint nullity differences are two. In a hypothetical two-step path, both rank-one updates must drop both radicals. Over F3 each drop adds the line with coefficient 2*epsilon to the quotient. At exp(i*pi/3) each adds a Hermitian line of sign epsilon. Changing the Seifert basis preserves the forms, and an elementary enlargement adds a hyperbolic plane to either. Thus the two lists of allowed signs must intersect.",
+  "twoStepSigns": [
+    {
+      "target": "8_3",
+      "allowedByF3": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "allowedAtSixthRoot": [
+        [
+          1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "simultaneouslyAllowed": []
+    },
+    {
+      "target": "8_12",
+      "allowedByF3": [
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "allowedAtSixthRoot": [
+        [
+          1,
+          -1
+        ],
+        [
+          -1,
+          1
+        ]
+      ],
+      "simultaneouslyAllowed": []
+    }
+  ],
+  "construction": "Follow the source leg to the empty matrix, then reverse the target leg. Signs denote algebraic matrix updates in this Seifert convention.",
+  "scope": "Both algebraic distances are exactly three. The lower bound transfers to ordinary Gordian distance. Knot diagrams realizing the three-step path with the specified topological endpoints do not follow from the algebraic upper witness.",
+  "reference": "Jie Chen, The algebraic Gordian distance of Seifert matrices, section 3, https://www.math.twcu.ac.jp/~mok/10/proc/11Chen.pdf",
+  "legs": [
+    {
+      "knot": "8_18",
+      "initialSeifertDimension": 6,
+      "reducedSeifertMatrix": [
+        [
+          1,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          -1,
+          1,
+          0,
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          1,
+          1,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1,
+          0,
+          1,
+          -1
+        ]
+      ],
+      "doubleCoverNullityMod3": 2,
+      "symmetrizationMod3": {
+        "quotientDiagonal": [
+          -1,
+          -1,
+          1,
+          1
+        ],
+        "nullity": 2,
+        "wittResidueMod4": 0
+      },
+      "hermitianAtSixthRoot": {
+        "positive": 2,
+        "negative": 2,
+        "nullity": 2,
+        "signature": 0,
+        "realCharacteristicCoefficients": [
+          1,
+          0,
+          -372,
+          0,
+          40720,
+          0,
+          -1361088,
+          0,
+          13208832,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "reducedAlexanderDeterminant": "-t**6 + 5*t**5 - 10*t**4 + 13*t**3 - 10*t**2 + 5*t - 1",
+      "updates": [
+        {
+          "sign": 1,
+          "column": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "alexanderDeterminantBeforeDestabilizing": "t**4 - t**3 + t**2",
+          "afterDestabilizing": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              1
+            ]
+          ]
+        },
+        {
+          "sign": -1,
+          "column": [
+            0,
+            1
+          ],
+          "alexanderDeterminantBeforeDestabilizing": "t",
+          "afterDestabilizing": []
+        }
+      ]
+    },
+    {
+      "knot": "8_3",
+      "initialSeifertDimension": 18,
+      "reducedSeifertMatrix": [
+        [
+          -1,
+          4
+        ],
+        [
+          3,
+          -8
+        ]
+      ],
+      "doubleCoverNullityMod3": 0,
+      "symmetrizationMod3": {
+        "quotientDiagonal": [
+          1,
+          1
+        ],
+        "nullity": 0,
+        "wittResidueMod4": 2
+      },
+      "hermitianAtSixthRoot": {
+        "positive": 1,
+        "negative": 1,
+        "nullity": 0,
+        "signature": 0,
+        "realCharacteristicCoefficients": [
+          1,
+          72,
+          784,
+          -4320,
+          3600
+        ]
+      },
+      "reducedAlexanderDeterminant": "-4*t**2 + 9*t - 4",
+      "updates": [
+        {
+          "sign": 1,
+          "column": [
+            1,
+            -4
+          ],
+          "alexanderDeterminantBeforeDestabilizing": "t",
+          "afterDestabilizing": []
+        }
+      ]
+    },
+    {
+      "knot": "8_12",
+      "initialSeifertDimension": 8,
+      "reducedSeifertMatrix": [
+        [
+          2,
+          -1,
+          0,
+          0
+        ],
+        [
+          -1,
+          1,
+          0,
+          0
+        ],
+        [
+          -1,
+          1,
+          -3,
+          1
+        ],
+        [
+          0,
+          -1,
+          2,
+          -1
+        ]
+      ],
+      "doubleCoverNullityMod3": 0,
+      "symmetrizationMod3": {
+        "quotientDiagonal": [
+          1,
+          1,
+          1,
+          -1
+        ],
+        "nullity": 0,
+        "wittResidueMod4": 2
+      },
+      "hermitianAtSixthRoot": {
+        "positive": 2,
+        "negative": 2,
+        "nullity": 0,
+        "signature": 0,
+        "realCharacteristicCoefficients": [
+          1,
+          8,
+          -500,
+          -608,
+          36800,
+          -72960,
+          -277056,
+          345600,
+          518400
+        ]
+      },
+      "reducedAlexanderDeterminant": "t**4 - 7*t**3 + 13*t**2 - 7*t + 1",
+      "updates": [
+        {
+          "sign": 1,
+          "column": [
+            1,
+            -1,
+            2,
+            -1
+          ],
+          "alexanderDeterminantBeforeDestabilizing": "t**2",
+          "afterDestabilizing": []
+        }
+      ]
+    }
+  ]
+}

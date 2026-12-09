@@ -1,0 +1,36 @@
+{
+  "middleDeterminantLimit": 1000001,
+  "trefoilSlopes": [
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "controlCommonNeighbour": [
+    1,
+    0
+  ],
+  "directTrefoilTargets": [],
+  "targets": {
+    "8_3": {
+      "slope": [
+        17,
+        4
+      ],
+      "distinctChangedNeighbours": 913408,
+      "sharedWithEitherTrefoil": []
+    },
+    "8_12": {
+      "slope": [
+        29,
+        12
+      ],
+      "distinctChangedNeighbours": 535475,
+      "sharedWithEitherTrefoil": []
+    }
+  }
+}

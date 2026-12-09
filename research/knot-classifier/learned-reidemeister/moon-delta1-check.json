@@ -1,0 +1,722 @@
+{
+ "fresh": {
+  "3_1": {
+   "anchorSigns": [
+    1,
+    1,
+    1
+   ],
+   "anchorTraversal": [
+    2,
+    -1,
+    3,
+    -2,
+    1,
+    -3
+   ],
+   "anchorStart": "dabcabcv-",
+   "switchDrawing": "zabcdefghijfklmncopqrsskedntauvpwxqylmtbuvojihgwxryNI2MvOq7cphpc7KDUb",
+   "anchorProof": {
+    "start": "dabcabcv-",
+    "moves": [],
+    "end": "dabcabcv-",
+    "reverse": 1
+   },
+   "crossingsAtSwitch": 25,
+   "reducedCrossings": 16,
+   "signedFingerprint": 416484508,
+   "reduction": {
+    "start": "zabcdefghhijkblmnoepqfrsaltnoduvwxpqgrmtckjyxwvuyisBZouODnfbhHzYo3Coc",
+    "moves": [
+     [
+      "r1",
+      7
+     ],
+     [
+      "r2",
+      8
+     ],
+     [
+      "r2",
+      6
+     ],
+     [
+      "r2",
+      17
+     ],
+     [
+      "r3",
+      13,
+      1
+     ],
+     [
+      "r2",
+      2
+     ]
+    ],
+    "end": "qabcdefghbijkfeklmanjdopglnicophmBjvsBb3vZJkc",
+    "reverse": 0
+   },
+   "tableMatches": []
+  },
+  "8_12": {
+   "anchorSigns": [
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    -1,
+    -1,
+    -1,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    -1
+   ],
+   "anchorTraversal": [
+    -1,
+    -2,
+    6,
+    -11,
+    16,
+    -12,
+    -13,
+    -8,
+    -7,
+    -3,
+    2,
+    5,
+    -9,
+    -14,
+    12,
+    7,
+    -4,
+    1,
+    3,
+    -6,
+    -10,
+    9,
+    -5,
+    10,
+    15,
+    -16,
+    11,
+    -15,
+    14,
+    13,
+    8,
+    4
+   ],
+   "anchorStart": "qabcdefghiadjkelmhgmnopnibcjkflpoFMSuybtOptTa",
+   "switchDrawing": "yabcdefghijklfmnaogpiqrstukjuvcwxxnmedwbvlphsrqtopkHgA8Y2JelVzrUC",
+   "anchorProof": {
+    "start": "qabcdefghiadjkelmhgmnopnibcjkflpoFMSuybtOptTa",
+    "moves": [
+     [
+      "r2",
+      1
+     ],
+     [
+      "r2",
+      12
+     ],
+     [
+      "r2",
+      9
+     ],
+     [
+      "r3",
+      1,
+      0
+     ],
+     [
+      "r3",
+      7,
+      0
+     ],
+     [
+      "r3",
+      4,
+      0
+     ],
+     [
+      "r1",
+      0
+     ],
+     [
+      "r3",
+      2,
+      1
+     ],
+     [
+      "r1",
+      1
+     ]
+    ],
+    "end": "iabcdefdghcbhgafevvfpzc",
+    "reverse": 1
+   },
+   "crossingsAtSwitch": 24,
+   "reducedCrossings": 16,
+   "signedFingerprint": 1154650059,
+   "reduction": {
+    "start": "yabcdefghfijkllmnopkqirstdcbeuvqjpowxtahgrwnmvuxsdnEzBhLu3SixorIH",
+    "moves": [
+     [
+      "r2",
+      3
+     ],
+     [
+      "r1",
+      9
+     ],
+     [
+      "r2",
+      9
+     ],
+     [
+      "r3",
+      7,
+      1
+     ],
+     [
+      "r2",
+      11
+     ],
+     [
+      "r3",
+      9,
+      0
+     ],
+     [
+      "r1",
+      0
+     ]
+    ],
+    "end": "qabcdefdghigjklbcmnihoplafejonmpktRzszbptnKic",
+    "reverse": 0
+   },
+   "tableMatches": []
+  }
+ },
+ "commonNamedKnotsAllowBothTrefoilHands": {
+  "8_3": [],
+  "8_12": []
+ },
+ "tableEdges": [
+  {
+   "source": "3_1",
+   "name": "K11n34",
+   "mirror": true,
+   "projection": [
+    "bbcd,aefa,afgd,acgh,bhii,bjjc,ckkd,dkle,elje,fimf,gmhg,hmmi,jllk",
+    4496,
+    11
+   ],
+   "endpointProofs": [
+    {
+     "reference": "dabcabcv-",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "nabcdefghijklbehidclamkjgfmBVGmbp61Fc",
+      "moves": [
+       [
+        "r2",
+        7
+       ],
+       [
+        "r2",
+        3
+       ],
+       [
+        "r2",
+        4
+       ],
+       [
+        "r2",
+        1
+       ],
+       [
+        "r1",
+        0
+       ],
+       [
+        "r1",
+        0
+       ]
+      ],
+      "end": "dabcabcv-",
+      "reverse": 1
+     }
+    },
+    {
+     "reference": "labcdefbcgehijhkaijdgfkRAvcNhmo",
+     "invariantMatches": [
+      true,
+      false,
+      false
+     ],
+     "path": null
+    }
+   ]
+  },
+  {
+   "source": "3_1",
+   "name": "K11n42",
+   "mirror": true,
+   "projection": [
+    "bbcd,aefa,afgd,acgh,bhii,bjjc,ckkd,dkle,elje,fimf,gmhg,hmmi,jllk",
+    4496,
+    11
+   ],
+   "endpointProofs": [
+    {
+     "reference": "dabcabcv-",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "nabcdefghijklbehidclamkjgfmBVGmbp61Fc",
+      "moves": [
+       [
+        "r2",
+        7
+       ],
+       [
+        "r2",
+        3
+       ],
+       [
+        "r2",
+        4
+       ],
+       [
+        "r2",
+        1
+       ],
+       [
+        "r1",
+        0
+       ],
+       [
+        "r1",
+        0
+       ]
+      ],
+      "end": "dabcabcv-",
+      "reverse": 1
+     }
+    },
+    {
+     "reference": "labcdefbgdehijhkaijfcgkRAvc9mml",
+     "invariantMatches": [
+      true,
+      false,
+      false
+     ],
+     "path": null
+    }
+   ]
+  },
+  {
+   "source": "8_12",
+   "name": "K12n430",
+   "mirror": false,
+   "projection": [
+    "bcde,afgg,aghd,acie,adjj,bkkl,bhcb,cgli,dhlj,eike,fjlf,fkih",
+    1452,
+    0
+   ],
+   "endpointProofs": [
+    {
+     "reference": "iabcdefdghcbhgafevvfpzc",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "mabcdefgehibjkcialhdkjgflNMultYzM",
+      "moves": [
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r2",
+        1
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r3",
+        1,
+        0
+       ],
+       [
+        "r3",
+        0,
+        0
+       ],
+       [
+        "r2",
+        1
+       ],
+       [
+        "r2up",
+        6,
+        0,
+        0,
+        4,
+        0,
+        0
+       ],
+       [
+        "r3",
+        1,
+        0
+       ],
+       [
+        "r1",
+        2
+       ],
+       [
+        "r3",
+        2,
+        0
+       ],
+       [
+        "r1",
+        0
+       ]
+      ],
+      "end": "iabcdefdghcbhgafevvfpzc",
+      "reverse": 1
+     }
+    },
+    {
+     "reference": "mabcdefgahifcjkljbgiedlkhRSLszgjM",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "mabcdefgahijedkbgljilfckhR0AjzMrI",
+      "moves": [],
+      "end": "mabcdefgahijedkbgljilfckhR0AjzMrI",
+      "reverse": 1
+     }
+    }
+   ]
+  },
+  {
+   "source": "8_12",
+   "name": "K12n430",
+   "mirror": true,
+   "projection": [
+    "bcde,afgg,aghd,acie,adjj,bkkl,bhcb,cgli,dhlj,eike,fjlf,fkih",
+    2643,
+    0
+   ],
+   "endpointProofs": [
+    {
+     "reference": "iabcdefdghcbhgafevvfpzc",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "mabcdbefghijfkleaihdclkgjlBLgTXmJ",
+      "moves": [
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r3",
+        3,
+        0
+       ],
+       [
+        "r2",
+        10
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r2",
+        8
+       ],
+       [
+        "r2up",
+        3,
+        0,
+        0,
+        5,
+        0,
+        0
+       ],
+       [
+        "r3",
+        1,
+        0
+       ],
+       [
+        "r1",
+        2
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r1",
+        0
+       ]
+      ],
+      "end": "iabcdefdghcbhgafevvfpzc",
+      "reverse": 1
+     }
+    },
+    {
+     "reference": "mabcdbefghidcjkeaihlfkjgllLwzTZmZ",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "mabcdbefghijfkleaihdclkgjlzLwTZmZ",
+      "moves": [],
+      "end": "mabcdbefghijfkleaihdclkgjlzLwTZmZ",
+      "reverse": 1
+     }
+    }
+   ]
+  },
+  {
+   "source": "8_12",
+   "name": "K14n9684",
+   "mirror": false,
+   "projection": [
+    "bcdd,aefg,aghh,aija,bjjf,bejk,bkhc,cgic,dhll,dfee,fmmg,immi,kllk",
+    8144,
+    2
+   ],
+   "endpointProofs": [
+    {
+     "reference": "iabcdefdghcbhgafevvfpzc",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "nabcdefgabghijklhmjimfedcklRyvPbbsEcd",
+      "moves": [
+       [
+        "r2",
+        0
+       ],
+       [
+        "r1",
+        5
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r3",
+        8,
+        0
+       ],
+       [
+        "r1",
+        1
+       ],
+       [
+        "r2up",
+        0,
+        1,
+        0,
+        2,
+        0,
+        0
+       ],
+       [
+        "r3",
+        0,
+        0
+       ],
+       [
+        "r3",
+        1,
+        0
+       ],
+       [
+        "r2",
+        2
+       ],
+       [
+        "r1",
+        1
+       ]
+      ],
+      "end": "iabcdefdghcbhgafevvfpzc",
+      "reverse": 1
+     }
+    },
+    {
+     "reference": "oabcdefghiajkhgfclmnlbikednmjRYAPezyqIj",
+     "invariantMatches": [
+      true,
+      false,
+      false
+     ],
+     "path": null
+    }
+   ]
+  },
+  {
+   "source": "8_12",
+   "name": "K14n9684",
+   "mirror": true,
+   "projection": [
+    "bcdd,aefg,aghh,aija,bjjf,bejk,bkhc,cgic,dhll,dfee,fmmg,immi,kllk",
+    47,
+    2
+   ],
+   "endpointProofs": [
+    {
+     "reference": "iabcdefdghcbhgafevvfpzc",
+     "invariantMatches": [
+      true,
+      true,
+      true
+     ],
+     "path": {
+      "start": "nabcadefghdifeijklmghbcmlkjNQwsbTH94d",
+      "moves": [
+       [
+        "r2",
+        1
+       ],
+       [
+        "r1",
+        0
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r3",
+        6,
+        0
+       ],
+       [
+        "r1",
+        0
+       ],
+       [
+        "r2up",
+        1,
+        0,
+        1,
+        0,
+        1,
+        1
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r1",
+        0
+       ],
+       [
+        "r2",
+        1
+       ],
+       [
+        "r2up",
+        3,
+        0,
+        0,
+        5,
+        0,
+        0
+       ],
+       [
+        "r3",
+        1,
+        0
+       ],
+       [
+        "r1",
+        2
+       ],
+       [
+        "r3",
+        0,
+        1
+       ],
+       [
+        "r1",
+        0
+       ]
+      ],
+      "end": "iabcdefdghcbhgafevvfpzc",
+      "reverse": 1
+     }
+    },
+    {
+     "reference": "oabcdbefghidcjkeaihlmnfkjgnmllLwLfTZmpp",
+     "invariantMatches": [
+      true,
+      false,
+      false
+     ],
+     "path": null
+    }
+   ]
+  }
+ ]
+}

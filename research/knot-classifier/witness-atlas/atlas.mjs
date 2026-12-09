@@ -6,6 +6,7 @@ const registry = "https://raw.githubusercontent.com/liuyao12/geometric-tree-sear
 const issueURL = "https://github.com/liuyao12/geometric-tree-search/issues/new";
 const records = new Map(), community = new Map(), curatedMovies = new Map();
 const fourSwitchTargets = new Map();
+const deltaEdgeId = "edge-81b5f9ce126219e08d1598331f337a604e65d539730ca0b6bb81044c202bf03f";
 let catalogue, drawings, distances, moonPath, bridgeControl, selected, knot, movie, moves = [], step = 0, timer, loadSerial = 0;
 let registryStatus = "", points = [], animationFrame = 0, savedEditor = "";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -181,8 +182,9 @@ function showDistanceCatalogue() {
   watch.href = "?record=" + encodeURIComponent(example.id) + "#catalogue";
   $("watch-moon-path").href = "?record=" + encodeURIComponent(moonPath.record.id) + "#catalogue";
   $("watch-bridge-control").href = "?record=" + encodeURIComponent(bridgeControl.record.id) + "#catalogue";
-  for (const [id,target] of fourSwitchTargets) {
-    $("watch-"+target).href = "?record=" + encodeURIComponent(id) + "#catalogue";
+  for (const [id, path] of fourSwitchTargets) {
+    const prefix = path.unknotStep === undefined ? "watch-" : "watch-via-unknot-";
+    $(prefix+path.namedTarget).href = "?record=" + encodeURIComponent(id) + "#catalogue";
   }
 }
 function populateSelector() {
@@ -200,13 +202,18 @@ function recordCaption() {
   $("record-type").textContent = kindNames[selected.kind];
   const start = knot ? formula(knot.q) : sourceName(selected.start);
   let heading = start;
+  if (selected.id === deltaEdgeId) heading = "\\(12\\mathrm n430\\) to \\(8_{12}\\)";
   if (selected.kind === "path") {
     const target = knotFor(selected.target);
     heading = selected.id === distances.example.record.id ? "Cinquefoil to trefoil" :
       start + " to " + (target ? formula(target.q) : sourceName(selected.target));
     if (selected.id === moonPath.record.id) heading = "\\(4_1 \\mathbin{\\#} 4_1\\) to \\(8_{16}\\)";
     if (selected.id === bridgeControl.record.id) heading = "\\(8_{18}\\) to the figure-eight";
-    if (fourSwitchTargets.has(selected.id)) heading = "\\(8_{18}\\) to \\(8_{" + fourSwitchTargets.get(selected.id).split("_")[1] + "}\\)";
+    if (fourSwitchTargets.has(selected.id)) {
+      const path = fourSwitchTargets.get(selected.id);
+      heading = "\\(8_{18}\\) to \\(8_{" + path.namedTarget.split("_")[1] + "}\\)";
+      if (path.unknotStep !== undefined) heading += " through the unknot";
+    }
   }
   $("current-knot").textContent = heading; typeset($("current-knot"));
   if (knot && selected.kind === "proof" && !community.has(selected.id)) {
@@ -215,10 +222,14 @@ function recordCaption() {
     $("bound").replaceChildren(document.createTextNode(selected.switches+" crossing changes in this witness. Ordinary unknotting number: "+bounds+". "));
     const a=element("a","Proof of the bounds"); a.href=knot.lower_source; $("bound").append(a); typeset($("bound"));
   } else if (fourSwitchTargets.has(selected.id)) {
-    $("bound").textContent = "Ordinary Gordian distance \\(3\\leq d_G\\leq4\\). All four switches occur on the same fifteen-crossing drawing. " +
-      "Four is optimal among single drawings with at most sixteen crossings. ";
-    const proof = element("a","Lower bound and single-drawing census");
-    proof.href = "../learned-reidemeister/moon-table.html#sixteen";
+    const path = fourSwitchTargets.get(selected.id);
+    const throughUnknot = path.unknotStep !== undefined;
+    $("bound").textContent = "Ordinary Gordian distance \\(3\\leq d_G\\leq4\\). " + (throughUnknot
+      ? "This four-switch upper witness passes through a crossing-free circle at frame \\(" + path.unknotStep +
+        "\\). Every switch is on an eight-crossing drawing. "
+      : "All four switches occur on the same fifteen-crossing drawing. Four is optimal among single drawings with at most sixteen crossings. ");
+    const proof = element("a", throughUnknot ? "Lower bound and census for separate drawings" : "Lower bound and single-drawing census");
+    proof.href = "../learned-reidemeister/moon-table.html#" + (throughUnknot ? "three-drawings" : "sixteen");
     $("bound").append(proof);
     typeset($("bound"));
   } else if (selected.id === bridgeControl.record.id) {
@@ -337,6 +348,7 @@ function reuse() {
   if(selected.kind==="edge") {
     const sample=catalogue.proofs.find(p=>p.dependencies.includes(selected.id));
     if(sample) edit(draft("proof",sample.start,sample.moves));
+    else if(selected.target) edit({...draft("path",selected.start,[["use",selected.id]]),target:selected.target});
     else edit(draft("proof",selected.start,[["use",selected.id]]));
   } else {
     const value = draft(selected.kind, selected.start, selected.moves);
@@ -416,12 +428,12 @@ new ResizeObserver(()=>{if(selected)paint();}).observe($("stage"));
 reducedMotion.addEventListener("change",()=>{if(selected)paint();});
 async function init(){
   const params=new URLSearchParams(location.search),id=params.get("record");
-  let targets;
-  [catalogue,drawings,distances,moonPath,bridgeControl,targets] = await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json"),json("moon-path.json"),
-    json("../learned-reidemeister/moon-bridge-new-control.json"),json("moon-four-paths.json")]);
-  for (const path of targets) fourSwitchTargets.set(path.record.id,path.namedTarget);
+  let targets, viaUnknot;
+  [catalogue,drawings,distances,moonPath,bridgeControl,targets,viaUnknot] = await Promise.all([json("catalog.json"),json("frames.json"),json("distances.json"),json("moon-path.json"),
+    json("../learned-reidemeister/moon-bridge-new-control.json"),json("moon-four-paths.json"),json("moon-eight-paths.json")]);
+  for (const path of [...targets,...viaUnknot]) fourSwitchTargets.set(path.record.id,path);
   for(const r of [...catalogue.proofs,...catalogue.edges])records.set(r.id,r);
-  for(const {record,movie:frames} of [distances.example,moonPath,bridgeControl,...targets]) {
+  for(const {record,movie:frames} of [distances.example,moonPath,bridgeControl,...targets,...viaUnknot]) {
     records.set(record.id,record);
     curatedMovies.set(record.id,frames);
   }

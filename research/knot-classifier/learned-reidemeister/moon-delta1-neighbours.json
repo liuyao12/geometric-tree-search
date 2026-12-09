@@ -1,0 +1,1359 @@
+{
+ "seed": 31812291,
+ "perSource": 1536,
+ "sourceDigest": "ee079bf7810d8166e9f8abebe24f96288ba19099b9ad1d90ad3ca431058b70a1",
+ "table": {
+  "primesByCrossings": {
+   "3": 1,
+   "4": 1,
+   "5": 2,
+   "6": 3,
+   "7": 7,
+   "8": 21,
+   "9": 49,
+   "10": 165,
+   "11": 552,
+   "12": 2176,
+   "13": 9988,
+   "14": 46972
+  },
+  "candidates": [
+   {
+    "name": "K11n34",
+    "mirror": false,
+    "fp": 2611429567,
+    "reachedFrom": []
+   },
+   {
+    "name": "K11n34",
+    "mirror": true,
+    "fp": 2505035796,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K11n42",
+    "mirror": false,
+    "fp": 2611429567,
+    "reachedFrom": []
+   },
+   {
+    "name": "K11n42",
+    "mirror": true,
+    "fp": 2505035796,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K12n313",
+    "mirror": false,
+    "fp": 1081089064,
+    "reachedFrom": []
+   },
+   {
+    "name": "K12n313",
+    "mirror": true,
+    "fp": 3213091787,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K12n430",
+    "mirror": false,
+    "fp": 3180193490,
+    "reachedFrom": [
+     "8_12"
+    ]
+   },
+   {
+    "name": "K12n430",
+    "mirror": true,
+    "fp": 3255917729,
+    "reachedFrom": [
+     "8_12"
+    ]
+   },
+   {
+    "name": "K13n65",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n65",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n71",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n71",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n866",
+    "mirror": false,
+    "fp": 2664930162,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n866",
+    "mirror": true,
+    "fp": 3896144528,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1019",
+    "mirror": false,
+    "fp": 2664930162,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1019",
+    "mirror": true,
+    "fp": 3896144528,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1496",
+    "mirror": false,
+    "fp": 2633510195,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n1496",
+    "mirror": true,
+    "fp": 4256400380,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1756",
+    "mirror": false,
+    "fp": 53566132,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1756",
+    "mirror": true,
+    "fp": 1391239790,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1757",
+    "mirror": false,
+    "fp": 1789145055,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n1757",
+    "mirror": true,
+    "fp": 1682751284,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3871",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n3871",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3872",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n3872",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3897",
+    "mirror": false,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3897",
+    "mirror": true,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n3934",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n3934",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3936",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n3936",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3938",
+    "mirror": false,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n3938",
+    "mirror": true,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n4582",
+    "mirror": false,
+    "fp": 1424012269,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n4582",
+    "mirror": true,
+    "fp": 3692453094,
+    "reachedFrom": []
+   },
+   {
+    "name": "K13n4591",
+    "mirror": false,
+    "fp": 1466838211,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K13n4591",
+    "mirror": true,
+    "fp": 1497507743,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n3798",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n3798",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n4425",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n4425",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n5152",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n5152",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n5486",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n5486",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n6082",
+    "mirror": false,
+    "fp": 33029355,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n6082",
+    "mirror": true,
+    "fp": 2119286649,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n7469",
+    "mirror": false,
+    "fp": 4261151496,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n7469",
+    "mirror": true,
+    "fp": 2174894202,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n7708",
+    "mirror": false,
+    "fp": 4024684448,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n7708",
+    "mirror": true,
+    "fp": 15916719,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9023",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9023",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9290",
+    "mirror": false,
+    "fp": 2870168582,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9290",
+    "mirror": true,
+    "fp": 601727757,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9684",
+    "mirror": false,
+    "fp": 3142478556,
+    "reachedFrom": [
+     "8_12"
+    ]
+   },
+   {
+    "name": "K14n9684",
+    "mirror": true,
+    "fp": 1595378131,
+    "reachedFrom": [
+     "8_12"
+    ]
+   },
+   {
+    "name": "K14n9773",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9773",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9882",
+    "mirror": false,
+    "fp": 279420913,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n9882",
+    "mirror": true,
+    "fp": 2684990562,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n10011",
+    "mirror": false,
+    "fp": 279420913,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n10011",
+    "mirror": true,
+    "fp": 2684990562,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n10119",
+    "mirror": false,
+    "fp": 1551008338,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n10119",
+    "mirror": true,
+    "fp": 2858012464,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n10990",
+    "mirror": false,
+    "fp": 2174894202,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n10990",
+    "mirror": true,
+    "fp": 4261151496,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n11063",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n11063",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n11129",
+    "mirror": false,
+    "fp": 3106632495,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n11129",
+    "mirror": true,
+    "fp": 1187548356,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n11515",
+    "mirror": false,
+    "fp": 3106632495,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n11515",
+    "mirror": true,
+    "fp": 1187548356,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n11680",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n11680",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n12763",
+    "mirror": false,
+    "fp": 1551008338,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n12763",
+    "mirror": true,
+    "fp": 2858012464,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n14735",
+    "mirror": false,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n14735",
+    "mirror": true,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n14833",
+    "mirror": false,
+    "fp": 1187548356,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n14833",
+    "mirror": true,
+    "fp": 3106632495,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n15285",
+    "mirror": false,
+    "fp": 1038263122,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n15285",
+    "mirror": true,
+    "fp": 1113987361,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n15581",
+    "mirror": false,
+    "fp": 4256400380,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n15581",
+    "mirror": true,
+    "fp": 2633510195,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n18909",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n18909",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n18911",
+    "mirror": false,
+    "fp": 949411639,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n18911",
+    "mirror": true,
+    "fp": 4281893675,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n21673",
+    "mirror": false,
+    "fp": 2890784943,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n21673",
+    "mirror": true,
+    "fp": 895911044,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n22185",
+    "mirror": false,
+    "fp": 2763774811,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n22185",
+    "mirror": true,
+    "fp": 708121528,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n22589",
+    "mirror": false,
+    "fp": 2763774811,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n22589",
+    "mirror": true,
+    "fp": 708121528,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n23325",
+    "mirror": false,
+    "fp": 2858012464,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n23325",
+    "mirror": true,
+    "fp": 1551008338,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n23411",
+    "mirror": false,
+    "fp": 3106632495,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n23411",
+    "mirror": true,
+    "fp": 1187548356,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n23417",
+    "mirror": false,
+    "fp": 1551008338,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n23417",
+    "mirror": true,
+    "fp": 2858012464,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n23940",
+    "mirror": false,
+    "fp": 1187548356,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n23940",
+    "mirror": true,
+    "fp": 3106632495,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n24036",
+    "mirror": false,
+    "fp": 2858012464,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n24036",
+    "mirror": true,
+    "fp": 1551008338,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n24396",
+    "mirror": false,
+    "fp": 2890784943,
+    "reachedFrom": [
+     "3_1"
+    ]
+   },
+   {
+    "name": "K14n24396",
+    "mirror": true,
+    "fp": 895911044,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n25281",
+    "mirror": false,
+    "fp": 2578531270,
+    "reachedFrom": []
+   },
+   {
+    "name": "K14n25281",
+    "mirror": true,
+    "fp": 385814684,
+    "reachedFrom": [
+     "3_1"
+    ]
+   }
+  ]
+ },
+ "counts": {
+  "3_1": {
+   "drawings": 1536,
+   "switches": 33778,
+   "unitAlexander": 10920,
+   "reducedUnknots": 10887,
+   "certifiedUnknots": 32,
+   "nontrivialDelta1Candidates": 1
+  },
+  "8_3": {
+   "drawings": 1536,
+   "switches": 32248
+  },
+  "8_12": {
+   "drawings": 1536,
+   "switches": 32248,
+   "unitAlexander": 5,
+   "nontrivialDelta1Candidates": 5
+  },
+  "K11n34": {
+   "drawings": 384,
+   "switches": 8442
+  },
+  "K11n42": {
+   "drawings": 384,
+   "switches": 8442
+  }
+ },
+ "distinctNontrivialClasses": {
+  "3_1": 1,
+  "8_3": 0,
+  "8_12": 1
+ },
+ "nontrivialRepresentatives": {
+  "3_1": [
+   {
+    "invariant": [
+     "x^16 - 5 x^14 + 11 x^12 - 15 x^10 + 15 x^8 - 11 x^6 + 4 x^4 + 4 x^2 - 10 + 15 x^-2 - 15 x^-4 + 11 x^-6 - 5 x^-8 + x^-10",
+     "x^2 y^6 + 2 x^2 y^4 + x^2 y^2 - y^8 - 5 y^6 - 8 y^4 - 4 y^2 + 1 + x^-2 y^8 + 6 x^-2 y^6 + 11 x^-2 y^4 + 6 x^-2 y^2 - 2 x^-4 y^6 - 6 x^-4 y^4 - 4 x^-4 y^2 + x^-6 y^4 + x^-6 y^2",
+     [
+      "2 Z",
+      "2 Z + Z_8",
+      "3 Z + Z_3",
+      "Z"
+     ]
+    ],
+    "witness": {
+     "source": "3_1",
+     "origin": null,
+     "setup": [
+      [
+       "r2up",
+       2,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       "r3",
+       4,
+       0
+      ],
+      [
+       "r3",
+       2,
+       0
+      ],
+      [
+       "r2up",
+       1,
+       0,
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       "r3",
+       0,
+       1
+      ],
+      [
+       "r3",
+       2,
+       0
+      ],
+      [
+       "r2up",
+       2,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       "r3",
+       8,
+       0
+      ],
+      [
+       "r3",
+       6,
+       0
+      ],
+      [
+       "r3",
+       5,
+       1
+      ],
+      [
+       "r2up",
+       8,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       "r3",
+       10,
+       0
+      ],
+      [
+       "r3",
+       8,
+       0
+      ],
+      [
+       "r3",
+       9,
+       1
+      ],
+      [
+       "r3",
+       1,
+       1
+      ],
+      [
+       "r3",
+       3,
+       0
+      ],
+      [
+       "r2up",
+       8,
+       1,
+       0,
+       1,
+       0,
+       1
+      ],
+      [
+       "r3",
+       3,
+       1
+      ],
+      [
+       "r3",
+       10,
+       0
+      ],
+      [
+       "r3",
+       6,
+       0
+      ],
+      [
+       "r3",
+       9,
+       1
+      ],
+      [
+       "r2up",
+       8,
+       0,
+       1,
+       3,
+       1,
+       1
+      ],
+      [
+       "r3",
+       10,
+       0
+      ],
+      [
+       "r3",
+       9,
+       1
+      ],
+      [
+       "r2up",
+       0,
+       0,
+       1,
+       5,
+       0,
+       1
+      ],
+      [
+       "r2up",
+       0,
+       1,
+       1,
+       7,
+       1,
+       1
+      ],
+      [
+       "r2up",
+       15,
+       0,
+       1,
+       9,
+       0,
+       0
+      ],
+      [
+       "r2up",
+       2,
+       1,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       "r2up",
+       5,
+       1,
+       0,
+       15,
+       1,
+       1
+      ],
+      [
+       "r3",
+       5,
+       0
+      ],
+      [
+       "r3",
+       5,
+       1
+      ],
+      [
+       "r2up",
+       20,
+       1,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       "r3",
+       23,
+       0
+      ],
+      [
+       "r3",
+       20,
+       1
+      ],
+      [
+       "r2",
+       10
+      ],
+      [
+       "r2up",
+       23,
+       0,
+       0,
+       17,
+       0,
+       1
+      ],
+      [
+       "r3",
+       5,
+       0
+      ],
+      [
+       "r3",
+       18,
+       0
+      ],
+      [
+       "r3",
+       5,
+       0
+      ],
+      [
+       "r2",
+       10
+      ],
+      [
+       "r2up",
+       1,
+       0,
+       0,
+       12,
+       0,
+       0
+      ],
+      [
+       "r3",
+       22,
+       0
+      ],
+      [
+       "r3",
+       16,
+       1
+      ],
+      [
+       "r3",
+       22,
+       1
+      ],
+      [
+       "r3",
+       19,
+       0
+      ],
+      [
+       "r2",
+       25
+      ]
+     ],
+     "site": 3,
+     "after": "zabcdefghhijkblmnoepqfrsaltnoduvwxpqgrmtckjyxwvuyisBZouODnfbhHzYo3Coc",
+     "simplified": "qabcdefghbijkfeklmanjdopglnicophmBjvsBb3vZJkc"
+    }
+   }
+  ],
+  "8_3": [],
+  "8_12": [
+   {
+    "invariant": [
+     "-x^12 + 4 x^10 - 7 x^8 + 9 x^6 - 9 x^4 + 6 x^2 - 1 - 3 x^-2 + 7 x^-4 - 9 x^-6 + 9 x^-8 - 6 x^-10 + 3 x^-12 - x^-14",
+     "-x^6 y^2 - x^6 + 2 x^4 y^4 + 4 x^4 y^2 + 2 x^4 - x^2 y^6 - 3 x^2 y^4 - 2 x^2 y^2 - y^4 - 3 y^2 - 1 + x^-2 y^6 + 3 x^-2 y^4 + 3 x^-2 y^2 + x^-2 - x^-4 y^4 - x^-4 y^2",
+     [
+      "Z"
+     ]
+    ],
+    "witness": {
+     "source": "8_12",
+     "origin": 4,
+     "setup": [
+      [
+       "r2up",
+       10,
+       1,
+       1,
+       14,
+       1,
+       1
+      ],
+      [
+       "r3",
+       0,
+       0
+      ],
+      [
+       "r3",
+       7,
+       1
+      ],
+      [
+       "r3",
+       12,
+       0
+      ],
+      [
+       "r3",
+       10,
+       1
+      ],
+      [
+       "r3",
+       10,
+       0
+      ],
+      [
+       "r3",
+       2,
+       1
+      ],
+      [
+       "r2up",
+       5,
+       1,
+       1,
+       7,
+       0,
+       1
+      ],
+      [
+       "r3",
+       16,
+       1
+      ],
+      [
+       "r3",
+       17,
+       0
+      ],
+      [
+       "r3",
+       5,
+       1
+      ],
+      [
+       "r3",
+       10,
+       1
+      ],
+      [
+       "r3",
+       3,
+       1
+      ],
+      [
+       "r2up",
+       18,
+       1,
+       1,
+       11,
+       1,
+       1
+      ],
+      [
+       "r3",
+       3,
+       0
+      ],
+      [
+       "r3",
+       13,
+       1
+      ],
+      [
+       "r3",
+       19,
+       0
+      ],
+      [
+       "r3",
+       0,
+       0
+      ],
+      [
+       "r3",
+       10,
+       0
+      ],
+      [
+       "r3",
+       12,
+       0
+      ],
+      [
+       "r2up",
+       8,
+       0,
+       0,
+       7,
+       1,
+       0
+      ],
+      [
+       "r3",
+       16,
+       1
+      ],
+      [
+       "r3",
+       13,
+       1
+      ],
+      [
+       "r2up",
+       17,
+       1,
+       1,
+       13,
+       0,
+       1
+      ],
+      [
+       "r3",
+       2,
+       1
+      ],
+      [
+       "r3",
+       0,
+       0
+      ],
+      [
+       "r3",
+       18,
+       1
+      ],
+      [
+       "r3",
+       13,
+       0
+      ],
+      [
+       "r2",
+       12
+      ],
+      [
+       "r2up",
+       18,
+       1,
+       0,
+       14,
+       1,
+       0
+      ],
+      [
+       "r3",
+       22,
+       1
+      ],
+      [
+       "r3",
+       25,
+       0
+      ],
+      [
+       "r3",
+       17,
+       0
+      ],
+      [
+       "r3",
+       9,
+       0
+      ],
+      [
+       "r3",
+       19,
+       1
+      ],
+      [
+       "r2",
+       20
+      ],
+      [
+       "r2up",
+       1,
+       0,
+       1,
+       0,
+       1,
+       1
+      ],
+      [
+       "r3",
+       16,
+       0
+      ],
+      [
+       "r3",
+       22,
+       1
+      ],
+      [
+       "r3",
+       18,
+       1
+      ],
+      [
+       "r3",
+       17,
+       0
+      ],
+      [
+       "r3",
+       13,
+       0
+      ],
+      [
+       "r2",
+       17
+      ]
+     ],
+     "site": 16,
+     "after": "yabcdefghfijkllmnopkqirstdcbeuvqjpowxtahgrwnmvuxsdnEzBhLu3SixorIH",
+     "simplified": "qabcdefdghigjklbcmnihoplafejonmpktRzszbptnKic"
+    }
+   }
+  ]
+ },
+ "matches": [],
+ "namedReverseCandidates": []
+}
