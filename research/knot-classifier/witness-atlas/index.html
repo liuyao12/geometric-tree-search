@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Unknotting witness atlas · Geometric Tree Search</title>
+  <meta name="description" content="Watch verified knot diagrams change one crossing at a time. Contribute a proof or a crossing change for other proofs to reuse.">
+  <link rel="stylesheet" href="atlas.css">
+  <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script type="module" src="atlas.mjs"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to catalogue</a>
+<header><div class="wrap top"><a class="brand" href="../manuscripts.html">Geometric Tree Search</a>
+  <nav aria-label="Atlas navigation"><a href="#catalogue">Catalogue</a><a href="#community">Community</a><a href="#contribute">Contribute</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="intro"><div><h1>Unknotting witness atlas</h1>
+    <p>Follow a knot to the unknot, one move at a time. Each proof records the starting diagram, the crossing changes and the isotopies.</p></div>
+    <a class="primary" href="#contribute">Contribute a witness</a></div>
+  <p id="load-error" class="notice" role="alert" hidden></p>
+  <section class="workbench" id="catalogue" aria-label="Witness catalogue">
+    <aside><h2>Weaving knots</h2><p class="aside-note" id="seed-count">Loading witnesses…</p>
+      <div id="knots" class="knots" aria-label="Choose a knot"></div>
+      <div class="aside-foot"><a href="../learned-reidemeister/weaving-paper.pdf">Read the three-braid paper</a>
+      <a href="catalog.json" download>Download the catalogue</a></div>
+    </aside>
+    <article class="viewer" aria-labelledby="current-knot">
+      <div class="viewer-head"><div><div id="record-type" class="label">Proof replay</div><h2 id="current-knot">Loading diagram…</h2></div>
+        <label class="compact">Witness <select id="witness" disabled aria-label="Witness on this knot"></select></label></div>
+      <div id="stage" class="stage"><canvas id="ghost" aria-hidden="true"></canvas><canvas id="drawing" role="img" aria-label="Knot diagram"></canvas>
+        <div class="stage-info"><span id="crossings"></span><label><input id="labels" type="checkbox"> Crossing labels</label></div>
+        <div id="frame-message" class="frame-message" hidden></div></div>
+      <div class="transport"><button type="button" class="primary play" id="play" disabled>Play</button>
+        <button id="prev" type="button" aria-label="Previous move" disabled>Previous</button><button id="next" type="button" aria-label="Next move" disabled>Next</button>
+        <input type="range" id="seek" min="0" max="1" value="0" aria-label="Move number" disabled>
+        <output id="position" for="seek"></output></div>
+      <div class="caption"><strong id="step-name"></strong><p id="step-hint"></p></div>
+      <div class="proof-meta"><p id="bound"></p><p id="credit"></p>
+        <div class="actions"><a id="permalink" href="#catalogue">Link to this step</a>
+          <button class="link" id="save-record" type="button">Download proof</button>
+          <button class="link" id="use-record" type="button">Use in a contribution</button></div></div>
+      <details id="moves-section"><summary>Move list and reused crossings</summary><p id="edge-links"></p><ol id="move-list" start="1"></ol></details>
+      <details id="endpoint-section" hidden><summary>Exact endpoint and crossing reference</summary><pre id="endpoint-data"></pre></details>
+    </article>
+  </section>
+  <section id="community" class="section"><div class="section-head"><div><h2>Reusable crossings and community proofs</h2>
+    <p>A crossing record proves a path with exactly one switch. A later proof can cite its ID whenever it reaches the same labelled diagram.</p></div>
+    <button type="button" id="refresh">Refresh contributions</button></div>
+    <label class="compact">Show <select id="collection"><option value="local">Seed crossings for the selected knot</option><option value="all">All community records</option><option value="edge">Community crossings</option><option value="proof">Community proofs</option></select></label>
+    <p id="registry-status" class="subtle" role="status"></p><div id="records" class="record-list"></div>
+  </section>
+  <section id="contribute" class="section"><h2>Contribute a witness</h2>
+    <p>Submit a path to one crossing-free circle or contribute a single crossing change. The checker replays each move in Regina and checks the endpoint. Accepted records can be cited by their permanent IDs.</p>
+    <div class="compose"><div class="compose-tools"><h3>Start a record</h3>
+      <label class="compact">Starting diagram <select id="start" aria-label="Starting diagram"></select></label>
+      <label class="compact">Crossing index <input id="site" type="number" value="0" min="0" step="1"></label>
+      <button id="make-edge" type="button">Make a single crossing change</button>
+      <button id="make-proof" type="button">Copy the selected witness</button>
+      <button id="continue-edge" type="button" disabled>Continue from the selected crossing</button>
+      <button id="make-braid" type="button">Start with another closed braid</button>
+      <details><summary>Move format</summary><p>Crossings are numbered from zero in the diagram immediately before each move. A braid uses signed Artin generator indices. A reference of the form <code>["use", "edge-…"]</code> replays a checked crossing record.</p><p><a href="https://github.com/liuyao12/geometric-tree-search/blob/main/research/knot-classifier/witness-atlas/format.md">Certificate format and checker</a></p></details>
+    </div><div class="editor">
+      <label for="payload">Witness JSON</label>
+      <textarea id="payload" rows="13" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Choose a starting record or paste your certificate here."></textarea>
+      <label for="by">Contributor credit</label><input id="by" type="text" maxlength="120" placeholder="Name or public handle">
+      <div class="actions"><button type="button" id="send" class="primary">Prepare submission</button><button type="button" id="copy">Copy JSON</button></div>
+      <p class="subtle">The submission opens as a public GitHub issue. Sign in there and choose <strong>Create</strong> to send it. The automatic check posts its result on the issue.</p>
+      <p id="submit-status" role="status"></p><a id="issue-link" class="primary" hidden target="_blank" rel="noopener">Open submission on GitHub</a>
+    </div></div>
+  </section>
+</main><footer><div class="wrap"><a href="../manuscripts.html">Knot manuscripts and witnesses</a><a href="verify.py">Download the checker</a></div></footer>
+</body></html>
