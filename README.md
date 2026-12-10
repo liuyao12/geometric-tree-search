@@ -17,6 +17,18 @@ All new or revised tiling tree searches must use the [basic tiling algorithm](./
 
 ## Browser Pages
 
+The [project directory](https://liuyao12.github.io/geometric-tree-search/) is the curated entry point. App source and canonical HTML live under `apps/`; older short root paths are compatibility redirects that preserve query strings and fragments. The main essay and the current four-dimensional surface viewer remain at the root.
+
+- [4D Hat–Turtle Surface](https://liuyao12.github.io/geometric-tree-search/hat-turtle.html)
+  The integral D4 triangulated tile, full-circle orthogonal projection family,
+  exact vertex inspection, and intrinsic point capacities.
+- [GCTS + RL research notebook](https://liuyao12.github.io/geometric-tree-search/docs/research/gcts-rl-renewal/)
+  Learning and Wang-style proof search; dated results and archived evidence.
+- [Knot manuscripts and witnesses](https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/manuscripts.html)
+  Papers, replayable witnesses and checkers.
+- [Exact polyhedral tiling search](https://liuyao12.github.io/geometric-tree-search/apps/quasicrystal-exact/)
+  Live searches across geometric 3D tile systems, separate from retired materials research.
+
 - [Held Circle Packing Search](./circle-packing-search/)
   Search corner-generated packings of circles with integer bends inside the
   unit disk. The browser solver removes rotational and reflectional symmetry,
@@ -27,13 +39,13 @@ All new or revised tiling tree searches must use the [basic tiling algorithm](./
   toy models for crystallography. The materials reconstruction and atomistic
   growth research lane has been retired.
 
-- [Penrose Model-Set Tiler](./penrose-model-set/)
-  An exact cyclotomic search laboratory for genuine P2 kite–dart and P3 rhomb
-  prototiles. Family presets stage a catalog that can be edited before running;
-  mixed P2/P3 searches use a common exact atomization and expose placements,
-  early prunes, and rollbacks live.
-- [A₂ Online Tiler](./a2-online-tiler/)
-  A separate live GCTS laboratory with outward growth around an arbitrary seed
+- [Penrose and cyclotomic tilings](./apps/penrose-model-set/)
+  The marking-space workbench learns compatible finite contact equations.
+  The [live tiling atlas](./apps/penrose-model-set/atlas.html) and
+  [Ammann–Beenker experiment](./apps/penrose-model-set/ammann-beenker.html)
+  provide complementary geometric controls.
+- [A₂ Online Tiler and polygon editor](./apps/a2-online-tiler/)
+  The live companion tiler compares base search and online learning on the shared kite grid. The [polygon editor](./apps/a2-online-tiler/polygon.html) provides a separate laboratory with outward growth around an arbitrary seed
   and exact finite-boundary decision modes. Its catalog supports Hat, Turtle,
   mixed systems, and custom closed A₂ loops; custom tiles can also be used as
   the initial seed. Trial, acceptance, explicit backtrack, and learned-marking

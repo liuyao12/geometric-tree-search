@@ -1,8 +1,9 @@
 name: Publish GitHub Pages
 
 on:
-  # Publication is explicitly dispatched. The hosted macOS fallback uses a
-  # separate group so an unassigned Linux job cannot hold its runner queue.
+  # Deploy only the curated gh-pages tree; never upload the research archive in main.
+  push:
+    branches: [gh-pages]
   workflow_dispatch:
     inputs:
       runner:
@@ -33,6 +34,8 @@ jobs:
     steps:
       - name: Check out the release
         uses: actions/checkout@v4
+        with:
+          ref: gh-pages
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Provide gtar when needed on macOS
