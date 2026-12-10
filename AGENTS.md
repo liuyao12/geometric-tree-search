@@ -40,3 +40,9 @@ retired at the user's request on 2026-10-31. Preserve the basic 3D lattice tiler
 its geometric catalogues, polyhedral tilings and related crystallography toy
 models. Do not recreate retired materials datasets, models or reconstruction
 experiments unless the user explicitly requests that work again.
+
+## Repository size and Pages publication
+
+The website is a curated, lightweight algorithm/demo site on `gh-pages`. Never publish the entire `main` checkout: its historical proof and experiment archives exceed the Pages limit. Publish reviewed page changes and their actual runtime dependencies to `gh-pages`, retaining its evidence router, and verify the deployed site. Keep compressed deployment artifacts comfortably below 1 GB (target 750 MB or less). Check file sizes and links before publishing.
+
+Do not commit bulk experiment outputs, repeated proof-search snapshots, large evidence archives, intermediate checkpoints or generated datasets to the algorithm repository. Keep them in external research storage or a dedicated evidence archive, with a small manifest of content hashes, provenance, reproduction commands and durable links. Small regression fixtures and genuinely required browser data are exceptions. Do not delete existing proof certificates or rewrite shared history until an independent archive has been copied and verified. Never upload bulk evidence to Pages as a workaround.
