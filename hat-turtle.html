@@ -32,6 +32,19 @@ c = [15,12,15,12,15,12,15,12,15,12,15,12,15,12]</pre>
 <p>A completed junction has intrinsic curvature (12−c)·30°. Interior vertices of a tile can have positive or negative curvature. For a closed edge-to-edge tiling, the total boundary contributions in the two capacity classes are 45 and 36 per tile, so a surface made of N tiles has 6N junctions, 7N tile edges and N tile faces. Its Euler characteristic is zero. Thus a connected closed surface would be a torus or Klein bottle; existence of such a tiling is not asserted.</p>
 <details><summary>Exact lattice vertices and faces</summary><table id="vertices"><thead><tr><th>Index</th><th>(x,y,z,w)</th><th>t</th><th>c</th></tr></thead><tbody></tbody></table><pre id="faces"></pre><button id="download">Save tile data (JSON)</button></details>
 <p class="muted">The lifted hat–turtle family is related to the <a href="https://www.math.univ-toulouse.fr/~cheritat/2023-monotile/4D-lift/">four-dimensional lift of Nan Ma and Arnaud Chéritat</a>. The intrinsic capacity rule and the particular triangulation shown here are the subject of this GCTS investigation. The existence and classification of complete surface tilings under the full lattice symmetry group remain open.</p>
+<h2 id="rigid-3-chain">A rigid tetrahedral extension</h2>
+<p>Keep the original 24 triangles as a distinguished surface and add 15 lattice vertices and 34 tetrahedra. The resulting 3-dimensional simplicial complex in ℝ⁴ has 35 vertices and 134 edges. Its edge framework is infinitesimally rigid (rank 130 modulo 100003). The 561 pairwise separating hyperplanes certify that tetrahedra intersect only in common simplices.</p>
+<p><strong>Assembly caveat.</strong> This is not a face-connected tetrahedral solid: its face-adjacency graph has 26 components, with a largest component of three tetrahedra. There are 117 triangular faces incident to one tetrahedron, eight incident to two and one incident to three. Edge and vertex attachments are essential in this candidate. A simpler face-connected assembly is an open search objective.</p>
+<p>The kagome stripes are covered by selected edges of the complex, not necessarily by creases on its surface. The viewer uses the same orthogonal projection pencil and constant scale as the single-tile view above, without alignment rotations.</p>
+<section class="demo" aria-label="Tetrahedral extension projection">
+<div class="controls"><button id="b-play">▶ Play</button><button data-b-angle="0">Hat</button><button data-b-angle="equal">1:1</button><button data-b-angle="turtle">Turtle</button><button data-b-angle="90">90°</button><output id="b-angle">0°</output></div>
+<div class="angle-control"><svg id="b-dial" class="angle-dial" viewBox="0 0 160 160" tabindex="0" role="slider" aria-label="Tetrahedral projection angle" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><circle cx="80" cy="80" r="58" fill="#f8fafb" stroke="#aebac4"/><g id="b-ticks"></g><line id="b-hand" x1="80" y1="80" x2="80" y2="22" stroke="#23698c" stroke-width="2"/><circle id="b-knob" cx="80" cy="22" r="6" fill="#23698c"/><text id="b-dial-value" x="80" y="104" font-size="12" text-anchor="middle">0°</text></svg><span class="dial-note">Drag the dial or choose a preset. Presets animate along the shortest arc.</span></div>
+<div class="controls"><label><input id="b-skin" type="checkbox" checked> Original surface</label><label><input id="b-wire" type="checkbox" checked> Tetrahedral edges</label><label><input id="b-fill" type="checkbox"> Tetrahedral faces</label><label><input id="b-hat" type="checkbox" checked> Hat kagome edges</label><label><input id="b-turtle" type="checkbox" checked> Turtle kagome edges</label><label><input id="b-points" type="checkbox"> Vertices</label></div>
+<div class="controls"><label>Assembly view <select id="b-component"><option value="-1">All tetrahedra</option></select></label><label>Tetrahedron <select id="b-tet"><option value="-1">All in selection</option></select></label></div>
+<svg id="b-view" viewBox="0 0 640 480" style="width:100%;height:auto;display:block;background:white" aria-label="Projection of the tetrahedral complex"></svg>
+<div class="legend"><span><i class="swatch" style="background:#2563eb"></i>Hat kagome</span><span><i class="swatch" style="background:#16a34a"></i>Turtle kagome</span><span><i class="swatch" style="background:#7c3aed"></i>Both</span></div><div id="b-stats" class="stats"></div><div id="b-readout" class="vertex-readout">Hover over a vertex for exact coordinates.</div>
+</section>
+<details><summary>Exact tetrahedral data and face-connected components</summary><pre id="b-data"></pre><button id="b-download">Save tetrahedral data (JSON)</button></details>
 </main><script>
 "use strict";
 const V=[[-1,1,-1,-1],[0,2,-1,-1],[1,1,-1,-1],[1,0,0,-1],[2,0,0,0],[2,-1,0,1],[1,-1,1,1],[0,0,1,1],[-1,-1,1,1],[-2,-1,1,0],[-3,-1,1,-1],[-3,0,1,-2],[-2,0,0,-2],[-2,1,-1,-2],[-1,0,0,-1],[-1,-1,1,-1],[0,0,2,0],[0,0,0,-2],[-1,-1,-1,-1],[0,0,0,0]], F=[[0,1,2],[0,2,17],[0,12,13],[0,14,12],[0,18,14],[0,17,18],[2,3,17],[3,4,19],[3,19,17],[4,5,6],[4,6,19],[6,7,19],[7,8,16],[7,16,19],[8,9,15],[8,15,16],[9,10,15],[10,11,12],[10,12,15],[12,14,18],[12,18,15],[15,19,16],[15,18,19],[17,19,18]],t=[10,3,5,9,5,3,5,9,5,6,5,3,10,3],c=[15,12,15,12,15,12,15,12,15,12,15,12,15,12];
@@ -111,4 +124,54 @@ $("play").onclick=()=>{if(running){stopAnimation();return}stopAnimation();runnin
 document.querySelectorAll("[data-angle]").forEach(b=>b.onclick=()=>animateTo(b.dataset.angle==="turtle"?turtleAngle*180/Math.PI:b.dataset.angle==="equal"?equalAngle*180/Math.PI:Number(b.dataset.angle)));
 for(const id of ["color","labels","cut","outline","translucent","align","view-mode","backs","collapsed"])$(id).addEventListener("input",draw);
 $("vertices").querySelector("tbody").innerHTML=V.map((v,i)=>"<tr><td>"+i+"</td><td>("+v.join(", ")+")</td><td>"+(t[i]??"—")+"</td><td>"+(c[i]??"—")+"</td></tr>").join("");$("faces").textContent=JSON.stringify(F,null,1);$("download").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({vertices:V,faces:F,t,c,origin_index:19},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="D4-surface-tile.json";a.click();URL.revokeObjectURL(u)};draw();
+</script><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const V=[[-1,1,-1,-1],[0,2,-1,-1],[1,1,-1,-1],[1,0,0,-1],[2,0,0,0],[2,-1,0,1],[1,-1,1,1],[0,0,1,1],[-1,-1,1,1],[-2,-1,1,0],[-3,-1,1,-1],[-3,0,1,-2],[-2,0,0,-2],[-2,1,-1,-2],[-1,0,0,-1],[-1,-1,1,-1],[0,0,2,0],[0,0,0,-2],[-1,-1,-1,-1],[0,0,0,0],[-3,0,1,0],[-2,1,-1,0],[-2,0,1,-1],[-2,0,0,0],[-2,0,-1,-1],[-1,1,-2,0],[-1,0,1,0],[-1,0,-1,0],[0,1,0,1],[0,1,-1,0],[-1,-1,0,0],[0,0,-1,-1],[1,0,1,2],[1,0,0,1],[1,-1,0,0]];
+const T=[[0,1,2,29],[0,1,25,29],[0,2,17,31],[0,12,13,24],[0,12,14,17],[0,13,21,24],[0,14,17,18],[0,14,23,27],[0,14,29,31],[2,3,17,19],[2,3,19,31],[3,4,19,34],[4,5,6,33],[4,5,32,33],[4,6,19,34],[4,19,33,34],[5,6,32,33],[6,7,16,19],[7,8,16,26],[7,28,32,33],[8,9,15,30],[8,15,16,19],[9,10,15,22],[9,10,20,23],[9,20,22,26],[10,11,12,22],[10,11,20,22],[10,12,15,23],[12,14,15,18],[14,18,23,30],[15,17,18,19],[19,26,27,28],[21,23,24,27],[21,25,27,29]];
+const F=[[0,1,2],[0,2,17],[0,12,13],[0,12,14],[0,14,18],[0,17,18],[2,3,17],[3,4,19],[3,17,19],[4,5,6],[4,6,19],[6,7,19],[7,8,16],[7,16,19],[8,9,15],[8,15,16],[9,10,15],[10,11,12],[10,12,15],[12,14,18],[12,15,18],[15,16,19],[15,18,19],[17,18,19]];
+const stripes={hat:[[5,13],[3,9],[1,7],[11,9]],turtle:[[9,13],[7,1],[9,3],[5,11]]};
+function comb(a,k){if(k===0)return [[]];return a.flatMap((v,i)=>comb(a.slice(i+1),k-1).map(q=>[v,...q]))}
+const key=a=>a.slice().sort((a,b)=>a-b).join(","),unique=a=>[...new Map(a.map(v=>[key(v),v])).values()];
+const E=unique(T.flatMap(t=>comb(t,2))), C=[], unseen=new Set(T.map((_,i)=>i));
+while(unseen.size){const q=[unseen.values().next().value];unseen.delete(q[0]);for(const i of q)for(const j of [...unseen])if(T[i].filter(v=>T[j].includes(v)).length===3){unseen.delete(j);q.push(j)}C.push(q)}
+function ip(v,name){const [x,y,z,w]=v;return name==="hat"?[x-y,y-z]:[x+w,x+2*y-w]}
+function source(e,name){const [p,q]=e.map(i=>ip(V[i],name));return stripes[name].some(s=>{const [a,b]=s.map(i=>ip(V[i],name)),d=b.map((v,k)=>v-a[k]),k=d[0]!==0?0:1;const col=r=>(r[0]-a[0])*d[1]===(r[1]-a[1])*d[0];if(!col(p)||!col(q))return false;const u=(p[k]-a[k])/d[k],v=(q[k]-a[k])/d[k];return Math.max(0,Math.min(u,v))<Math.min(1,Math.max(u,v))})}
+const H=new Set(E.filter(e=>source(e,"hat")).map(key)), K=new Set(E.filter(e=>source(e,"turtle")).map(key));
+const turtle=Math.atan(Math.SQRT2)*180/Math.PI,wrap=a=>((a%360)+360)%360;
+let angle=0,raf=0,playing=false,last=0,drag=false;
+const view=$("b-view"),dial=$("b-dial");
+C.forEach((c,i)=>$("b-component").add(new Option("Component "+(i+1)+" · "+c.length+" tetrahedra",i)));
+T.forEach((t,i)=>$("b-tet").add(new Option("T"+(i+1)+" · "+t.join(", "),i)));
+function dp(a,r=58){a*=Math.PI/180;return [80+r*Math.sin(a),80-r*Math.cos(a)]}
+$("b-ticks").innerHTML=Array.from({length:36},(_,i)=>{const p=dp(i*10, i%9===0?48:54),q=dp(i*10);return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#94a3b8"/>'}).join("");
+function project([x,y,z,w]){const t=angle*Math.PI/180,a=Math.cos(t),b=Math.sin(t);return [320+50*(a*(2*x-y-z)/Math.sqrt(6)+b*(x+y+z+3*w)/Math.sqrt(12)),240-50*(a*(y-z)/Math.SQRT2+b*(x+y+z-w)/2)]}
+function draw(){
+ const P=V.map(project),c=+$("b-component").value,j=+$("b-tet").value,ids=(c<0?T.map((_,i)=>i):C[c]).filter(i=>j<0||i===j),ts=ids.map(i=>T[i]),es=unique(ts.flatMap(t=>comb(t,2))),vs=[...new Set(ts.flat())];
+ let h="",n=0;const pts=f=>f.map(i=>P[i].join(",")).join(" "),line=(e,color,width,opacity)=>'<polyline points="'+pts(e)+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-opacity="'+opacity+'" stroke-linecap="round"/>';
+ if($("b-skin").checked){for(const f of F){const d=comb(f,2).map(([i,j])=>V[i].reduce((s,v,k)=>s+(v-V[j][k])**2,0));h+='<polygon points="'+pts(f)+'" fill="'+(d.every(x=>x===4)?"#d97a68":"#8bbad6")+'" fill-opacity=".28" stroke="#94a3b8" stroke-width=".7"/>'}h+='<polygon points="'+pts(V.slice(0,14).map((_,i)=>i))+'" fill="none" stroke="#334155" stroke-width="1.6"/>'}
+ if($("b-fill").checked)for(const i of ids)for(const f of comb(T[i],3))h+='<polygon points="'+pts(f)+'" fill="hsl('+(i*137.5%360)+',55%,58%)" fill-opacity=".12" stroke="none"/>';
+ for(const e of es){if($("b-wire").checked)h+=line(e,"#64748b",j<0?1:2,.55);const a=$("b-hat").checked&&H.has(key(e)),b=$("b-turtle").checked&&K.has(key(e));if(a||b){n++;h+=line(e,a&&b?"#7c3aed":a?"#2563eb":"#16a34a",3.2,1)}}
+ h+='<circle cx="320" cy="240" r="3" fill="#b45309"/>';
+ if($("b-points").checked)for(const i of vs)h+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="3" fill="#334155"/><text x="'+(P[i][0]+5)+'" y="'+(P[i][1]-5)+'" font-size="10">'+i+'</text>';
+ for(const i of vs)h+='<circle data-v="'+i+'" cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="7" fill="transparent"><title>'+i+': ('+V[i].join(", ")+')</title></circle>';
+ view.innerHTML=h;
+ $("b-stats").textContent=ids.length+" tetrahedra · "+es.length+" edges · "+n+" highlighted source edges";
+ $("b-angle").textContent=angle.toFixed(2)+"°";$("b-dial-value").textContent=angle.toFixed(1)+"°";dial.setAttribute("aria-valuenow",angle.toFixed(2));const p=dp(angle);$("b-hand").setAttribute("x2",p[0]);$("b-hand").setAttribute("y2",p[1]);$("b-knob").setAttribute("cx",p[0]);$("b-knob").setAttribute("cy",p[1]);
+}
+function set(a){angle=wrap(a);draw()}function stop(){cancelAnimationFrame(raf);playing=false;last=0;$("b-play").textContent="▶ Play"}
+function animate(a){stop();const start=angle,d=wrap(a-start+180)-180;let t0=null;function frame(t){if(t0===null)t0=t;const u=Math.min(1,(t-t0)/Math.max(300,Math.min(1100,Math.abs(d)*8)));set(start+d*u*u*(3-2*u));if(u<1)raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)}
+function tick(t){if(!playing)return;if(last)set(angle+(t-last)*.025);last=t;raf=requestAnimationFrame(tick)}
+$("b-play").onclick=()=>{if(playing){stop();return}stop();playing=true;$("b-play").textContent="❚❚ Pause";raf=requestAnimationFrame(tick)};
+document.querySelectorAll("[data-b-angle]").forEach(b=>b.onclick=()=>animate(b.dataset.bAngle==="turtle"?turtle:b.dataset.bAngle==="equal"?turtle/2:+b.dataset.bAngle));
+function pointer(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(dial.getScreenCTM().inverse());if(Math.hypot(p.x-80,p.y-80)>5)set(Math.atan2(p.x-80,80-p.y)*180/Math.PI)}
+dial.onpointerdown=e=>{stop();drag=true;dial.setPointerCapture(e.pointerId);pointer(e)};dial.onpointermove=e=>{if(drag)pointer(e)};dial.onpointerup=dial.onpointercancel=dial.onlostpointercapture=()=>drag=false;
+dial.onkeydown=e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();stop();set(angle+(e.shiftKey?10:1)*(["ArrowLeft","ArrowDown"].includes(e.key)?-1:1))}};
+for(const id of ["b-skin","b-wire","b-fill","b-hat","b-turtle","b-points","b-tet"])$(id).oninput=draw;
+$("b-component").oninput=()=>{$("b-tet").value="-1";draw()};
+view.onpointermove=e=>{if(e.target.dataset.v!==undefined){const i=+e.target.dataset.v;$("b-readout").textContent="Vertex "+i+": ("+V[i].join(", ")+")"}};
+const data={vertices:V,tetrahedra:T,original_faces:F,face_components:C,hat_edges:E.filter(e=>H.has(key(e))),turtle_edges:E.filter(e=>K.has(key(e)))};
+$("b-data").textContent=JSON.stringify(data,null,1);$("b-download").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="rigid-kagome-3-chain.json";a.click();URL.revokeObjectURL(a.href)};
+draw();
+})();
 </script></body></html>
