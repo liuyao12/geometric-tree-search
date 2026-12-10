@@ -11,7 +11,24 @@
 <figure><svg viewBox="0 0 240 192" role="img" aria-label="Right isosceles triangle with legs square root of 2"><polygon points="40,160 200,160 120,80" fill="#8bbad6" fill-opacity=".78" stroke="#507e9a" stroke-width="1.6"/><polyline points="108,92 120,104 132,92" fill="none" stroke="#344e60"/><g font-size="14" text-anchor="middle" fill="#26313b"><text x="120" y="180">2</text><text x="66" y="112">√2</text><text x="174" y="112">√2</text><text x="72" y="151">45°</text></g></svg><figcaption><strong>Right isosceles triangle</strong><br>Side lengths √2, √2, 2 · 15 copies</figcaption></figure>
 </div>
 <p>Glue nine copies of the first triangle and fifteen copies of the second along equal edges in four dimensions. The result is a triangulated disk with 20 vertices (14 on the boundary), 24 triangular faces, and 14 boundary edges of length √2. Every vertex is in <i>D</i><sub>4</sub> = { (x,y,z,w) ∈ ℤ⁴ : x+y+z+w is even }. The origin is one of the six interior vertices.</p>
-<h2>One surface, a full circle of projections</h2>
+<section id="symmetric-surface">
+<h2>The symmetric 18-triangle lattice tile</h2>
+<p>This simpler embedded disk decomposes into a threefold-symmetric trefoil (12 triangles) and a twofold-symmetric piece (6 triangles). Its 17 lattice vertices support five equilateral triangles of side 2 and thirteen right-isosceles triangles of side lengths √2, √2, 2. The three-edge interface is 9–14–15–0.</p>
+<p>The trefoil center is the lattice vertex (0,0,0,0). The twofold center <strong>C₂ = (−2,0,0,−1)</strong> is on the edge joining vertices 14 and 12; it is not in D₄ and is not counted among the triangulation vertices. Central inversion about C₂ preserves the twofold piece and its triangulation. It is drawn as a hollow diamond, without a lattice coset color.</p>
+<p>Vertex colors indicate the four cosets of D₄/2D₄* ≅ (ℤ/2ℤ)², labeled by ((x−y) mod 2, (y−z) mod 2). The trefoil rotation fixes the zero coset and cycles the three others; the twofold symmetry preserves the cosets of this piece. Colors refer to fixed four-dimensional lattice coordinates, not projected positions.</p>
+<section class="demo" aria-label="Symmetric surface and coset coloring">
+<div class="controls"><label>View <select id="sy-mode"><option value="single">Single tile</option><option value="patch">169-tile patch (experimental)</option></select></label><label>Piece <select id="sy-piece"><option value="both">Whole tile</option><option value="three">Trefoil</option><option value="two">Twofold</option></select></label></div>
+<div class="controls"><button id="sy-play" type="button">▶ Play</button><button data-sy-angle="0">Hat</button><button data-sy-angle="equal">1:1</button><button data-sy-angle="turtle">Turtle</button><button data-sy-angle="90">90°</button><output id="sy-angle">0°</output></div>
+<div class="angle-control"><svg id="sy-dial" class="angle-dial" viewBox="0 0 160 160" tabindex="0" role="slider" aria-label="Projection angle" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><circle cx="80" cy="80" r="58" fill="#f8fafb" stroke="#aebac4"/><g id="sy-ticks"></g><line id="sy-hand" x1="80" y1="80" x2="80" y2="22" stroke="#23698c" stroke-width="2"/><circle id="sy-knob" cx="80" cy="22" r="6" fill="#23698c"/><text id="sy-value" x="80" y="104" text-anchor="middle" font-size="12">0°</text></svg><span class="dial-note">Drag through the full circle or choose a preset for a smooth transition. The projection is orthogonal, at constant scale, with no numerical alignment.</span></div>
+<div class="controls"><label>Faces <select id="sy-faces"><option value="pieces">Symmetric pieces</option><option value="types">Triangle types</option><option value="neutral">Neutral</option><option value="none">None</option></select></label><label><input type="checkbox" id="sy-mesh" checked> Triangulation</label><label><input type="checkbox" id="sy-labels"> Vertex indices</label><label><input type="checkbox" id="sy-centers" checked> Symmetry centers</label><label><input type="checkbox" id="sy-backs" checked> Hatch backsides</label></div>
+<div class="controls"><label>Coset <select id="sy-coset"><option value="all">All four cosets</option><option value="0">(0,0)</option><option value="1">(0,1)</option><option value="2">(1,0)</option><option value="3">(1,1)</option></select></label></div>
+<canvas id="sy-view" width="1280" height="960" style="width:100%;height:auto;display:block;background:white;touch-action:none" aria-label="Projection of the symmetric lattice surface"></canvas>
+<div id="sy-legend" class="legend"></div><div id="sy-stats" class="stats"></div><div id="sy-readout" class="vertex-readout">Hover or tap a vertex or center for exact coordinates.</div>
+</section>
+<details><summary>Exact symmetric tile data</summary><pre id="sy-data"></pre><button id="sy-download">Save symmetric tile data (JSON)</button></details>
+<p class="muted">The single-tile embedding has been checked. The patch uses the earlier boundary-compatible placements; absence of improper intersections between new surfaces in different tiles has not yet been certified. The older 24-triangle construction and its extensions are retained below for comparison.</p>
+</section>
+<h2>Earlier 24-triangle surface: a full circle of projections</h2>
 <p>The surface stays fixed in standard Euclidean four-dimensional space. Let (x,y,z,w) be its lattice coordinates. The following two maps give coordinates along mutually orthogonal 2-planes:</p>
 <div class="equation">H = ((2x−y−z)/√6, (y−z)/√2),<br>K = ((x+y+z+3w)/(2√3), (x+y+z−w)/2).</div>
 <p>The four rows of H and K form an orthonormal basis of ℝ⁴. Consequently the following is an orthogonal projection onto a rotating 2-plane, expressed in an orthonormal frame:</p>
@@ -211,5 +228,56 @@ dial.onkeydown=e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(
  $("align").addEventListener("input",draw);
 for(const id of ["kg-family","kg-view-mode","kg-outline","kg-vertical"])$(id).oninput=draw;view.onpointermove=e=>{if(e.target.dataset.info)$("kg-readout").textContent=e.target.dataset.info};
 $("kg-words").textContent=JSON.stringify(words,null,1);draw();
+})();
+</script><script>
+(()=>{
+const $=id=>document.getElementById(id);
+const sv=[...V.slice(0,14),[-2,0,0,0],[-1,0,-1,0],[0,0,0,0]];
+const sf=[[0,1,2],[0,2,16],[2,3,16],[3,4,16],[4,5,6],[4,6,16],[6,7,16],[7,8,16],[8,9,14],[8,14,16],[14,15,16],[15,0,16],[12,13,0],[0,15,14],[12,0,14],[14,9,10],[10,11,12],[14,10,12]];
+const c2=[-2,0,0,-1],c3=[0,0,0,0],mod=n=>((n%2)+2)%2,coset=([x,y,z])=>2*mod(x-y)+mod(y-z),palette=["#374151","#1689c9","#d97706","#b04491"],names=["(0,0)","(0,1)","(1,0)","(1,1)"];
+const boundaries={both:Array.from({length:14},(_,i)=>i),three:[0,1,2,3,4,5,6,7,8,9,14,15],two:[9,10,11,12,13,0,15,14]};
+const d2=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0),types=sf.map(f=>[d2(sv[f[0]],sv[f[1]]),d2(sv[f[1]],sv[f[2]]),d2(sv[f[2]],sv[f[0]])].every(d=>d===4)?"eq":"right");
+const toAux=([x,y,z,w])=>[w,(x-w+z+y)/2,(x-w+z-y)/2,-z];
+const tiles=PL.map(([k,t],i)=>{const move=v=>fromAux(orient(toAux(v),k).map((x,j)=>x+t[j]-anchor[j]));return {k,i,v:sv.map(move),c2:move(c2),c3:move(c3)}});
+const radius=Math.max(...tiles.flatMap(t=>t.v.map(v=>Math.hypot(...v))));
+const cv=$("sy-view"),ctx=cv.getContext("2d"),dial=$("sy-dial");let angle=0,raf=0,playing=false,last=0,drag=false,hits=[];
+const wrap=a=>((a%360)+360)%360;
+function dp(a,r=58){a*=Math.PI/180;return [80+r*Math.sin(a),80-r*Math.cos(a)]}
+$("sy-ticks").innerHTML=Array.from({length:36},(_,i)=>{const p=dp(i*10,i%9===0?48:54),q=dp(i*10);return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#94a3b8"/>'}).join("");
+function draw(){
+ const large=$("sy-mode").value==="patch",piece=$("sy-piece").value,items=large?tiles:[{i:0,k:0,v:sv,c2,c3}],fs=sf.map((f,i)=>i).filter(i=>piece==="both"||(piece==="three"?i<12:i>=12)),ids=[...new Set(fs.flatMap(i=>sf[i]))],sc=large?222/radius:59,t=angle*Math.PI/180,a=Math.cos(t),b=Math.sin(t),xy=([x,y,z,w])=>[320+sc*(a*(2*x-y-z)/Math.sqrt(6)+b*(x+y+z+3*w)/Math.sqrt(12)),240-sc*(a*(y-z)/Math.SQRT2+b*(x+y+z-w)/2)];
+ ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,640,480);hits=[];let front=0,back=0,collapsed=0;
+ const path=(p,ix)=>{ctx.beginPath();ix.forEach((i,j)=>j?ctx.lineTo(...p[i]):ctx.moveTo(...p[i]));ctx.closePath()};
+ const line=(p,ix,color,width)=>{ctx.beginPath();ix.forEach((i,j)=>j?ctx.lineTo(...p[i]):ctx.moveTo(...p[i]));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
+ for(const tile of items){const P=tile.v.map(xy),sign=tile.k>=6?-1:1;
+ for(const i of fs){const f=sf[i],[u,v,w]=f.map(j=>P[j]),area=(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]),zero=Math.abs(area)<1e-7,reverse=area*sign< -1e-7;if(zero)collapsed++;else if(reverse)back++;else front++;
+ const mode=$("sy-faces").value;path(P,f);if(!zero&&mode!=="none"){ctx.fillStyle=mode==="pieces"?(i<12?"#d8e9f2":"#f0d4cb"):mode==="types"?(types[i]==="eq"?"#e8b4a8":"#b9d9ec"):"#e7ebef";ctx.fill()}
+ if(reverse&&$("sy-backs").checked){ctx.save();ctx.clip();ctx.strokeStyle="#81919d";ctx.lineWidth=.55;let minx=Math.min(u[0],v[0],w[0]),maxx=Math.max(u[0],v[0],w[0]),miny=Math.min(u[1],v[1],w[1]),maxy=Math.max(u[1],v[1],w[1]);for(let x=minx-(maxy-miny);x<maxx;x+=large?3:6){ctx.beginPath();ctx.moveTo(x,miny);ctx.lineTo(x+maxy-miny,maxy);ctx.stroke()}ctx.restore()}
+ if($("sy-mesh").checked){path(P,f);ctx.strokeStyle="#9aa9b4";ctx.lineWidth=large?.28:.9;ctx.stroke()}}
+ path(P,boundaries[piece]);ctx.strokeStyle="#344653";ctx.lineWidth=large?.65:1.6;ctx.stroke();
+ if(piece==="both")line(P,[9,14,15,0],"#667987",large?.5:1.2);
+ for(const i of ids){const v=tile.v[i],c=coset(v),p=P[i],sel=$("sy-coset").value;ctx.globalAlpha=sel==="all"||+sel===c?1:.14;ctx.beginPath();ctx.arc(...p,large?1.8:5.3,0,Math.PI*2);ctx.fillStyle=palette[c];ctx.fill();ctx.strokeStyle="white";ctx.lineWidth=large?.35:1.1;ctx.stroke();ctx.globalAlpha=1;
+ if($("sy-labels").checked&&(!large||tile.i===seed)){ctx.font="11px system-ui";ctx.fillStyle="#26313b";ctx.fillText(i,p[0]+7,p[1]-6)}hits.push({p,v,label:"Vertex "+i+" · coset "+names[c],tile:tile.i})}
+ if($("sy-centers").checked&&piece!=="three"){const p=xy(tile.c2),r=large?3:7;ctx.beginPath();ctx.moveTo(p[0],p[1]-r);ctx.lineTo(p[0]+r,p[1]);ctx.lineTo(p[0],p[1]+r);ctx.lineTo(p[0]-r,p[1]);ctx.closePath();ctx.fillStyle="white";ctx.fill();ctx.strokeStyle="#25313b";ctx.lineWidth=large?1:1.8;ctx.stroke();hits.push({p,v:tile.c2,label:"Twofold center C₂ · nonlattice point",tile:tile.i})}
+ if($("sy-centers").checked&&piece!=="two"){const p=xy(tile.c3),r=large?3:7.7;ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);ctx.strokeStyle="#25313b";ctx.lineWidth=large?.8:1.5;ctx.stroke();hits.push({p,v:tile.c3,label:"Trefoil center C₃ · coset "+names[coset(tile.c3)],tile:tile.i})}
+ }
+ $("sy-stats").textContent=items.length+" tile"+(large?"s":"")+" · "+front+" front · "+back+" back · "+collapsed+" collapsed faces";
+ $("sy-angle").textContent=angle.toFixed(2)+"°";$("sy-value").textContent=angle.toFixed(1)+"°";dial.setAttribute("aria-valuenow",angle.toFixed(2));const p=dp(angle);$("sy-hand").setAttribute("x2",p[0]);$("sy-hand").setAttribute("y2",p[1]);$("sy-knob").setAttribute("cx",p[0]);$("sy-knob").setAttribute("cy",p[1]);
+}
+function set(a){angle=wrap(a);draw()}function stop(){cancelAnimationFrame(raf);playing=false;last=0;$("sy-play").textContent="▶ Play"}
+function tick(t){if(!playing)return;if(last)set(angle+(t-last)*.025);last=t;raf=requestAnimationFrame(tick)}
+function animate(target){stop();const from=angle,d=wrap(target-from+180)-180;let t0=null;function frame(t){if(t0===null)t0=t;const u=Math.min(1,(t-t0)/Math.max(300,Math.min(1100,Math.abs(d)*8)));set(from+d*u*u*(3-2*u));if(u<1)raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)}
+$("sy-play").onclick=()=>{if(playing){stop();return}stop();playing=true;$("sy-play").textContent="❚❚ Pause";raf=requestAnimationFrame(tick)};
+document.querySelectorAll("[data-sy-angle]").forEach(b=>b.onclick=()=>animate(b.dataset.syAngle==="turtle"?turtleAngle*180/Math.PI:b.dataset.syAngle==="equal"?equalAngle*180/Math.PI:+b.dataset.syAngle));
+function pointer(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(dial.getScreenCTM().inverse());if(Math.hypot(p.x-80,p.y-80)>5)set(Math.atan2(p.x-80,80-p.y)*180/Math.PI)}
+dial.onpointerdown=e=>{stop();drag=true;dial.setPointerCapture(e.pointerId);pointer(e)};dial.onpointermove=e=>{if(drag)pointer(e)};dial.onpointerup=dial.onpointercancel=dial.onlostpointercapture=()=>drag=false;
+dial.onkeydown=e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();stop();set(angle+(e.shiftKey?10:1)*(["ArrowLeft","ArrowDown"].includes(e.key)?-1:1))}};
+for(const id of ["sy-mode","sy-piece","sy-faces","sy-mesh","sy-labels","sy-centers","sy-backs","sy-coset"])$(id).oninput=draw;
+function inspect(e){const r=cv.getBoundingClientRect(),p=[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*480/r.height],near=hits.filter(h=>Math.hypot(h.p[0]-p[0],h.p[1]-p[1])<9);if(near.length)$("sy-readout").textContent=near.map(h=>h.label+" · ("+h.v.join(", ")+")"+($("sy-mode").value==="patch"?" · tile "+h.tile:"")).join("\n")}
+cv.onpointermove=cv.onpointerdown=inspect;
+$("sy-legend").innerHTML=palette.map((c,i)=>'<span><i class="swatch" style="background:'+c+'"></i>'+names[i]+' · '+sv.filter(v=>coset(v)===i).length+' vertices</span>').join("")+'<span>◇ Twofold center (nonlattice)</span><span>◉ Trefoil center</span>';
+const data={vertices:sv,faces:sf,trefoil_faces:sf.slice(0,12),twofold_faces:sf.slice(12),interface:[9,14,15,0],centers:{threefold:c3,twofold:c2},cosets:sv.map(coset)};
+$("sy-data").textContent=JSON.stringify(data,null,1);$("sy-download").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="D4-symmetric-tile.json";a.click();URL.revokeObjectURL(a.href)};
+draw();
 })();
 </script></body></html>
