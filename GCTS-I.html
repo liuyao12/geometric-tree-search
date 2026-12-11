@@ -79,7 +79,7 @@
 
                       </div>
                       <div class="toolbar-row toolbar-toggle-row">
-                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
+                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
                         <label style="display:none" class="toolbar-toggle mark-extension-control is-disabled" id="turtle-mark-extension-control"><span id="turtle-mark-extension-label">extent</span> <input type="number" id="turtle-mark-extension" min="0" max="9" step="1" value="1" inputmode="numeric" aria-label="Marking extent in lattice steps" disabled>
         </label>
                       </div>
@@ -159,6 +159,8 @@
   </main>
 
   <script type="module">
+    import { CombinedTurtleMarking } from './assets/d4-turtle-marking.js';
+    import { CorrelatedD4TurtleMarking } from './assets/d4-turtle-predictive.js?v=correlated-1';
     import { A2_TILE_LOOPS, FixedA2Marking, NoA2Marking, a2Transform, makeHexBoundary, solveA2Tiling, tileOrientations } from './assets/a2-tiling-engine.js?v=point-base-adjacency';
     import {createCoronaLearner as createConnectionLearner, TILE_SETS, parity} from './assets/tile-corona-learning.js?v=20260921-online-marking';
     import {clearCachedMarkings,takeRequestedMarking,rememberMarking,markingDomain,markingName} from './assets/marking-library.js?v=visit-markings';
@@ -1402,7 +1404,7 @@
         const rect = canvas.getBoundingClientRect();
         const seed = makeSeedPlacement();
         const bounds = placementBounds([seed]);
-        const turtleRank3 = selectedTileSet === 'turtle' && markingRank === 3 && markingSource === 'standard';
+        const turtleRank3 = selectedTileSet === 'turtle' && markingRank === 3 && ['standard','rank3-d4'].includes(markingSource);
         if(bounds&&(hasHatStripes()||markingSource==='alternating'||usingFailureMarking()||turtleRank3)&&showMarkings)for(const entry of displayedMarkingEntries(seed)){
           for(const p of markingSegmentEndpoints(entry).map(projectA2)){
             bounds.minX=Math.min(bounds.minX,p.x);bounds.maxX=Math.max(bounds.maxX,p.x);
@@ -1612,7 +1614,7 @@
             ? '#707875'
             : segment.value > 0 ? markValueColors.positive : markValueColors.negative;
           const width = Math.max(0.35, 4.1 * scale);
-          if (markingSource === 'standard' && markingExtension > 0) {
+          if (['standard','rank3-d4'].includes(markingSource) && markingExtension > 0) {
             ctx.globalAlpha = 0.3;
             drawLine(worldToScreen(displayFrom.x, displayFrom.y), worldToScreen(from.x, from.y), color, width);
             drawLine(worldToScreen(to.x, to.y), worldToScreen(displayTo.x, displayTo.y), color, width);
@@ -2153,6 +2155,11 @@
       let fixedDisplayCache = null;
       const previewEntriesCache = new WeakMap();
       function createPanelFixedMarking() {
+        if (markingSource === 'rank3-d4') {
+          const combined = new CombinedTurtleMarking(new FixedA2Marking(markingExtension, {pointFilter: usingSublattice() ? isTurtleSublatticeVector : null, rank:3, tiles:['turtle']}));
+          combined.d4 = new CorrelatedD4TurtleMarking();
+          return combined;
+        }
         if (usingFailureMarking()) return createFailureMarking(selectedTileSet, markingExtension);
         const pointFilter = usingSublattice() ? isTurtleSublatticeVector : null;
         if (sharedAlternatingField()) return createAlternatingMarking(TILE_SETS[selectedTileSet].tiles, markingExtension, {pointFilter});
@@ -2602,6 +2609,8 @@
       function updatePanelControls() {
         markingSourcePicker.querySelector('[value="rank3"]').disabled = selectedTileSet !== 'turtle' && !supportsHatRank3();
         markingSourcePicker.querySelector('[value="rank3"]').textContent = selectedTileSet === 'turtle' ? 'rank 3 · constant' : 'rank 3 · alternating';
+        const correlated = markingSourcePicker.querySelector('[value="rank3-d4"]');
+        correlated.hidden = correlated.disabled = selectedTileSet !== 'turtle';
         const alternate = markingSourcePicker.querySelector('[value="alternating"]');
         alternate.hidden = alternate.disabled = selectedTileSet !== 'turtle';
         const failureOption = markingSourcePicker.querySelector('[value="failures"]');
@@ -2625,6 +2634,7 @@
           if (!supportsFailureMarking(setId)) { source = 'standard'; extent = defaultMarkingExtent(setId); }
           else extent = Math.min(extent, failureExtent(setId));
         }
+        if (source === 'rank3-d4') { markingRank = 3; if (setId !== 'turtle') source = 'standard'; else extent = 1; }
         if(source==='hat-provisional'){source='standard';markingRank=3;}
         if (source === 'alternating') {
           markingRank = 3;
@@ -2793,7 +2803,7 @@
         if(!document.getElementById('widget-panel-page').hidden){syncWidgetStage();return;}
         if(!document.getElementById('j-panel-page').hidden)return;
         // Keep a manually selected mixed or rank-three rule while the reader scrolls.
-        if (manualPanelMode && (hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
+        if (manualPanelMode && (markingSource === 'rank3-d4' || hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
         const heading = document.getElementById('anchor-learning');
         const anchor = heading.getBoundingClientRect().top <= window.innerHeight * .65
           ? 'learning' : demoStageForScroll();
@@ -2851,6 +2861,8 @@
         const requestedPattern=params.get('pattern');
         hatPattern=['sparse','sparse-reverse','more','alternate'].includes(requestedPattern)?requestedPattern:'more';
         configurePanel('hat','standard',{extent: normalizeHatRank3Extent(params.get('extend'))});
+      } else if (params.get('marking') === 'rank3-d4' && params.get('tiles') === 'turtle') {
+        configurePanel('turtle','rank3-d4',{extent:1});
       } else if (['rank1','rank3'].includes(params.get('marking')) && ['mixed', 'turtle'].includes(params.get('tiles'))) {
         markingRank = params.get('marking') === 'rank1' ? 1 : 3;
         const setId = params.get('tiles');
