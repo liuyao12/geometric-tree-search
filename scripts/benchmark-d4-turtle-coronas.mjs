@@ -2,7 +2,7 @@
 // Experimental first-passage corona curves, same base search for every mode.
 import {A2_TILE_LOOPS,NoA2Marking,FixedA2Marking,makeHexBoundary,tileOrientations,solveA2Tiling} from '../assets/a2-tiling-engine.js';
 import {D4TurtleMarking,CombinedTurtleMarking} from '../assets/d4-turtle-marking.js';
-import {PredictiveD4TurtleMarking} from '../assets/d4-turtle-predictive.js';
+import {PredictiveD4TurtleMarking,CorrelatedD4TurtleMarking} from '../assets/d4-turtle-predictive.js';
 globalThis.requestAnimationFrame ??= f=>setImmediate(f);
 const args=Object.fromEntries(process.argv.slice(2).map(x=>x.replace(/^--/,'').split('=')));
 const seeds=(args.seeds??'4').split(',').map(Number),limit=Number(args.nodes??1000),target=Number(args.tiles??100),radius=Number(args.radius??100);
@@ -12,7 +12,9 @@ const modes={
  d4:()=>new D4TurtleMarking(),
  combined:()=>new CombinedTurtleMarking(new FixedA2Marking(1)),
  predictive:()=>new PredictiveD4TurtleMarking(),
- 'combined-predictive':()=>{const m=new CombinedTurtleMarking(new FixedA2Marking(1));m.d4=new PredictiveD4TurtleMarking();return m;}
+ 'combined-predictive':()=>{const m=new CombinedTurtleMarking(new FixedA2Marking(1));m.d4=new PredictiveD4TurtleMarking();return m;},
+ correlated:()=>new CorrelatedD4TurtleMarking(),
+ 'combined-correlated':()=>{const m=new CombinedTurtleMarking(new FixedA2Marking(1));m.d4=new CorrelatedD4TurtleMarking();return m;}
 };
 const orientation=tileOrientations('turtle',A2_TILE_LOOPS.turtle)[0];
 for(const randomSeed of seeds)for(const mode of (args.modes??Object.keys(modes).join(',')).split(',')){
