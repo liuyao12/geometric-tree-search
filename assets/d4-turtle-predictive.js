@@ -80,3 +80,62 @@ export class PredictiveD4TurtleMarking extends D4TurtleMarking {
  pop(p){this.records.pop();super.pop(p);this.invalidate();}
  stats(){return {...super.stats(),predictionPrunes:this.predictionPrunes,predictionChecks:this.predictionChecks,cacheHits:this.cacheHits};}
 }
+
+ // Experimental binary relations, indexed into the endpoint residual arrays.
+const CORRELATIONS=[[1,3,[[0,0],[1,1],[2,0],[3,2],[3,3],[1,4],[4,3]]],[2,6,[[0,0],[1,0],[2,1],[1,2],[2,3],[2,4]]],[3,5,[[0,0],[1,1],[2,0],[3,0],[4,1],[1,2]]]];
+export class CorrelatedD4TurtleMarking extends PredictiveD4TurtleMarking {
+ reset(c=[]){this.relationRecords=[];this.relationCache=new Map();this.relationResults=new Map();this.networks=null;this.correlationPrunes=0;super.reset(c);}
+ edges(p){
+  const key=JSON.stringify(p.orientation.symmetry);
+  if(!this.relationCache.has(key)){
+   const vs=super.data({...p,translation:[0,0,0]}).map(e=>e[1]);
+   const k=Array.from({length:12},(_,i)=>i).find(i=>localVertices.every((v,j)=>same(orientP(v,i),vs[j])));
+   const ends=[];
+   for(const [j,[a,b]] of segments.entries()){const d=minus(vs[b],vs[a]),n=proj(d).reduce(gcdP,0);
+    for(const [side,l] of [[0,-1],[1,n+1]]){const z=plus(times(vs[a],4),times(d,4*l/n));ends.push([proj(z).map(x=>x/4),TURTLE_FIXTURE_RESIDUALS[j][side].map(r=>plus(z,orientP(r,k)))]);}}
+   this.relationCache.set(key,CORRELATIONS.map(([i,j,pairs])=>[ends[i][0],ends[j][0],pairs.map(([a,b])=>[ends[i][1][a],ends[j][1][b]])]));
+  }
+  return this.relationCache.get(key).map(([a,b,r])=>[plus(a,p.translation).join(),plus(b,p.translation).join(),r]);
+ }
+ // Queue-based arc consistency; each revision uses small finite domains.
+ propagate(field,edges,initial=null){
+  const adj=new Map();for(let i=0;i<edges.length;i++)for(const k of edges[i].slice(0,2)){if(!adj.has(k))adj.set(k,[]);adj.get(k).push(i);}
+  const queue=initial?Array.from(new Set(initial.flatMap(k=>adj.get(k)??[]))):edges.map((_,i)=>i),pending=new Set(queue);
+  for(let head=0;head<queue.length;head++){
+   const i=queue[head];pending.delete(i);const [a,b,r]=edges[i],A=field.get(a),B=field.get(b);
+   if(!A?.length||!B?.length)return false;
+   const allowed=r.filter(([u,v])=>A.some(w=>same(u,w))&&B.some(w=>same(v,w)));
+   if(!allowed.length)return false;
+   const na=A.filter(u=>allowed.some(([v])=>same(u,v))),nb=B.filter(u=>allowed.some(([,v])=>same(u,v)));
+   for(const [k,old,next] of [[a,A,na],[b,B,nb]])if(next.length<old.length){field.set(k,next);for(const e of adj.get(k))if(e!==i&&!pending.has(e)){queue.push(e);pending.add(e);}}
+  }
+  return true;
+ }
+ componentNetworks(){
+  if(this.networks)return this.networks;
+  const networks=new Map();for(const [root,field] of this.fields())networks.set(root,{field:new Map(field),edges:[]});
+  for(let i=0;i<this.relationRecords.length;i++){const [root,d]=this.find(i),shift=times(d,4);
+   for(const [a,b,r] of this.relationRecords[i])networks.get(root).edges.push([a,b,r.map(([u,v])=>[plus(u,shift),plus(v,shift)])]);}
+  for(const n of networks.values())if(!this.propagate(n.field,n.edges))throw Error("Inconsistent stored correlation network");
+  return this.networks=networks;
+ }
+ compatible(p,c,count=true){
+  if(!super.compatible(p,c,count))return false;
+  const id=p.id??p.orientation.index+"@"+p.translation.join();
+  let ok=this.relationResults.get(id);
+  if(ok===undefined){
+   const roots=super.constraints(p),networks=this.componentNetworks();
+   const field=new Map(this.local(p)),edges=this.edges(p);
+   for(const [root,d] of roots){const n=networks.get(root),shift=times(d,-4);
+    for(const [k,vs] of n.field)intersectAt(field,k,vs.map(v=>plus(v,shift)));
+    for(const [a,b,r] of n.edges)edges.push([a,b,r.map(([u,v])=>[plus(u,shift),plus(v,shift)])]);}
+   ok=[...field.values()].every(v=>v.length)&&this.propagate(field,edges);
+   this.relationResults.set(id,ok);
+  }
+  if(!ok&&count)this.correlationPrunes++;return ok;
+ }
+ invalidate(){super.invalidate();this.networks=null;this.relationResults.clear();}
+ push(p){super.push(p);this.relationRecords.push(this.edges(p));}
+ pop(p){this.relationRecords.pop();super.pop(p);}
+ stats(){return {...super.stats(),correlationPrunes:this.correlationPrunes};}
+}
