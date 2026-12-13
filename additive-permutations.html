@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Additive permutations from four-cycles · GCTS</title>
+<meta name="description" content="Five labelled cycles give three permutations whose consecutive sums are permutations. Rotate a cycle and follow the proof to two larger orders.">
+<link rel="stylesheet" href="./assets/project-directory.css?v=20261020">
+<style>
+.page{max-width:1100px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:62px 0;border-bottom:1px solid var(--line)}
+.hero p:not(.eyebrow){font:21px/1.55 Georgia,serif}
+.jump{display:flex;gap:20px;font-size:14px;color:var(--pure)}
+figure{margin:0;background:#e8efe6;padding:22px;border-radius:12px}
+.tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 13px system-ui}
+button,select{font:inherit;padding:8px 12px;color:var(--pure);background:var(--paper);border:1px solid #a7bdad;border-radius:6px;cursor:pointer}
+button:hover,select:hover{background:white}
+.diagram{width:min(100%,400px);margin:12px auto;position:relative;aspect-ratio:4/3}
+.diagram svg{width:100%;height:100%}
+.diagram span{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);font-size:clamp(14px,1.6vw,18px);background:#e8efe6;color:var(--pure);padding:0 4px}
+.diagram .vertex{border-radius:50%;background:var(--ink);width:2.35em;height:2.35em;color:white}
+.diagram .diag,.legend b{color:#90431a}
+.legend{justify-content:center;gap:24px;margin:0 0 14px;color:var(--pure)}
+figcaption{color:#394f42;font-size:14px;text-align:center}
+article{max-width:710px;margin:0 auto;padding:24px 0 64px;font:19px/1.65 Georgia,serif}
+article section{padding-top:32px}
+article h2{font-size:clamp(28px,4vw,38px);line-height:1.16;letter-spacing:-.025em;margin-bottom:18px}
+article a{color:var(--pure)}
+article .eyebrow,summary{font-family:system-ui,sans-serif}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-size:16px;color:var(--pure);font-weight:600}
+.proof{border-left:3px solid var(--pure);padding-left:20px}
+mjx-container[display=true]{overflow-x:auto;padding:.35em 0}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:30px;padding:36px 0}figure{padding:16px}article{font-size:18px}.page{max-width:680px}}
+@media(max-width:520px){.masthead nav{gap:14px}.masthead nav a{font-size:13px}.jump{gap:14px}.hero p:not(.eyebrow){font-size:19px}.table{font-size:15px}.tools{font-size:12px}button,select{padding:8px}}
+@media print{.hero{display:block}.tools,.jump,.masthead,footer{display:none}figure{break-inside:avoid}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="page">
+<header class="masthead">
+<a class="brand" href="./" aria-label="GCTS home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>GCTS</a>
+<nav aria-label="Site"><a href="./#pure-math">Pure Math</a><a href="./GCTS-I.html">The essay</a></nav>
+</header>
+<main>
+<div class="hero">
+<div>
+<p class="eyebrow">Pure math · Combinatorics</p>
+<h1>Additive permutations from four-cycles</h1>
+<p>Can we arrange the same integers in three rows so that adding any consecutive rows gives another permutation? Five labelled squares solve one case. The trick is to read each square from all four corners.</p>
+<nav class="jump" aria-label="In this article"><a href="#lemma">The proof</a><a href="#cycles">The cycles</a><a href="#orders">Larger orders</a></nav>
+</div>
+<figure>
+<div class="tools"><label>Example <select id="example" aria-label="Choose a cycle"><option>First</option><option>Second</option><option>Third</option><option>Fourth</option><option>Fifth</option></select></label><button id="rotate" type="button">Rotate labels ↻</button></div>
+<div class="diagram" aria-hidden="true">
+<svg viewBox="0 0 400 300" fill="none" stroke-width="2">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#24634e"/></marker></defs>
+<path d="M64 42L336 258M336 42L64 258" stroke="#aa5729" stroke-dasharray="6 5"/>
+<path d="M64 42H300M336 42V222M336 258H100M64 258V78" stroke="#24634e" marker-end="url(#arrow)"/>
+</svg>
+</div>
+<div class="legend"><span>Solid · signed steps</span><b>Dashed · magnitudes</b></div>
+<figcaption aria-live="polite" id="reading"></figcaption>
+<noscript>The tables below contain the complete construction.</noscript>
+</figure>
+</div>
+<article>
+<section id="lemma">
+<p class="eyebrow">01 / The proof</p>
+<h2>Why four readings are enough</h2>
+<p>Start with the integers from \(-10\) through \(10\), leaving out zero. We want three permutations \(A,B,C\) of these twenty numbers such that \(A+B\), \(B+C\) and \(A+B+C\) also list them once each. All sums are taken column by column, with ordinary integer arithmetic.</p>
+<p>Put \(0,x,y,z\) clockwise around a square. The labels are integers, and the drawing records their order. Along each side subtract the starting label from the next one. Across a diagonal take the absolute difference.</p>
+<p>For the first square the labels are \((0,9,7,1)\). The steps are \((9,-2,-6,-1)\) and the diagonal magnitudes are \(7\) and \(8\). Reading clockwise from each corner gives four columns.</p>
+\[
+\begin{array}{c|rrrr}
+R_0&0&9&7&1\\
+R_1&9&7&1&0\\
+R_2&7&1&0&9\\
+R_3&1&0&9&7
+\end{array}
+\]
+<p>Take \(A=R_1-R_0\), \(B=R_2-R_1\), \(C=R_3-R_2\). Adding consecutive rows cancels the intermediate labels. For instance, \(A+B=R_2-R_0\) reads \(7,-8,-7,8\). The three-row sum \(R_3-R_0\) goes one step backwards.</p>
+<div class="proof"><p><strong>Cycle lemma.</strong> Write \(J_{2r+1}=\{-r,\ldots,-1,1,\ldots,r\}\). Suppose the signed sides together list \(J_{2r+1}\) once and the diagonal magnitudes list \(1,\ldots,r\) once. Then the construction gives three additive permutations of \(J_{2r+1}\).</p>
+<p><em>Proof.</em> In four rotations, any adjacent pair of rows reads all four sides, in one direction or its reverse. Negating every step preserves the target set. Any opposite pair reads each diagonal in both directions. Thus every pairwise row difference lists the required integers exactly once. Every consecutive sum is one of these differences. \(\square\)</p></div>
+</section>
+<section id="cycles">
+<p class="eyebrow">02 / The construction</p>
+<h2>Finding the five squares</h2>
+<p>In the <a href="./GCTS-I.html">tiling version of GCTS</a>, a placement contributes to several lattice points. Here a placement is a whole cycle. It covers four signed steps and two unsigned diagonals. Each required value in each group must be covered exactly once. A repeat rules out a placement, and a value with just one remaining placement forces the next move.</p>
+<p>The search gave the following constructions. Each line lists the four steps \(a,b,c,d\) followed by the two diagonal magnitudes. Check that \(a+b+c+d=0\) and that the last entries are \(|a+b|\) and \(|b+c|\). Recover the vertices as \((0,a,a+b,a+b+c)\).</p>
+<p>For \(J_{21}\), scan the four left columns together for both signs of each number, then the right pair for each magnitude once.</p>
+<div class="table">\[\begin{array}{rrrr|rr}
+9&-2&-6&-1&7&8\\
+1&-10&5&4&9&5\\
+6&-9&8&-5&3&1\\
+2&-8&10&-4&6&2\\
+3&-7&-3&7&4&10
+\end{array}\]</div>
+<details><summary>Cycles for \(J_{29}\)</summary>
+<div class="table">\[\begin{array}{rrrr|rr}
+4&-10&12&-6&6&2\\
+2&-14&5&7&12&9\\
+6&-13&8&-1&7&5\\
+14&-4&-7&-3&10&11\\
+9&-12&11&-8&3&1\\
+3&-11&-2&10&8&13\\
+1&-5&-9&13&4&14
+\end{array}\]</div>
+</details>
+<details><summary>Cycles for \(J_{53}\)</summary>
+<div class="table">\[\begin{array}{rrrr|rr}
+25&-12&-11&-2&13&23\\
+12&-20&17&-9&8&3\\
+4&6&-23&13&10&17\\
+21&-15&-1&-5&6&16\\
+5&9&-24&10&14&15\\
+18&-22&23&-19&4&1\\
+7&-18&-3&14&11&21\\
+11&-16&-10&15&5&26\\
+3&-21&-4&22&18&25\\
+19&-26&24&-17&7&2\\
+1&-25&16&8&24&9\\
+2&-14&-8&20&12&22\\
+26&-7&-13&-6&19&20
+\end{array}\]</div>
+</details>
+
+<p>These give zero-omitted perfect difference matrices \(\operatorname{SIPDM}(3,q,1)\) for \(q=21,29,53\), three possible exceptions in <a href="https://arxiv.org/pdf/2110.10367#page=5">Sun, Yu and Wu, Lemma 2.5</a>. There are \(q-1\) columns. Ordinary solutions including zero were already known at these orders.</p>
+</section>
+<section id="orders">
+<p class="eyebrow">03 / Larger orders</p>
+<h2>Filling the gaps between copies</h2>
+<p>For odd \(n\), write \(I_n\) for the centered interval of \(n\) integers including zero. The five squares above let us build solutions on \(I_{331}\) and \(I_{947}\) using <a href="https://arxiv.org/pdf/2110.10367#page=6">Sun, Yu and Wu’s spacing construction</a>.</p>
+<p>Take four-row arrays on \(I_h\), \(J_{21}\) and \(I_{2h+1}\) whose pairwise differences each list the indicated set. Use every column \(22u+v\) formed from the first two arrays, then append \(11w\) for every column of the third.</p>
+<p>For any row difference, the first group puts ten integers on each side of each center \(22i\), where \(i\in I_h\). The centers and the single spaces between groups are exactly the missing multiples of \(11\). The last array supplies them and the two endpoints \(\pm11h\). This gives \(I_{22h+1}\).</p>
+\[
+\begin{array}{c|c|c}
+h&2h+1&22h+1\\
+15&31&331\\
+43&87&947
+\end{array}
+\]
+<p>The four smaller ordinary orders follow from <a href="https://arxiv.org/pdf/2510.20446#page=19">Wang and Chang’s result as summarized by Liu et al., §6.1</a>. The same argument with \(I_{2h-1}\) omits both endpoints. Setting \(h=12k+1\), Liu et al., Theorem 6.2 supplies both input orders \(h\) and \(2h-1\). We obtain the infinite family</p>
+\[n=264k+21,\qquad k\ge1.\]
+<details><summary>Six further cases from a separate theorem</summary>
+<p>For \(m\ge5\), <a href="https://arxiv.org/pdf/2510.20446#page=4">Liu et al., Theorem 1.6</a> supplies \(m\) four-element sets whose positive differences partition the integers from \(3\) to \(6m+2\). For each set use all twelve even permutations as columns. A fixed pair of positions sees each ordered pair of distinct elements once, since exactly one of the two completions is even.</p>
+<p>Each row difference therefore covers both signs of every magnitude from \(3\) to \(6m+2\). Supply \(I_5\) by appending</p>
+\[\begin{pmatrix}
+0&0&0&0&0\\
+-2&-1&0&1&2\\
+-2&0&2&-1&1\\
+-1&-2&2&1&0
+\end{pmatrix}.\]
+<p>This gives ordinary solutions of order \(12m+5\), including \(257,317,401,617,641,977\). This argument is independent of the cycle search.</p></details>
+<p>Together these arguments cover eight of the possible exceptions in <a href="https://arxiv.org/pdf/2110.10367#page=9">Sun, Yu and Wu, Theorem 2.16</a>. The comparison refers to that list. It leaves the general existence question open and makes no claim of priority.</p>
+</section>
+</article>
+</main>
+<footer><a href="./#pure-math">← Pure Math</a><a href="#">Back to top ↑</a></footer>
+</div>
+<script>
+const rows = document.querySelector('.table').textContent.split('\n')
+  .filter(line=>line.includes('&')).map(line=>line.match(/-?\d+/g).map(Number));
+const diagram=document.querySelector('.diagram'), example=document.querySelector('#example');
+let offset=0;
+const labels=[[16,14],[84,14],[84,86],[16,86],[50,14],[84,50],[50,86],[16,50],[34,33],[66,33]].map(([x,y],i)=>{
+  const el=document.createElement('span');
+  el.style.left=x+'%'; el.style.top=y+'%';
+  el.className=i<4?'vertex':i>7?'diag':'side';
+  diagram.append(el);
+  return el;
+});
+function render(){
+  const [a,b,c]=rows[example.selectedIndex];
+  const base=[0,a,a+b,a+b+c];
+  const v=base.map((_,i)=>base[(i+offset)%4]);
+  const steps=v.map((x,i)=>v[(i+1)%4]-x);
+  const values=[...v,...steps,Math.abs(v[2]-v[0]),Math.abs(v[3]-v[1])];
+  const caption=document.querySelector('#reading');
+  const math=window.MathJax;
+  if(math.typesetClear)math.typesetClear([...labels,caption]);
+  labels.forEach((el,i)=>el.textContent='\\('+values[i]+'\\)');
+  caption.textContent='Clockwise from the top left, the labels are \\(('+v.join(',')+')\\). The steps are \\(('+steps.join(',')+')\\).';
+  if(math.typesetPromise)math.typesetPromise([...labels,caption]);
+}
+example.onchange=()=>{offset=0;render()};
+document.querySelector('#rotate').onclick=()=>{offset=(offset+3)%4;render()};
+render();
+</script>
+</body></html>

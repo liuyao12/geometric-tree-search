@@ -36,7 +36,7 @@
       <p class="eyebrow">Geometrically Constrained Tree Search (GCTS)</p>
       <p><a href="./">← Back to home</a></p>
       <h1>Geometrically Constrained Tree Search<span class="article-title-subtitle">I: Learning matching rules in tiling</span></h1>
-      <p class="article-byline">Ideas and text by Yao Liu<br>Algorithm and interactive implemented by ChatGPT/Codex</p>
+      <p class="article-byline">Ideas and text by Yao Liu<br>Algorithm and interactive demo implemented by ChatGPT/Codex</p>
       <p><a href="./hat-turtle.html">Lattice surface tiles in four dimensions — hat–turtle lift and interactive projections →</a></p>
     <p class="article-source"><em>Originally published on <a href="https://observablehq.com/@liuyao12/tree-search-with-geometric-constraints">observablehq.com</a>.</em></p>
     </header>
@@ -97,23 +97,23 @@
         </span>
                   </figure>
                 </aside>
-        <p data-demo-stage="tile">We shall further restrict to tilings that can be placed on a lattice, i.e., all the vertices shall be on a lattice. In fact, this study was partly inspired by the discovery of the hat and the turtle (<a href="https://cs.uwaterloo.ca/~csk/hat/">Smith et al, 2023</a>) which, aside from being a solution to the "ein stein" problem that was the holy grail for much of tiling theory, actually live on the \(A_2\) lattice. This goes to show that, despite their rather rigid nature, lattice tilings are rich enough to be a furtile playground for combinatorial and discrete geometry, and as a portal to logic and computation via Wang tiles. Moreover, it appears that many known <a href="./apps/3d-lattice-tiler/">space-fillers</a> are lattice tiles on the standard integer lattice in \(\mathbb{R}^3\).</p>
+        <p data-demo-stage="tile">We shall further restrict to tilings that can be placed on a lattice, i.e., all the vertices shall be on a lattice. In fact, this study was partly inspired by the discovery of the hat and the turtle (<a href="https://cs.uwaterloo.ca/~csk/hat/">Smith et al, 2023</a>) which, aside from being a solution to the "ein stein" problem that was the holy grail for much of tiling theory, actually live on the \(A_2\) lattice. This goes to show that, despite their rather rigid nature, lattice tilings are rich enough to be a fertile playground for combinatorial and discrete geometry, and as a portal to logic and computation via Wang tiles. Moreover, it appears that many known <a href="./apps/3d-lattice-tiler/">space-fillers</a> are lattice tiles on the standard integer lattice in \(\mathbb{R}^3\).</p>
         <h2>Tiles and tilings</h2>
         <p>Let's fix the (standard) \(\mathbb{Z}^3\) lattice in the Euclidean 3-space. By a <strong>lattice tile</strong> (or <strong>tile</strong> for short) we shall mean a function</p>
         <div class="math-display">\[t: \mathbb{Z}^3 \to \mathbb{R}\]</div>
         <p>that is <em>finitely</em> supported, taking values between 0 and 1, inclusive. The interpretation of the value \(t({\bf x})\) at a point \({\bf x} \in \mathbb{Z}^3\) shall be the "solid angle" at \({\bf x}\), or the proportion of the \(\epsilon\)-neighborhood of \({\bf x}\) that is supposed to be "inside the tile". (We leave aside the question if or when a polyhedral tile <em>in the usual sense</em>, with all its vertices on the lattice, has a <em>faithful</em> realization as a lattice tile per our definition.)</p>
         <p data-demo-stage="tiling">A lattice tile \(t\) is said <strong>to tile</strong> space if there exists a subset \(K\) of the group \(G\) of symmetries of the lattice such that</p>
         <div class="math-display">\[\sum_{g \in K} t(g^{-1} {\bf x}) = 1\]</div>
-        <p>as a function on \(\mathbb{Z}^3\). The group \(G\) consists of permuting and reversing the axes, and translating by integral vectors. Similar definition can be made for a set of tiles \(\{t_1, t_2, \ldots,  t_n \}\) <strong>to tile</strong> space:</p>
+        <p>as a function on \(\mathbb{Z}^3\). The group \(G\) consists of permuting and reversing the axes, and translating by integral vectors. A similar definition applies for a set of tiles \(\{t_1, t_2, \ldots,  t_n \}\) <strong>to tile</strong> space:</p>
         <div class="math-display">\[\sum_{i=1}^{n} \sum_{g \in K_i} t_i(g^{-1} {\bf x}) = 1\]</div>
         <p>(If the right-hand side is replaced by a constant \(N &gt; 1\), it is known as a <em>multi-tiling</em>, or an <em>\(N\)-fold tiling</em>.)</p>
         <p>
         <em>Example.</em> The regular tetrahedron. The vertices are \([1,0,0]\), \([0,1,0]\), \([0,0,1]\), and \([1,1,1]\), where the solid angle is irrational, thus the regular tetrahedron does not tile space. However, together with the regular octahedron (with vertices at \(\pm {\bf e}_i\), \(i=1,2,3\)), they do tile space, in a unique way.</p>
         <p>Naturally, if the tile \(t_i\) itself has inherent symmetry, in the sense that \(t_i({\bf x}) = t_i(g^{-1}{\bf x})\), we should "quotient it out" from \(G\) when searching for \(K_i\).</p>
         <p>
-        <em>Example.</em> The tetrahedron with vertices at \([0,0,0]\), \([1,0,0]\), \([1,1,0]\), and \([1,1,1]\) does tile space, with six copies filling a unit cube. The value at the four vertices are 1, 3, 3, and 1 forty-eighths, respectively.</p>
+        <em>Example.</em> The tetrahedron with vertices at \([0,0,0]\), \([1,0,0]\), \([1,1,0]\), and \([1,1,1]\) does tile space, with six copies filling a unit cube. The four vertex values are \(\frac{1}{48},\frac{3}{48},\frac{3}{48}\) and \(\frac{1}{48}\), respectively.</p>
         <p>
-        <em>Example.</em> The hat and the turtle (see figures). Each is a 14-sided polygon lying on the \(x_1+x_2+x_3=0\) plane, and we can turn it into a cylinder to fit our 3D tiling game. Alternatively, we may restrict \(G\) to symmetries of the sublattice, and to assign the values to be (plain-old, 2D) angles. It happens that the only values are 3, 4, 6, 8, and 9 twelveths. The remarkable fact about the hat (and the turtle) is that it tiles the plane, and <em>only</em> non-periodically (<a href="https://cs.uwaterloo.ca/~csk/hat/">Smith et al, 2023</a>).</p>
+        <em>Example.</em> The hat and the turtle (see figures). Each is a 14-sided polygon lying on the \(x_1+x_2+x_3=0\) plane, and we can turn it into a cylinder to fit our 3D tiling game. Alternatively, we may restrict \(G\) to symmetries of the sublattice, and use planar angles. The values are \(\frac{3}{12},\frac{4}{12},\frac{6}{12},\frac{8}{12}\) and \(\frac{9}{12}\). The remarkable fact about the hat (and the turtle) is that it tiles the plane, and <em>only</em> non-periodically (<a href="https://cs.uwaterloo.ca/~csk/hat/">Smith et al, 2023</a>).</p>
         <div class="figure-grid">
           <figure>
             <img src="https://static.observableusercontent.com/files/35a021f043676a7deb9490a0d8fdf7718f6c1a0c252cb52b19e4a785259af61273ab214769baf3426614edf052490476a2fc4bbccbe08ffc3332c4d9d7315375" alt="Hat monotile">
@@ -154,6 +154,7 @@
         <p>We have reduced tiling to its combinatorics, though the markings do retain a geometric flavor, one might say. Where does deep learning come in? As we have seen, the (naive) tiling algorithm for the turtle is greatly accelerated when we enforce the matching rules with straight line markings, which incidentally were identified by human intelligence. It seems natural (and perfectly set up) for a simple machine learning algorithm to <em>learn</em> the markings on this and other tiles, from enough (or even a complete set of) positive and negative samples of local patches. The presence of group action may remind one of <em>equivariant</em> neural networks, sometimes branded as <em>geometric deep learning</em>.</p>
         <p>Another component, more of a <em>reinforcement learning</em> nature, may be necessary for a full resolution of the tiling problem. It shall attempt to learn or recognize "patches" or "clusters" of tiles that may themselves have markings on them, giving rise to periodic tilings or hierarchical structure of aperiodic tilings. It may not be out of place to note that Wang's original papers were titled <em>Proving Theorems by Pattern Recognition I</em> &amp; <em>II</em>.</p>
         <p><button type="button" id="open-marking-lab">Learn markings in the floating panel</button> <a href="GCTS-learning.html">Open learning page</a></p>
+        <p>For an application beyond tiling, see <a href="./additive-permutations.html">Additive permutations from four-cycles</a>. Each cycle covers six required differences, and its rotations give a direct proof.</p>
       </section>
     </article>
   </main>
