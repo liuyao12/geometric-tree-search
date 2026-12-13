@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GCTS and cup-cap saturation · A sharp linear bound</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+*{box-sizing:border-box}
+body{background:#f7f8f4;color:#23342d;margin:0 auto;width:min(94%,940px);font:19px/1.64 Georgia,serif;padding:0 8px 80px}
+nav,header,figure,footer,button,.label{font:15px/1.55 system-ui,sans-serif}
+nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{border-bottom:1px solid #cad6cd;padding:22px 0}
+a{color:#20634b;text-underline-offset:4px}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+header{padding:48px 0 20px}
+.label{font-weight:700;letter-spacing:.13em;font-size:12px;text-transform:uppercase;color:#24634e}
+h1,h2,h3{font:normal clamp(38px,6.4vw,71px)/1.09 Georgia,serif;letter-spacing:-.035em;margin:14px 0 22px}
+h2{font-size:clamp(32px,4vw,43px);border-top:1px solid #cad6cd;padding-top:32px;margin-top:52px}
+h3{font-size:26px;margin:34px 0 14px}
+header p{font:22px/1.45 Georgia,serif;max-width:750px}
+main{max-width:736px;margin:auto}
+.theorem{background:#194b3c;color:white;padding:24px clamp(14px,4vw,40px);border-radius:6px;margin:0 0 34px}
+.theorem .label{color:#c0e6cf}
+.theorem p{font-size:19px;margin:10px 0}
+.theorem mjx-container[display]{font-size:clamp(19px,4.4vw,32px)!important;margin:.55em 0!important}
+figure{margin:28px 0;background:white;border:1px solid #d5ded5;padding:20px;border-radius:6px}
+button{background:#24634e;color:white;cursor:pointer;border:0;border-radius:4px;padding:9px 16px}
+button:hover{background:#143d30}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;margin:22px 0 12px}
+svg{display:block;width:100%;margin:10px 0}
+figcaption,footer{color:#53675c}
+footer{margin-top:50px;padding-top:22px;border-top:1px solid #cad6cd}
+mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:.3em 0}
+li{margin-bottom:.7em}
+@media(max-width:580px){body{font-size:17px}header{padding-top:30px}header p{font-size:19px}figure{padding:14px}.pair{grid-template-columns:1fr}nav{font-size:13px}ul{padding-left:22px}}
+@media print{button,nav{display:none}.theorem{background:white;color:black;border:1px solid}figure{break-inside:avoid}}
+@media(max-width:580px){
+  .theorem mjx-container[display]{font-size:17px!important}
+  main mjx-container[display]{font-size:89%!important}
+  main{overflow-wrap:break-word}
+}
+</style>
+</head>
+<body>
+<nav><a href="./index.html#pure-math">← GCTS · Pure Math</a><div><a href="#search">Search</a> &nbsp; <a href="#proof">Proof</a> &nbsp; <a href="#construction">Construction</a></div></nav>
+<header>
+<div class="label">Geometrically Constrained Tree Search</div>
+<h1>GCTS and cup-cap saturation</h1>
+<p>How few points can leave no room for one more? A search for small configurations led to two interlocking chains and a proof for every cap length.</p>
+</header>
+<section class="theorem">
+<div class="label">Theorem · A sharp linear bound</div>
+\[\mathrm{sat}_{\mathsf c}(4,\ell)=2\ell-2\qquad(\ell\ge4)\]
+<p>For each integer \(\ell\ge4\), this is the smallest number of points that avoid both a \(4\)-cup and an \(\ell\)-cap while forcing one of them after every legal insertion.</p>
+</section>
+<main>
+<p>Read the points from left to right. In a <strong>cup</strong> the slopes of successive edges strictly increase. In a <strong>cap</strong> they strictly decrease. We require distinct abscissas and no three collinear points, including after insertion. A set satisfying the avoidance and insertion conditions is <em>saturated</em>.</p>
+<p>Every subsequence of a cup is a cup, and likewise for a cap. Each new slope is a weighted average of the old slopes over one block of edges, with horizontal lengths as weights. Successive blocks are disjoint and ordered.</p>
+<h2 id="search">What GCTS taught us</h2>
+<p>We began with the Erdős–Szekeres problem of avoiding a large convex polygon. In <a href="GCTS-I.html">GCTS</a>, a frontier point represents an obligation and its domain lists the legal ways to satisfy it. Here an obligation is a piece of a point set still to be built. Its label \((a,u)\) bounds its longest cap and cup.</p>
+<p>Start with \((m,m)\). A split replaces one obligation by \((a,p)\) and \((q,u)\), where</p>
+\[1\le p&lt;u,\quad 1\le q&lt;a,\quad p+q\le m.\]
+<p>Place the first piece to the left and sufficiently far below the second that every crossing slope exceeds all internal slopes. A crossing cup uses only one point on the right, and a crossing cap uses only one on the left. A convex polygon meeting both pieces uses a cup on the left and a cap on the right, hence at most \(p+q\) points. A budget of one in either coordinate ends the branch with a single point.</p>
+<figure>
+<div class="row"><strong>Grow two GCTS trees · \(m=5\)</strong><button type="button" id="grow">Grow again</button></div>
+<div class="pair">
+<div>Plain GCTS<svg id="plain" viewBox="0 0 320 170" role="img" aria-label="Random split tree"></svg><span id="plainCount"></span></div>
+<div>Prefer largest \(p+q\)<svg id="ranked" viewBox="0 0 320 170" role="img" aria-label="Split tree with ranked siblings"></svg><span id="rankedCount"></span></div>
+</div>
+<figcaption>Each fork is a split. Each solid tip contributes one point. Both runs start with the same random seed and use the site's GCTS selector. The second run changes the order of alternatives at the selected obligation.</figcaption>
+</figure>
+<p>GCTS checks for empty domains and forced moves globally, then draws among the oldest obligations. Here each split serves a single slot, so there is no adjacency tie to break. The selector retains all siblings at the chosen slot. The demonstration follows the first choice in each run.</p>
+<p>In this restricted construction, reinforcement learning rewarded larger subtrees. The learned score suggested a simpler preference for large \(p+q\). At \(m=5\), both the learned order and the simple rule reached \(16\) points in all \(200\) trials each. Plain random ordering reached that size in none of its \(200\) trials. These counts concern the recursive benchmark alone.</p>
+<h3>Turning the question around</h3>
+<p>Instead of maximizing the size of a construction, we asked how <em>early</em> a configuration could run out of legal moves. For this step we used a separate randomized insertion search. At a fixed abscissa, each nearly complete chain forbids an interval of heights. We grew configurations in the remaining intervals, restarting and reusing small examples as seeds.</p>
+<p>For \(\ell=6,7,8,9\) we found saturated sets of \(10,12,14,16\) points. The useful pattern was the way two long caps met at a hinge, with one extra point on the right. We could simplify the geometry by shrinking successive horizontal gaps on the left. This makes the first edge of a chord predict which points on the right lie above its extension.</p>
+<p>The proof below uses only slope inequalities. The question of forcing a convex polygon in an arbitrary point set is a separate problem.</p>
+<h2 id="proof">Proof of the lower bound</h2>
+<p>We use the shadow argument of <a href="https://arxiv.org/pdf/2312.01223#page=11">Damásdi, Dong, Scheucher and Zeng, Lemma 12 and Theorem 11</a>. The shadow of a chain is the open interval between its extreme abscissas. Two \(3\)-cups must have disjoint shadows. Indeed, otherwise all their shadows have a common abscissa by the interval property. Choose it distinct from the old abscissas (choose any such abscissa if there are no cups). Insert a point there above every old pair line. It cannot lie in a \(4\)-cap, since two other points would be on the same side and form a cup with it. It can only be an endpoint of a cup, contradicting the common shadow if it completes a \(4\)-cup. The same argument below all lines gives two \((\ell-1)\)-caps with disjoint shadows.</p>
+<p>The caps already give \(2\ell-2\) points unless they share an endpoint. In that case every \(3\)-cup on their union straddles that endpoint strictly, since either closed side is a cap. The two disjoint cup shadows therefore require at least one more point.</p>
+<h2 id="construction">Construction</h2>
+<p>Put \(r=\ell-2\), \(\varepsilon=1/(100r^3)\) and use the order
+\[
+A_1,\ldots,A_r,H,B_1,\ldots,B_r,D.
+\]
+Start with \(A_1=(0,0)\) and set
+\[
+A_{i+1}=A_i+\varepsilon^i(1,s_i),\qquad
+s_i=\begin{cases}r-i+1/2&i&lt;r-1,\\1/2&i=r-1.\end{cases}
+\]
+Take \(H=(1/10,-1/5)\), \(D=(2,-1)\) and
+\[
+B_{j+1}=(1+\varepsilon j(2r-j),r-j),\qquad 0\le j&lt;r.
+\]</p>
+<p>The idea is that <strong>the first edge of any chord of the left chain determines which right points lie above its extension</strong>. The last edge is deliberately lowered so that even \(B_r\) lies above it.</p>
+<p>Write \(UV\) for the full line through two points when comparing heights. In a chain, juxtaposition denotes successive vertices. Let \(I=[1,1+\delta]\) with \(\delta=r^2\varepsilon\). The following estimates make the separation precise.</p>
+<ul>
+<li>For \(i&lt;j\le r\), the slope of \(A_iA_j\) differs from \(s_i\) by at most \(r\varepsilon/(1-\varepsilon)\) by the geometric tail of the edge lengths. Since \(0\le x(A_i)&lt;2\varepsilon\) and \(0\le y(A_i)&lt;2r\varepsilon\), its height anywhere on \(I\) differs from \(s_i\) by at most \(r\varepsilon/(1-\varepsilon)+r\delta+4r\varepsilon&lt;1/10\).</li>
+<li>For \(T=B_k\), each of \(HT\) and \(TD\) has absolute slope at most \(3r\), so its height on \(I\) differs from \(y(T)\) by at most \(3r\delta&lt;1/10\).</li>
+</ul>
+<p>Thus for \(i&lt;j\le r\), the triple \(A_i A_j B_k\) is a cup exactly when \(k\le i\) or \(i=r-1\). Every \(A_i A_j D\) is a cap.</p>
+<figure>
+<strong>Reading the threshold for \(r=5\)</strong>
+\[\begin{array}{c|ccccc}
+ &B_1&B_2&B_3&B_4&B_5\\ \hline
+A_1&\cup&\cap&\cap&\cap&\cap\\
+A_2&\cup&\cup&\cap&\cap&\cap\\
+A_3&\cup&\cup&\cup&\cap&\cap\\
+A_4&\cup&\cup&\cup&\cup&\cup
+\end{array}\]
+<figcaption>Choose any later \(A_j\) after the row point \(A_i\). The entry gives the turn of \(A_i A_j B_k\). The last row shows why the last slope needs special treatment.</figcaption>
+</figure>
+<p>Let \(C_1,\ldots,C_{r+1}=A_1,\ldots,A_r,H\) in order. This is a cap. All \(A_i H T\) for \(T\) among the \(B\)&#39;s or \(D\) are cups since the first slope is at most \(-2\) and the second is greater than \(-1\). Consecutive \(B\) slopes are \(-1/(\varepsilon(2r-2j-1))\) for \(0\le j&lt;r-1\), strictly decreasing and below \(-3r\). Consequently the \(B\)&#39;s form a cap, \(C_i B_j B_k\) and \(C_i B_j D\) are caps, and \(B_j B_k D\) are cups for \(j&lt;k\) where applicable. These strict comparisons cover every triple.</p>
+<p>No \(4\)-cup exists. Three \(C\)&#39;s or three \(B\)&#39;s are impossible, and a cup containing a \(C\) and a \(B\) must end at its first \(B\). A cup with only \(C\)&#39;s and \(D\) has size at most three as well.</p>
+<p>A cap with at least two \(B\)&#39;s cannot contain \(D\). If it contains at most one \(C\) it has size at most \(r+1\). Otherwise it omits \(H\), and if it uses \(t\ge2\) left points, the penultimate left index is at least \(t-1\). The first \(B\) index must therefore be at least \(t\), giving at most \(r+1\) points. With at most one \(B\), a cap using \(H\) and any \(A\) must stop at \(H\). Without \(H\) the only possible excess would use all \(A\)&#39;s, a \(B\) and \(D\), excluded by the last left edge. This proves avoidance.</p>
+<h2>Saturation</h2>
+<p>Let \(Q\) be a legal insertion. All line comparisons are at \(x(Q)\), with equality excluded. Recall that inserting \(Q\) between consecutive vertices \(U,V\) of a cap preserves it if \(Q\) is above \(UV\) and below the extensions of the two neighboring edges whenever present. These are exactly the changed turns. Reverse the inequalities for a cup. At an exterior end only the nearest edge matters.</p>
+<p>Write \(P_i=A_1\cdots A_i\) and \(S_i=B_i\cdots B_r\), allowing \(P_0\) to be empty. Write \(C=P_r H\). We assume no forbidden chain is created and derive a contradiction in each gap.</p>
+<h3>Left chain and exterior gaps</h3>
+<ul>
+<li>Before \(A_1\), the line \(A_1A_2\) separates the cap \(QC\) below from the cup \(QA_1A_2B_1\) above.</li>
+<li>After \(D\), below \(A_rD\) we have the cap \(P_r DQ\). Above it we have the cup \(B_1B_2DQ\), since \(A_rD\) is higher than \(B_2D\) to the right of \(D\).</li>
+<li>Between \(H\) and \(B_1\), the cap \(CQ\) forces \(Q\) above \(A_rH\). The cup \(A_rHQB_1\) then forces it above \(HB_1\). The cap \(HQS_1\) forces it above \(B_1B_2\), yielding the cup \(QB_1B_2D\).</li>
+</ul>
+<p>Between \(U=C_i\) and \(V=C_{i+1}\), the cap \(QVS_1\) forces \(Q\) above \(VB_1\). The cup \(UQVB_1\) then forces it above \(UV\). To prevent insertion into \(C\), it must be above a neighboring edge.</p>
+<ul>
+<li>If above the following edge \(VW\), we have the cup \(QVWB_1\).</li>
+<li>If above the preceding edge \(ZU\), the cup \(ZUQB_1\) forces it above \(UB_1\). The cap \(UQS_1\) then forces it above \(B_1B_2\), giving the cup \(QB_1B_2D\).</li>
+</ul>
+<p>Only existing neighbors are used. Here every consecutive pair of \(C\) followed by \(B_1\) is a cup.</p>
+<h3>Between \(B_i\) and \(T=B_{i+1}\)</h3>
+<p>First, \(Q\) lies above \(A_rH\) by the cap \(CQ\), hence above \(HT\) by the cup \(A_rHQT\). We claim it must lie above \(TD\).</p>
+<p>For \(1\le i\le r-2\), put \(U=A_{i+1}\) and \(V=A_{i+2}\). Throughout \(I\) the estimates give
+\[
+UV&lt;HT,\qquad A_i V>TD,
+\]
+because \(s_{i+1}\le y(T)-1/2\) and \(s_i=y(T)+1/2\). Thus \(Q\) is above \(UV\), so the cup \(UVQT\) forces it above \(VT\). If below \(TD\), it now gives the cap
+\[
+P_i V Q S_{i+1}.
+\]
+Indeed \(P_i V S_{i+1}\) is a cap by the threshold rule, and \(Q\) is below both adjacent edges \(A_iV\) and \(TB_{i+2}\). The latter lies above \(TD\) left of \(T\) because \(TB_{i+2}D\) is a cup.</p>
+<p>For \(i=r-1\), take \(U=A_{r-1}\) and \(V=A_r\). Again \(UV&lt;HT\) since \(s_{r-1}=1/2\) and \(y(T)=1\). The cup \(UVQT\) forces \(Q\) above \(VT\). Below \(TD\) we get the cap
+\[
+P_{r-2} V Q T D.
+\]
+When present, \(A_{r-2}V\) lies above \(TD\) on \(I\) by the estimates. This also explains the special last slope.</p>
+<p>In both cases \(Q\) is above \(TD\). Now the cup \(B_iQTD\) forces it above \(B_iT\). Consider the cap
+\[
+P_{i-1} A_{i+1} S_i.
+\]
+Its left-to-right transition is valid since \(i>i-1\) when the preceding \(A\) exists. Inserting \(Q\) between \(B_i\) and \(T\) produces the required cap unless \(Q\) is above one of the neighboring lines. Above \(A_{i+1}B_i\) we get the cup \(A_i A_{i+1} B_i Q\). Above \(TB_{i+2}\), when present, we get the cup \(QTB_{i+2}D\).</p>
+<h3>Between \(B_r\) and \(D\)</h3>
+<p>The cap \(P_{r-1} B_{r-1} B_r Q\) forces \(Q\) above \(B_{r-1}B_r\). Here the last two prefix indices, when both exist, are \(r-2,r-1\), so the transition to \(B_{r-1}\) is a cap turn. The cup \(B_{r-1}B_r QD\) forces it above \(B_r D\). The cap \(P_{r-2} A_r B_r QD\) forces it above \(A_r B_r\), giving the cup \(A_{r-1}A_r B_r Q\).</p>
+<p>This exhausts all gaps. Every displayed obstruction uses either four cup vertices or \(r+2\) cap vertices. The construction has \(2r+2=2\ell-2\) points, proving equality. Reflection across the horizontal axis gives the transposed result.</p>
+
+<footer>For the shadow lemma and the cases \(\ell=4,5\), see Damásdi, Dong, Scheucher and Zeng, <a href="https://doi.org/10.1016/j.ejc.2025.104236">Saturation results around the Erdős–Szekeres problem</a>. For related recursive constructions see <a href="https://doi.org/10.4230/LIPIcs.SoCG.2025.13">Baek and Balko, §4</a>. This project proof has not been independently reviewed.</footer>
+</main>
+<script type="module">
+import {selectPointBranch} from './assets/gcts-point-branching.js';
+function run(seed,ranked) {
+  const random=()=> (seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32;
+  const active=[];
+  let step=0;
+  function slot(a,u) {
+    const t={a,u,legal:[],introducedAt:step};
+    if(a>1 && u>1){
+      for(let p=1;p<u;p++) for(let q=1;q<a;q++)
+        if(p+q<=5) t.legal.push({id:Symbol(),p,q});
+      active.push(t);
+    }
+    return t;
+  }
+  const root=slot(5,5);
+  while(active.length){
+    const {moves,dead}=selectPointBranch(active,random);
+    if(dead) throw Error('Empty split domain');
+    const t=moves[0].frontier;
+    if(ranked) moves.sort(({placement:a},{placement:b})=>b.p+b.q-a.p-a.q);
+    const {p,q}=moves[0].placement;
+    active.splice(active.indexOf(t),1);
+    step++;
+    t.children=[slot(t.a,p),slot(q,t.u)];
+    if(random()<.5) t.children.reverse();
+  }
+  return root;
+}
+function draw(id,tree,color){
+  let count=0,depth=1;
+  function layout(t,d){
+    depth=Math.max(depth,d);
+    t.d=d;
+    if(t.children){
+      const [l,r]=t.children.map(c=>layout(c,d+1));
+      t.x=(l+r)/2;
+    }else t.x=count++;
+    return t.x;
+  }
+  layout(tree,0);
+  const x=t=>10+300*t.x/(count-1), y=t=>10+150*t.d/depth;
+  let paths='',nodes='';
+  function visit(t){
+    for(const c of t.children||[]){
+      paths+='M'+x(t)+' '+y(t)+'L'+x(c)+' '+y(c);
+      visit(c);
+    }
+    nodes+='<circle cx="'+x(t)+'" cy="'+y(t)+'" r="4" fill="'+(t.children?'white':color)+'"/>';
+  }
+  visit(tree);
+  document.getElementById(id).innerHTML='<g stroke="'+color+'" stroke-width="1.7"><path fill="none" d="'+paths+'"/>'+nodes+'</g>';
+  const label=document.getElementById(id+'Count');
+  window.MathJax?.typesetClear?.([label]);
+  label.textContent='\\('+count+'\\) points';
+}
+function grow(){
+  const seed=Math.floor(Math.random()*2**32);
+  draw('plain',run(seed,false),'#99522c');
+  draw('ranked',run(seed,true),'#20634b');
+  window.MathJax?.startup?.promise?.then(()=>MathJax.typesetPromise([document.querySelector('.pair')]));
+}
+document.getElementById('grow').onclick=grow;
+grow();
+</script>
+</body>
+</html>
