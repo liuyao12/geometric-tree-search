@@ -1,0 +1,2404 @@
+{
+  "primeDiagrams": 84,
+  "rows": 5064,
+  "oneSwitchControls": 2721,
+  "distinctEdgesReplayed": 46,
+  "exact": 37,
+  "improved": [
+    {
+      "pair": [
+        "3_1#4_1",
+        "8_3"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 3,
+        "root": 0,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 9,
+        "other": 6,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -1,
+          4,
+          -3
+        ],
+        [
+          -4,
+          9
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "3_1#4_1",
+            "8_3",
+            "moon-gcts-witnesses",
+            505
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "3_1#4_1",
+        "9_10*"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 13,
+        "root": 3,
+        "simpleSide": 0,
+        "slope": 11,
+        "lift": 3,
+        "modulus": 169,
+        "other": 13,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -1,
+          4,
+          -3
+        ],
+        [
+          4,
+          -8,
+          1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "3_1#4_1",
+            "3_1",
+            "moon-gcts-witnesses",
+            201
+          ],
+          [
+            "3_1",
+            "9_10",
+            "moon-gcts-witnesses",
+            252
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "3_1#4_1",
+        "9_13*"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 1,
+        "slope": 1,
+        "lift": 15,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -1,
+          4,
+          -3
+        ],
+        [
+          4,
+          -9,
+          3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "3_1#4_1",
+            "3_1",
+            "moon-gcts-witnesses",
+            201
+          ],
+          [
+            "3_1",
+            "9_13",
+            "moon-gcts-witnesses",
+            254
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "3_1#4_1",
+        "9_5*"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 5,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 2,
+        "lift": 1,
+        "modulus": 25,
+        "other": 20,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -1,
+          4,
+          -3
+        ],
+        [
+          6,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "3_1#4_1",
+            "3_1",
+            "moon-gcts-witnesses",
+            201
+          ],
+          [
+            "3_1",
+            "9_5",
+            "moon-gcts-witnesses",
+            292
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "5_2",
+        "9_22"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 13,
+        "root": 8,
+        "simpleSide": 0,
+        "slope": 2,
+        "lift": 86,
+        "modulus": 169,
+        "other": 65,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -3
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "5_2",
+            "0_1",
+            "moon-gcts-witnesses",
+            21
+          ],
+          [
+            "0_1",
+            "9_22",
+            "moon-gcts-witnesses",
+            66
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_2",
+        "9_22"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          3,
+          -5
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_2",
+            "0_1",
+            "moon-gcts-witnesses",
+            26
+          ],
+          [
+            "0_1",
+            "9_22",
+            "moon-gcts-witnesses",
+            66
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_2",
+        "9_25*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          3,
+          -5
+        ],
+        [
+          -3,
+          12,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_2",
+            "9_25",
+            "moon-gcts-witnesses",
+            2160
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_2",
+        "9_30"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          3,
+          -5
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_2",
+            "0_1",
+            "moon-gcts-witnesses",
+            26
+          ],
+          [
+            "0_1",
+            "9_30",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_2",
+        "9_30*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          3,
+          -5
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_2",
+            "0_1",
+            "moon-gcts-witnesses",
+            26
+          ],
+          [
+            "0_1",
+            "9_30*",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_2",
+        "9_32"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 7,
+        "root": 4,
+        "simpleSide": 0,
+        "slope": 3,
+        "lift": 18,
+        "modulus": 49,
+        "other": 14,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          3,
+          -5
+        ],
+        [
+          1,
+          -6,
+          11,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_2",
+            "9_32*",
+            "moon-gcts-fixed-lifts",
+            972
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_4",
+        "9_30"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 7,
+        "root": 0,
+        "simpleSide": 0,
+        "slope": 4,
+        "lift": 14,
+        "modulus": 49,
+        "other": 28,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          4,
+          -7
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_4",
+            "3_1",
+            "moon-gcts-witnesses",
+            226
+          ],
+          [
+            "3_1",
+            "9_30*",
+            "moon-gcts-witnesses",
+            355
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_4",
+        "9_30*"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 7,
+        "root": 0,
+        "simpleSide": 0,
+        "slope": 4,
+        "lift": 14,
+        "modulus": 49,
+        "other": 28,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          4,
+          -7
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_4",
+            "3_1",
+            "moon-gcts-witnesses",
+            226
+          ],
+          [
+            "3_1",
+            "9_30",
+            "moon-gcts-witnesses",
+            273
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "7_6",
+        "9_22"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 11,
+        "root": 6,
+        "simpleSide": 0,
+        "slope": 4,
+        "lift": 39,
+        "modulus": 121,
+        "other": 77,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -1,
+          5,
+          -5
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "7_6",
+            "0_1",
+            "moon-gcts-witnesses",
+            30
+          ],
+          [
+            "0_1",
+            "9_22",
+            "moon-gcts-witnesses",
+            66
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_22"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_22",
+            "moon-gcts-witnesses",
+            66
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_22*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_22*",
+            "moon-gcts-witnesses",
+            66
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_28"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 13,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          1,
+          -5,
+          9,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_28",
+            "moon-gcts-witnesses",
+            72
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_28*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 13,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          1,
+          -5,
+          9,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_28*",
+            "moon-gcts-witnesses",
+            72
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_29"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 13,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          1,
+          -5,
+          9,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_29*",
+            "moon-gcts-witnesses",
+            73
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_29*"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 13,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          1,
+          -5,
+          9,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_29",
+            "moon-gcts-witnesses",
+            73
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_30"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "9_30",
+            "moon-gcts-witnesses",
+            2669
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_1",
+        "9_30*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -3,
+          7
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_1",
+            "0_1",
+            "moon-gcts-witnesses",
+            32
+          ],
+          [
+            "0_1",
+            "9_30*",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_13",
+        "9_30"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -7,
+          7
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_13",
+            "9_30*",
+            "moon-gcts-fixed-lifts",
+            1351
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_13",
+        "9_30*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -7,
+          7
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_13",
+            "9_30",
+            "moon-gcts-fixed-lifts",
+            1322
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_14",
+        "9_32"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 7,
+        "root": 4,
+        "simpleSide": 0,
+        "slope": 6,
+        "lift": 46,
+        "modulus": 49,
+        "other": 28,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          8,
+          -7
+        ],
+        [
+          1,
+          -6,
+          11,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_14",
+            "9_32*",
+            "moon-gcts-witnesses",
+            3070
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_16",
+        "8_6"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 11,
+        "root": 10,
+        "simpleSide": 0,
+        "slope": 5,
+        "lift": 98,
+        "modulus": 121,
+        "other": 11,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -4,
+          5,
+          -1
+        ],
+        [
+          -2,
+          6,
+          -3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_16",
+            "3_1*",
+            "moon-gcts-witnesses",
+            328
+          ],
+          [
+            "3_1*",
+            "8_6*",
+            "moon-gcts-witnesses",
+            247
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_16",
+        "9_2"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 11,
+        "root": 10,
+        "simpleSide": 0,
+        "slope": 5,
+        "lift": 98,
+        "modulus": 121,
+        "other": 22,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -4,
+          5,
+          -1
+        ],
+        [
+          4,
+          -7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_16",
+            "3_1*",
+            "moon-gcts-witnesses",
+            328
+          ],
+          [
+            "3_1*",
+            "9_2*",
+            "moon-gcts-witnesses",
+            261
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_16",
+        "9_21*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 101,
+        "root": 39,
+        "simpleSide": 0,
+        "slope": 14,
+        "lift": 5695,
+        "modulus": 10201,
+        "other": 3535,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -4,
+          5,
+          -1
+        ],
+        [
+          -2,
+          11,
+          -13
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_16",
+            "3_1*",
+            "moon-gcts-witnesses",
+            328
+          ],
+          [
+            "3_1*",
+            "9_21",
+            "moon-gcts-witnesses",
+            348
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_16",
+        "9_5*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 191,
+        "root": 161,
+        "simpleSide": 0,
+        "slope": 80,
+        "lift": 22699,
+        "modulus": 36481,
+        "other": 26740,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -4,
+          5,
+          -1
+        ],
+        [
+          6,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_16",
+            "5_2*",
+            "moon-gcts-witnesses",
+            1615
+          ],
+          [
+            "5_2*",
+            "9_5*",
+            "moon-gcts-witnesses",
+            1586
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_19",
+        "9_11"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 3,
+        "root": 0,
+        "simpleSide": 1,
+        "slope": 2,
+        "lift": 6,
+        "modulus": 9,
+        "other": 3,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -1,
+          -3,
+          3
+        ],
+        [
+          -1,
+          5,
+          -4,
+          -3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_19",
+            "5_1",
+            "moon-gcts-witnesses",
+            1433
+          ],
+          [
+            "5_1",
+            "9_11*",
+            "moon-gcts-witnesses",
+            1497
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_21",
+        "9_11*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 3,
+        "root": 0,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 9,
+        "other": 3,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -1,
+          4,
+          -3
+        ],
+        [
+          -1,
+          5,
+          -4,
+          -3
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_21",
+            "5_1",
+            "moon-gcts-witnesses",
+            1436
+          ],
+          [
+            "5_1",
+            "9_11*",
+            "moon-gcts-witnesses",
+            1497
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_4",
+        "9_22"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          5,
+          -1
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_4",
+            "9_22*",
+            "moon-gcts-witnesses",
+            3664
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_4",
+        "9_25*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 3,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          5,
+          -1
+        ],
+        [
+          -3,
+          12,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_4",
+            "9_25*",
+            "moon-gcts-witnesses",
+            3665
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_4",
+        "9_32"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 17,
+        "root": 14,
+        "simpleSide": 1,
+        "slope": 6,
+        "lift": 65,
+        "modulus": 289,
+        "other": 255,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          5,
+          -1
+        ],
+        [
+          1,
+          -6,
+          11,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_4",
+            "9_32",
+            "moon-gcts-fixed-lifts",
+            1666
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "8_7",
+        "9_22*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 11,
+        "root": 6,
+        "simpleSide": 0,
+        "slope": 8,
+        "lift": 6,
+        "modulus": 121,
+        "other": 77,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -3,
+          2,
+          1
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "8_7",
+            "9_22*",
+            "moon-gcts-witnesses",
+            3821
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_14",
+        "9_25"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -9,
+          11
+        ],
+        [
+          -3,
+          12,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_14",
+            "5_2*",
+            "moon-gcts-witnesses",
+            1626
+          ],
+          [
+            "5_2*",
+            "9_25*",
+            "moon-gcts-witnesses",
+            1566
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_14",
+        "9_25*"
+      ],
+      "before": [
+        1,
+        3
+      ],
+      "bounds": [
+        2,
+        3
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -9,
+          11
+        ],
+        [
+          -3,
+          12,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_14",
+            "0_1",
+            "moon-gcts-witnesses",
+            57
+          ],
+          [
+            "0_1",
+            "9_25",
+            "moon-gcts-witnesses",
+            69
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_14",
+        "9_30"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -9,
+          11
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_14",
+            "0_1",
+            "moon-gcts-witnesses",
+            57
+          ],
+          [
+            "0_1",
+            "9_30",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_14",
+        "9_30*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          2,
+          -9,
+          11
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_14",
+            "0_1",
+            "moon-gcts-witnesses",
+            57
+          ],
+          [
+            "0_1",
+            "9_30*",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_21",
+        "9_22*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          11,
+          -13
+        ],
+        [
+          1,
+          -5,
+          7,
+          -1
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_21",
+            "0_1",
+            "moon-gcts-witnesses",
+            65
+          ],
+          [
+            "0_1",
+            "9_22*",
+            "moon-gcts-witnesses",
+            66
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_21",
+        "9_25"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          11,
+          -13
+        ],
+        [
+          -3,
+          12,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_21",
+            "5_2*",
+            "moon-gcts-witnesses",
+            1630
+          ],
+          [
+            "5_2*",
+            "9_25*",
+            "moon-gcts-witnesses",
+            1566
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_21",
+        "9_28*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 13,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -2,
+          11,
+          -13
+        ],
+        [
+          1,
+          -5,
+          9,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_21",
+            "0_1",
+            "moon-gcts-witnesses",
+            65
+          ],
+          [
+            "0_1",
+            "9_28*",
+            "moon-gcts-witnesses",
+            72
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_21",
+        "9_29*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 13,
+        "modulus": 16,
+        "other": 8,
+        "order": 3
+      },
+      "polynomials": [
+        [
+          -2,
+          11,
+          -13
+        ],
+        [
+          1,
+          -5,
+          9,
+          -5
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_21",
+            "7_6*",
+            "moon-gcts-witnesses",
+            2532
+          ],
+          [
+            "7_6*",
+            "9_29",
+            "moon-gcts-witnesses",
+            2538
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_21",
+        "9_30"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          11,
+          -13
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_21",
+            "0_1",
+            "moon-gcts-witnesses",
+            65
+          ],
+          [
+            "0_1",
+            "9_30",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_21",
+        "9_30*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 2,
+        "root": 1,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 1,
+        "modulus": 4,
+        "other": 2,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -2,
+          11,
+          -13
+        ],
+        [
+          -1,
+          5,
+          -9,
+          7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_21",
+            "0_1",
+            "moon-gcts-witnesses",
+            65
+          ],
+          [
+            "0_1",
+            "9_30*",
+            "moon-gcts-witnesses",
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_25",
+        "9_5"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 11,
+        "root": 0,
+        "simpleSide": 0,
+        "slope": 1,
+        "lift": 11,
+        "modulus": 121,
+        "other": 55,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          -3,
+          12,
+          -11
+        ],
+        [
+          6,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_25",
+            "5_2",
+            "moon-gcts-witnesses",
+            1566
+          ],
+          [
+            "5_2",
+            "9_5",
+            "moon-gcts-witnesses",
+            1586
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_32",
+        "9_5*"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 251,
+        "root": 211,
+        "simpleSide": 0,
+        "slope": 20,
+        "lift": 50913,
+        "modulus": 63001,
+        "other": 53463,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -6,
+          11,
+          -5
+        ],
+        [
+          6,
+          -11
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_32",
+            "5_2*",
+            "moon-gcts-witnesses",
+            1639
+          ],
+          [
+            "5_2*",
+            "9_5*",
+            "moon-gcts-witnesses",
+            1586
+          ]
+        ]
+      ]
+    },
+    {
+      "pair": [
+        "9_32",
+        "9_8"
+      ],
+      "before": [
+        1,
+        2
+      ],
+      "bounds": [
+        2,
+        2
+      ],
+      "certificate": {
+        "p": 7,
+        "root": 4,
+        "simpleSide": 0,
+        "slope": 4,
+        "lift": 39,
+        "modulus": 49,
+        "other": 7,
+        "order": 1
+      },
+      "polynomials": [
+        [
+          1,
+          -6,
+          11,
+          -5
+        ],
+        [
+          -2,
+          8,
+          -7
+        ]
+      ],
+      "paths": [
+        [
+          [
+            "9_32",
+            "3_1*",
+            "moon-gcts-witnesses",
+            357
+          ],
+          [
+            "3_1*",
+            "9_8*",
+            "moon-gcts-witnesses",
+            295
+          ]
+        ]
+      ]
+    }
+  ]
+}

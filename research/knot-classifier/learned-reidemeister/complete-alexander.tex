@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\Lambda}
+\newcommand{\ov}{\overline}
+\title{Complete Alexander neighbors with nontrivial Alexander polynomial}
+\author{Research note}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A single knot of unknotting number one can realize every Alexander
+polynomial among its distance-one neighbors, even when its own polynomial is
+nontrivial. We give examples of unbounded breadth by applying a Chinese
+remainder construction to Nakanishi's realization theorem. Conversely, a
+complete Alexander neighbor has determinant one and its polynomial has
+no self-reciprocal irreducible factor. A local form of the obstruction
+also gives lower bounds for ordinary Gordian distance.
+\end{abstract}
+
+\section{One knot, all target polynomials}
+Let $\R=\Z[t,t^{-1}]$, with $\ov t=t^{-1}$. Normalize the Alexander
+polynomial by $\ov\Delta=\Delta$ and $\Delta(1)=1$. A knot $K$ is a
+\emph{complete Alexander neighbor} if for every such polynomial $Q$ there
+is a knot $J$ with $d_G(K,J)=1$ and $\Delta_J=Q$. Here $d_G$ counts
+crossing changes, allowing arbitrary isotopies. The existence question for
+$\Delta_K\ne 1$ appears in Wright \cite[Question 1.2]{W}, who attributes
+it to Nakanishi and Okada \cite[p.~1017]{NO}. The distinction from
+realizing a pair of polynomials by adjacent knots \cite{Ka} is the
+order of the quantifiers. We choose $K$ once.
+
+\begin{theorem}\label{exist}
+Suppose $u(K)=1$ and $\Delta_K=F\ov F$, with $(F,\ov F)=\R$.
+Then $K$ is a complete Alexander neighbor. In particular, for every
+$n\ge 1$ there exists such a knot with
+\[
+ \Delta_K=\big[(t^3-t+1)(t^{-3}-t^{-1}+1)\big]^n .
+\]
+\end{theorem}
+
+\begin{proof}
+Write $P=\Delta_K$. Nakanishi \cite[Proposition 5, pp.~202--203]{N}
+gives the following realization for the \emph{fixed} unknotting-number-one
+knot $K$. If $r,m\in\R$, $r(1)=0$, $\ov m=m$ and $|m(1)|=1$,
+then one crossing change from $K$ realizes a knot whose Alexander
+polynomial, up to normalization, is
+\[
+ \det\begin{pmatrix}P&\ov r\\ r&m\end{pmatrix}
+ =Pm-r\ov r .
+\]
+This is the converse direction of that proposition.
+
+Choose $e\equiv1\pmod F$, $e\equiv0\pmod{\ov F}$. For a prescribed
+$Q$ put
+\[
+ s=1-(1+Q)e,\qquad r=s-s(1)P .
+\]
+Thus $r(1)=0$ and the two residues of $r$ are $-Q,1$.
+Conjugation exchanges the factors and fixes $Q$, so $r\ov r\equiv -Q$
+modulo both. Comaximality implies divisibility by their product.
+Consequently
+\[
+ m=(Q+r\ov r)/P\in\R,\qquad \ov m=m,\qquad m(1)=1.
+\]
+The determinant is exactly $Q$. If $Q\ne P$, the knots are distinct.
+For $Q=P$ one can instead take $J=K\mathbin{\#}W$, where $W$ is a
+nontrivial unknotting-number-one knot of Alexander polynomial one
+\cite{Ko}. The switch in $W$ returns $K$ and prime decomposition
+distinguishes $J$ from $K$.
+
+For $f=t^3-t+1$ put $f^*=t^3\ov f=t^3-t^2+1$. The integral identity
+\[
+ (1+t)f^*-tf=1
+\]
+makes $f$ and $\ov f$ comaximal. Their $n$th powers remain comaximal
+by expanding this identity to the power $2n-1$. Take $F=f^n$.
+The displayed polynomial in the theorem has value one at $1$ and breadth
+$6n$. The realization results of Sakai and Kondo \cite{S,Ko} give a knot
+of unknotting number one with this polynomial, independently of $Q$.
+\end{proof}
+
+\section{A restriction on complete Alexander neighbors}
+Put $z=t+t^{-1}$ and write $\Delta_L(t)=P_L(z)$, so $P_L(2)=1$.
+For a genus-$g$ Seifert matrix $V$ let
+\[
+ H=(1-t)V+(1-t^{-1})V^{\mathsf T},\qquad
+ \det H=(z-2)^g P_L(z).
+\]
+The determinant identity follows by factoring $(1-t)/t$ from
+$H=((1-t)/t)(tV-V^{\mathsf T})$. Diagrams differing at one crossing
+have Seifert surfaces from the same oriented smoothing, differing by
+a full twist in one band. With corresponding cycle bases the linking
+numbers change by the signed product of the two passage counts through
+the band. Hence the matrices differ by $\pm vv^{\mathsf T}$ for an
+integral column $v$, and the Hermitian forms differ by
+$\pm(2-z)vv^*$. Here $*$ is conjugate transpose. At any field
+specialization with $t\ne 0,1$, the nullity of $H$ is a knot invariant
+since $tV-V^{\mathsf T}$ presents the Alexander module.
+
+\begin{lemma}\label{local}
+Let $p$ be a prime and $x\in\Z_p$ with $T^2-xT+1$ irreducible modulo
+$p$. Suppose $P_K(x)=0$ and the reduction of $H_K$ at a root $t$ of
+this quadratic has nullity one modulo $p$. If $d_G(K,J)=1$, then
+$P_J(x)$ is zero or has even $p$-adic valuation.
+\end{lemma}
+\begin{proof}
+Work in the unramified quadratic extension of $\Z_p$ obtained by
+adjoining $t$. Its involution sends $t$ to $t^{-1}$, and $2-x$ is
+a unit. Lift a basis of a complement to the residual radical, completed
+by a radical vector. The first block $B$ is invertible over this ring.
+Hermitian elimination splits off $B$, leaving a single zero since
+$\det H_K=0$. Under this congruence the determinant changes by a unit.
+Writing $w$ for the transformed update column, expansion of the rank-one
+update to $B\oplus 0$ gives determinant
+$\pm(2-x)\det(B)w_{2g}\ov{w}_{2g}$. Conjugation preserves valuation,
+which proves the claim, including for $p=2$.
+\end{proof}
+
+\begin{theorem}
+If $K$ is a complete Alexander neighbor, then $\Delta_K$ has no nonunit
+irreducible factor associated to its reciprocal in $\R$. Moreover
+$|\Delta_K(-1)|=1$.
+\end{theorem}
+\begin{proof}
+There is a distance-one neighbor with polynomial one. Thus whenever
+$H_K$ specializes to a singular matrix over a field with $t\ne0,1$,
+its nullity is exactly one by the rank-one bound.
+
+Suppose a self-reciprocal irreducible factor has root $a$. Neither
+$1$ nor $-1$ can be a root, since $\Delta_K(1)=1$ and
+$\Delta_K(-1)$ is odd. The map $a\mapsto a^{-1}$ gives a nonidentity
+automorphism of $\Q(a)$ fixing $b=a+a^{-1}$. Extend it to an element
+$\tau$ of the Galois group of a normal closure over $\Q$.
+By Chebotarev \cite[Theorem 28.9]{C} we can choose an unramified
+rational prime $p$ and a prime above it with Frobenius $\tau$,
+excluding the finitely many primes at which $a$ or $a^{-1}$ is
+nonintegral or their reductions coincide. Indeed conjugating the prime
+selects the desired representative of the Frobenius class.
+
+In the completion, $b$ belongs to $\Z_p$ because Frobenius generates
+the decomposition group and fixes $b$. The reductions of $a,a^{-1}$
+are exchanged and distinct, so $T^2-bT+1$ is irreducible modulo $p$.
+Now $P_K(b)=0$. The normalized target polynomial
+$Q(z)=P_K(z)+p(z-2)$ has valuation one at $b$,
+contradicting Lemma~\ref{local}.
+
+Unique factorization and symmetry now give $\Delta_K=F\ov F$ up to
+a unit, which is one by symmetry and normalization. Thus
+$D=|\Delta_K(-1)|$ is a square. If a prime $p$ divides it, then
+$p$ is odd and $p^2\mid D$. Specialize at $t=-1$ over $\Z_p$.
+As before, split off an invertible block $B$, this time leaving a
+scalar $d$ divisible by $p^2$. Modulo $p^2$ a single switch therefore
+gives determinant $\pm4\det(B)w_{2g}^2$ up to a unit. If divisible
+by $p$, this is zero modulo $p^2$. But $Q(z)=P_K(z)+p(z-2)$
+evaluated at $z=-2$ is divisible by $p$ exactly once. This contradiction
+proves $D=1$.
+\end{proof}
+
+\paragraph{Finite certificates.}
+A simple root of $P_K$ modulo $p$ lifts uniquely to a root $x$ in
+$\Z_p$. Under the irreducibility hypothesis of Lemma~\ref{local},
+simplicity forces residual nullity one even without completeness.
+Indeed $1-t^{-2}$ is nonzero modulo $p$, so the determinant has a
+simple zero as a function of $t$, whereas corank at least two makes
+every cofactor vanish. For example, $P_{5_2}=2z-3$ and
+$P_{9_{22}}=z^3-5z^2+7z-1$. At $p=13$ the root $8$ lifts to
+$86$ modulo $169$. The discriminant $8^2-4$ is a nonsquare modulo
+$13$, and $P_{9_{22}}(86)\equiv65\pmod{169}$. Hence the distance
+is at least two. Each knot unknots in one switch, giving equality for
+either hand. The \href{https://liuyao12.github.io/geometric-tree-search/research/knot-classifier/learned-reidemeister/moon-table.html\#alexander}{companion catalogue}
+contains the geometric paths and finite arithmetic checks.
+
+\begin{thebibliography}{9}
+\bibitem{Ka} A. Kawauchi, On the Alexander polynomials of knots with
+Gordian distance one, \emph{Topology Appl.} 159 (2012), 948--958.
+\bibitem{Ko} H. Kondo, \href{https://doi.org/10.18910/6492}{Knots of unknotting number 1 and their Alexander polynomials},
+\emph{Osaka J. Math.} 16 (1979), 551--559.
+\bibitem{N} Y. Nakanishi, \href{https://doi.org/10.5666/KMJ.2012.52.2.201}{Alexander polynomials of knots which are transformed into the trefoil knot by a single crossing change},
+\emph{Kyungpook Math. J.} 52 (2012), 201--208.
+\bibitem{NO} Y. Nakanishi and Y. Okada, Differences of Alexander polynomials
+for knots caused by a single crossing change, \emph{Topology Appl.}
+159 (2012), 1016--1025.
+\bibitem{S} T. Sakai, \href{https://doi.org/10.24546/0100492069}{A remark on the Alexander polynomials of knots},
+\emph{Math. Sem. Notes Kobe Univ.} 5 (1977), 451--456.
+\bibitem{C} A. V. Sutherland, \href{https://math.mit.edu/classes/18.785/2021fa/LectureNotes28.pdf}{Global class field theory and the Chebotarev density theorem},
+MIT 18.785, Lecture 28 (2021).
+\bibitem{W} A. Wright, \href{https://arxiv.org/abs/2210.07728}{Gordian distance and complete Alexander neighbors}, arXiv:2210.07728 (2022).
+\end{thebibliography}
+\end{document}
