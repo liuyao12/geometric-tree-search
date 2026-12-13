@@ -16,6 +16,8 @@ const undecided = r => r.old && !exact(r.old);
 const certified = r => undecided(r) && !r.disputed && exact(r.interval);
 const signed = r => certified(r) && r.test[1] === r.interval[1] && r.test[1] > Math.max(r.test[0],r.old[0]);
 const filters = {
+  local:r => Boolean(r.local),
+  'local-exact':r => r.local && exact(r.local.bounds),
   colouring:r => Boolean(r.colouring),
   sweep:certified, independent:r => certified(r) && exact(r.independent), sign:signed,
   extra:r => undecided(r) && !r.disputed && !certified(r) && exact(r.best),
@@ -52,6 +54,19 @@ function evidence(record, cell) {
     coords.append(a);
   }
   cell.append(coords);
+  if (record.local) {
+    const {certificate:c, polynomials, bounds, before} = record.local;
+    const [a,b] = c.simpleSide ? ['Q','P'] : ['P','Q'];
+    paragraph(cell,'The local Alexander test improves '+span(before)+' to '+span(bounds)+
+      '. In the displayed knot order, the coefficients of '+math('P,Q')+
+      ' in descending powers of '+math('z=t+t^{-1}')+' are '+
+      polynomials.map(cs=>math('('+cs.join(',')+')')).join(' and ')+'.');
+    paragraph(cell,'At '+math('p='+c.p)+', '+math(a)+' has simple root '+math(String(c.root))+
+      ' with derivative '+math(String(c.slope))+'. The quadratic '+math('T^2-'+c.root+'T+1')+
+      ' is irreducible modulo '+math(String(c.p))+'. For '+math('x='+c.lift)+
+      ', the residues of '+math(a+'(x),'+b+'(x)')+' modulo '+math(String(c.modulus))+
+      ' are '+math('0,'+c.other)+'. The second has odd valuation '+math(String(c.order))+'.');
+  }
   if (record.colouring) {
     const c = record.colouring.certificate;
     paragraph(cell,'Over '+math(B+'mathbb F_{'+c.p+'}')+' at '+math('t='+c.t)+
@@ -59,7 +74,7 @@ function evidence(record, cell) {
       '. Their difference gives the lower bound '+math(String(c.lower))+'.');
   }
   if (record.disputed) paragraph(cell,'A physical chirality has a proven bound incompatible with this printed interval. We omit the disputed range from the bounds.');
-  paragraph(cell,'Independent calculation across the allowed hands: '+span(record.independent)+'.');
+  paragraph(cell,'The original independent sweep gave '+span(record.independent)+' across the allowed hands.');
   for (const v of record.variants) {
     const names = math(v.pd.map(knot).join(', '+B+';'));
     const earlier = v.known.length ? v.known.map(([s,d]) => s+' '+math(String(d))).join(', ') : '';
@@ -94,7 +109,7 @@ function render() {
   body.replaceChildren();
   for (const r of found.slice(page*perPage,(page+1)*perPage)) {
     const tr=body.insertRow();
-    for (const value of [math(r.moon.map(knot).join(', '+B+';')),r.old?span(r.old):'Reversed',span(r.interval),span(r.colouring?.bounds || r.best)])
+    for (const value of [math(r.moon.map(knot).join(', '+B+';')),r.old?span(r.old):'Reversed',span(r.interval),span(r.local?.bounds || r.colouring?.bounds || r.best)])
       tr.insertCell().textContent=value;
     const btn=document.createElement('button');
     btn.textContent='Details';
@@ -115,17 +130,18 @@ byId('prev').onclick=()=>{page--;render();};
 byId('next').onclick=()=>{page++;render();};
 for (const id of ['filter','query']) byId(id).addEventListener(id==='query'?'input':'change',()=>{page=0;render();});
 const params=new URLSearchParams(location.search);
-if(Object.hasOwn(filters,params.get('scope'))) byId('filter').value=params.get('scope');
+byId('filter').value=Object.hasOwn(filters,params.get('scope')) ? params.get('scope') : 'sweep';
 byId('query').value=params.get('q') || '';
 const load = async path => {
   const response = await fetch(path);
   if (!response.ok) throw Error(response.status);
   return response.json();
 };
-Promise.all([load('moon-table.json'), load('moon-colouring.json')])
-  .then(([data, supplement])=>{
+Promise.all([load('moon-table.json'), load('moon-colouring.json'), load('moon-local.json')])
+  .then(([data, supplement, local])=>{
     const additions = new Map(supplement.improved.map(row=>[row.pair.join('|'),row]));
-    all=data.map(row=>({...row,colouring:additions.get(row.moon.join('|'))}));
+    const tests = new Map(local.improved.map(row=>[row.pair.join('|'),row]));
+    all=data.map(row=>({...row,colouring:additions.get(row.moon.join('|')),local:tests.get(row.moon.join('|'))}));
     render();
   })
   .catch(()=>{byId('status').textContent='The catalogue could not load. The data and replay files are also available in the download.';});
