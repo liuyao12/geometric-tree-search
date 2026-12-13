@@ -1,9 +1,12 @@
 """Exact arithmetic for the complete Alexander neighbor construction.
 
 python3 complete-alexander.py 1 -1 1      # n=1, target t + t^-1 - 1
+python3 complete-alexander.py --breadth 4 -1 1  # same target, breadth 4
 python3 complete-alexander.py --check     # includes moon-local.json checks
 
-Arguments after n are c0,c1,... for c0 + sum c_i(t^i + t^-i).
+The first argument n selects the nth power of the original cubic norm.
+Alternatively use --breadth followed by any even breadth at least four.
+Remaining arguments are c0,c1,... for c0 + sum c_i(t^i + t^-i).
 Output dictionaries map exponents to coefficients. Only standard Python is needed.
 This verifies algebra, not the topological realization theorem.
 """
@@ -43,30 +46,60 @@ def divide(a,b):
         return {}
     lo = min(a)-min(b)
     q = {}
-    assert b[max(b)] == 1
     while a:
         k = max(a)-max(b)
         assert k >= lo
-        q[k] = a[max(a)]
+        q[k],rem = divmod(a[max(a)],b[max(b)])
+        assert rem == 0
         a = add(a,mul({k:-q[k]},b))
     return q
 
 
+def breadth_factors(d):
+    """Return F and the multiple e of bar(F) congruent to 1 modulo F."""
+    if d == 2:
+        f = {1:2,0:1,-1:-2}
+        return f,mul({0:1,1:1,-1:-1},bar(f))
+    if d == 4:
+        f = {4:1,1:1,0:-1}
+        return f,mul({-2:1,0:-1},mul({4:1},bar(f)))
+    if d%2:
+        f = {d:1,d//2:-1,0:1}
+        return f,mul({i:1 for i in range(d//2+1)},mul({d:1},bar(f)))
+    return tuple({2*i:v for i,v in poly.items()} for poly in breadth_factors(d//2))
+
+
 def construct(n,coeff):
-    if n < 1 or not coeff or coeff[0]+2*sum(coeff[1:]) != 1:
-        raise ValueError("Use a positive n and a symmetric target with Q(1)=1")
-    Q = {j:c for i,c in enumerate(coeff) if c for j in {i,-i}}
+    if n < 1:
+        raise ValueError("Use a positive n")
     f = {3:1,1:-1,0:1}
     a = mul({0:1,1:1},mul({3:1},bar(f)))
     b = mul({1:-1},f)
     assert add(a,b) == one
-    P = power(mul(f,bar(f)),n)
     e = add(*(mul({0:comb(2*n-1,i)},mul(power(a,i),power(b,2*n-1-i))) for i in range(n,2*n)))
+    return matrix(power(f,n),e,6*n,coeff)
+
+
+def at_breadth(width,coeff):
+    if width < 4 or width%2:
+        raise ValueError("Choose an even breadth of at least four")
+    return matrix(*breadth_factors(width//2),width,coeff)
+
+
+def matrix(f,e,width,coeff):
+    if not coeff or coeff[0]+2*sum(coeff[1:]) != 1:
+        raise ValueError("Use a symmetric target with Q(1)=1")
+    Q = {j:c for i,c in enumerate(coeff) if c for j in {i,-i}}
+    P = mul(f,bar(f))
+    assert mul(bar(f),divide(e,bar(f))) == e
+    v = add(one,mul({0:-1},e))
+    assert mul(f,divide(v,f)) == v
     s = add(one,mul({0:-1},mul(add(one,Q),e)))
     r = add(s,mul({0:-sum(s.values())},P))
     norm = mul(r,bar(r))
     m = divide(add(Q,norm),P)
-    assert P == bar(P) and sum(P.values()) == 1 and max(P)-min(P) == 6*n
+    assert P == bar(P) and sum(P.values()) == 1 and max(P)-min(P) == width
+    assert abs(P[max(P)]) == (4 if width == 4 else 1)
     assert sum(r.values()) == 0 and m == bar(m) and sum(m.values()) == 1
     assert add(mul(P,m),mul({0:-1},norm)) == Q
     return dict(P=P,Q=Q,r=r,m=m)
@@ -103,7 +136,13 @@ if __name__ == '__main__':
             for cs in product(range(-2,3),repeat=3):
                 construct(n,[1-2*sum(cs),*cs])
                 count += 1
+        for width in range(4,66,2):
+            for cs in product(range(-1,2),repeat=3):
+                at_breadth(width,[1-2*sum(cs),*cs])
+                count += 1
         print(count,'matrix identities checked')
         local_checks()
+    elif sys.argv[1:2] == ['--breadth']:
+        print(json.dumps(at_breadth(int(sys.argv[2]),list(map(int,sys.argv[3:]))),indent=2))
     else:
         print(json.dumps(construct(int(sys.argv[1]),list(map(int,sys.argv[2:]))),indent=2))

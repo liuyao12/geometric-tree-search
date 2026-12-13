@@ -30,8 +30,12 @@
 <p>Keep this knot fixed. Whatever normalized Alexander polynomial \(Q\) we prescribe, some knot at Gordian distance one has polynomial \(Q\). The drawing and the site of the crossing change can depend on \(Q\). Different knots can share a polynomial, so this does not promise a switch to a particular named knot.</p>
 </div>
 <p>Write \(f=t^3-t+1\) and \(\bar f=f(t^{-1})\). The key identity is \((1+t)t^3\bar f-tf=1\). It lets us choose a Laurent polynomial with residues \(-Q\) and \(1\) modulo \(f^n\) and \(\bar f^n\). Its product with its reflection is then congruent to \(-Q\) modulo \(\Delta_n\). <a href="https://kmj.knu.ac.kr/journal/download_pdf.php?number=2&amp;spage=201&amp;volume=52#page=3">Nakanishi’s Proposition 5</a> turns the resulting matrix into a crossing change. The note also proves that every complete Alexander neighbor must have determinant one.</p>
-<p><a href="complete-alexander.pdf">Read the proof (PDF)</a> · <a href="complete-alexander.tex">LaTeX source</a> · <a href="complete-alexander.py">Matrix calculator</a> · <a href="moon-local-replay.zip">Download all checks</a></p>
-<p class="hint">Research draft. The argument uses a published realization theorem. The calculator checks the polynomial identities. It does not draw the knots. Priority and independent review remain open.</p>
+<h3>How small can the polynomial be?</h3>
+<p>The breadth is the gap between the largest and smallest exponents. The paper determines every positive breadth that occurs. All even values from \(4\) onward work, and for monic polynomials all even values from \(6\) onward work. To reach breadth four, put \(B=t-t^{-1}\). The factors \(1+2B\) and \(1-2B\) generate the unit ideal since</p>
+<p>\[ B(1+2B)+(1+B)(1-2B)=1. \]</p>
+<p>Their product is \(9-4(t^2+t^{-2})\). The calculator command <code>python3 complete-alexander.py --breadth 4 -1 1</code> constructs the matrix for a trefoil target. The coefficients specify the polynomial, so a knot realizing that target need not be a trefoil.</p>
+<p><a href="complete-alexander.pdf">Read the paper (PDF)</a> · <a href="complete-alexander-source.zip">LaTeX package</a> · <a href="complete-alexander.tex">Single TeX file</a> · <a href="complete-alexander.py">Matrix calculator</a> · <a href="moon-local-replay.zip">Download all checks</a></p>
+<p class="hint">Research preprint. The calculator checks polynomial identities. The proof uses a published realization theorem for the topological step. The paper awaits independent review.</p>
 
 <h3 id="local-test">When one switch is impossible</h3>
 <p>The same arithmetic gives a test for pairs of specified knots. It raises the lower bound in \(47\) previously unresolved catalogue entries. In \(37\) entries the replayed upper path has two switches, giving equality. The other \(10\) now lie in \([2,3]\). We count mirror choices as in the original table. The earlier sweep totals above are unchanged.</p>
