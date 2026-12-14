@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>No three in line · Six local repairs with GCTS</title>
-<meta name="description" content="Follow a two-point exchange and replay how Geometrically Constrained Tree Search refills eight holes in a no-three-in-line configuration.">
+<title>No three in line · GCTS repairs and an infinite family</title>
+<meta name="description" content="Replay a GCTS repair, try a three-state switch and prove a sharp bound on completions with fixed row and column counts on a modular hyperbola.">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
@@ -76,11 +76,12 @@ mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:.25em 0}
 </style>
 </head>
 <body>
-<nav><a href="./index.html#pure-math">← GCTS · Pure Math</a><div class="controls"><a href="#search">Method</a> <a href="#trace">Replay</a> <a href="#results">Results</a></div></nav>
+<nav><a href="./index.html#pure-math">← GCTS · Pure Math</a><div class="controls"><a href="#search">Method</a> <a href="#trace">Replay</a> <a href="#results">Results</a> <a href="#family">Infinite family</a> <a href="#proof">Proof</a></div></nav>
 <header>
 <div class="label">Geometrically Constrained Tree Search · Discrete geometry</div>
 <h1>No three in line</h1>
 <p>How much of a full board can we keep while finding a different solution? By reopening a handful of rows and columns, GCTS found six configurations absent from the October 2026 Bielefeld database.</p>
+<p>The repairs suggest a second question. Can the same row and column counts support exponentially many solutions? <a href="#family">A three-state switch</a> gives an infinite family and a sharp bound on a modular hyperbola.</p>
 </header>
 <figure class="hero split" aria-label="A two-point exchange on a small grid">
 <div>
@@ -172,8 +173,113 @@ mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:.25em 0}
 <p>A short replay starting from the six successful parents generated \(9\) distinct repair problems. GCTS visited \(99\) nodes and reached \(18\) complete leaves. After accounting for known boards and equivalent orientations, six candidates remained. These are replay counts for selected parents, not the cost of finding them in the full collection.</p>
 <p>We checked the row and column counts and tested every triple by its integer determinant. For the largest candidate that meant \(\binom{92}{3}=125{,}580\) triples. We compared all eight rotations and reflections of the square with one another and with the \(431{,}017\) entries in the October 2026 download. The maintainer’s comparison program independently reported six valid, normalized configurations absent from that snapshot.</p>
 <p>All four sizes already had solutions. The result adds candidate configurations at those sizes. It does not raise the largest known grid size or imply acceptance into the database.</p>
+<h2 id="family">From one repair to an infinite family</h2>
+<p>On the \(46\times46\) board, a choice in one cycle forced the other. Can we arrange for this dependence to stop at the edge of a small block? Then we could change one block without disturbing any other.</p>
+<p>We allow fewer than two points per row or column and prescribe each count separately. We call these counts the <strong>margins</strong>. We also restrict the available cells to a modular hyperbola. Every resulting configuration still has no three points on a line in the ordinary plane.</p>
+<aside><p><strong>For infinitely many grid sizes \(n\)</strong>, a single choice of margins gives exactly
+\[3^{(n-2)/32}\]
+distinct placements of \(\tfrac{11}{8}(n-2)\) points on these available cells. We count placements on a labelled grid. Allowing other cells could give more completions.</p></aside>
+<table>
+<caption>Each additional independent switch triples the count.</caption>
+<thead><tr><th>Grid side</th><th>Points</th><th>Switches</th><th>Completions</th></tr></thead>
+<tbody>
+<tr><td>\(34\)</td><td>\(44\)</td><td>\(1\)</td><td>\(3\)</td></tr>
+<tr><td>\(194\)</td><td>\(264\)</td><td>\(6\)</td><td>\(729\)</td></tr>
+<tr><td>\(386\)</td><td>\(528\)</td><td>\(12\)</td><td>\(531{,}441\)</td></tr>
+<tr><td>\(514\)</td><td>\(704\)</td><td>\(16\)</td><td>\(43{,}046{,}721\)</td></tr>
+</tbody></table>
+<h3>Try one block</h3>
+<p>The smallest switch lives on a \(10\times10\) grid. Its sixteen available sites form four squares of side \(5\). Each square must contribute two opposite corners. The squares come in two pairs, and the two squares in a pair must change diagonals together.</p>
+<figure class="wide" id="switch-example">
+<div class="split">
+<svg id="switch-board" viewBox="0 0 320 320" role="img" aria-label="Four squares on the modular hyperbola with eight occupied corners"></svg>
+<div>
+<div class="label">One switch · three valid states</div>
+<h3>Which pair changes?</h3>
+<div class="controls" id="switch-buttons"><button aria-pressed="true" class="primary">Neither</button><button aria-pressed="false">Green</button><button aria-pressed="false">Gold</button><button aria-pressed="false">Both</button></div>
+<p id="switch-status" aria-live="polite"></p>
+<p>Try changing both pairs. Every row and column count still agrees, but each red line now contains four points.</p>
+</div></div>
+<figcaption>Filled dots are occupied. Rings are available but unused. The grid shows \(X(Y-2)\equiv2\pmod5\), with the origin at bottom left. Green and gold identify the two pairs of squares. The small bars along the edges show the unchanged margins.</figcaption>
+</figure>
+<h2 id="proof">A sharp bound for fixed margins</h2>
+<p>Let \(p\equiv1\pmod4\) be prime, \(h=(p-1)/2\), and \(c\) a quadratic nonresidue modulo \(p\). On the grid \(\{0,\ldots,2p-1\}^2\), restrict available sites to
+\[
+H=\{(X,Y): X(Y-h)\equiv c\pmod p\}.
+\]
+Fix the number of selected sites in every row and every column. Let \(M\) count the labelled subsets of \(H\) with these margins and no three collinear, and let \(m\) be their common size.</p>
+<p><strong>Theorem.</strong> If \(M>0\), then \(m\le 3(p-1)\) and
+\[
+M\le 3^{(3(p-1)-m)/4}.
+\]
+For every integer \(0\le k\le(p-1)/4\) there are margins giving \(m=3(p-1)-4k\) and exactly \(M=3^k\). These completions are obtained by independent local choices.</p>
+<p>The modular hyperbola and the density benchmark are classical. The question here concerns multiplicity with prescribed margins. See the <a href="https://rstation.ai/problems/no_three_in_line/papers/2">two-period arc bound and references therein</a>. Priority for the multiplicity statement has not been established.</p>
+<h3>Why the board splits into blocks</h3>
+<p>Write \([t]\) for the least nonnegative residue. Each solution \(xy=c\) in the field \(\mathbb F_p\) gives a square of four sites with lower left corner \((x,[y+h])\) and side \(p\), taking \(1\le x,y\lt p\). Each row or column that meets \(H\) belongs to just one square, since either residue determines the other.</p>
+<p>Every field line meets the hyperbola in at most two points, by substitution. Thus a collinear triple would repeat a residue point. The repeated pair is horizontal, vertical or diagonal. The first two directions cannot give a triple. For the two diagonals the only possible other residues are \((y,x)\) for constant sum and \((-y,-x)\) for constant difference, by the quadratic equation for the intersections. Neither is a fixed point since both \(c\) and \(-c\) are nonsquares. Hence the squares interact only within four-cycles
+\[
+(x,y),\quad(y,x),\quad(-x,-y),\quad(-y,-x).
+\]</p>
+<p>For each edge compare the two lower left corners in its relevant coordinate (sum or difference). Put \(e(t)=1\) for \(t>h\) and \(0\) otherwise. From \((x,y)\) to its sum partner the first corner sum minus the second is \(p(e(x)-e(y))\). For the difference partner the corresponding difference is \(p(e(x)+e(y)-1)\). Thus each square has one aligned edge and one offset edge, alternating around the cycle.</p>
+<p>Call the two corners on the diagonal lying on the line shared with the aligned partner the \(A\) pair, and the other two the \(B\) pair. On an aligned edge the two \(A\) pairs lie on one line, with total capacity two. On an offset edge the line through either \(B\) pair contains exactly one distinguished \(A\) corner of the opposite square. This follows because the relevant coordinate takes three values spaced by \(p\), with multiplicities \(1,2,1\), shifted by one step between squares. These are all restrictions.</p>
+<h3>Counting without enumeration</h3>
+<p>In one block let \(s\) count selected sites and \(r\) count completions. There are at most four selected \(A\) corners and eight \(B\) corners, so \(s\le12\). The margins determine each square uniquely unless its two rows and two columns each require one point. Then it selects either the \(A\) or the \(B\) pair. Call a square variable only if both occur among actual completions.</p>
+<p>Two variable squares joined by an offset edge must agree, since a mixed choice puts three points on a line. Thus each of the two offset edges carries at most one binary choice and \(r\le4\).</p>
+<ul><li>If a square varies, its aligned partner has no selected \(A\) corner whenever that square chooses \(A\). In fact the partner either varies too or is fixed with no \(A\) corner. The two squares together therefore have at most four points. Count the other aligned edge in a completion where the variable square chooses \(A\), preventing its offset partner from having both \(B\) corners. This leaves at most three \(B\) and two \(A\) corners on that edge. Hence \(r\ge2\) implies \(s\le9\).</li>
+<li>If \(r\ge3\), both offset edges carry variation. If both aligned edges meet variable squares, each has at most four points. Otherwise both squares on one aligned edge vary, and both opposite fixed squares can have at most one \(B\) corner each. Together those fixed squares have at most four points as well. Hence \(s\le8\).</li>
+<li>If \(r=4\), the two binary choices are independent. No aligned edge can have two variable endpoints, since both could choose \(A\). The two variable squares are therefore opposite. Each fixed square has no \(A\) corner and at most one \(B\) corner, so \(s\le6\).</li></ul>
+<p>These bounds give \(r\le3^{(12-s)/4}\) in every case. Since each row and column belongs to at most one block and no forbidden triple crosses blocks, completions combine freely. Writing \(r_i,s_i\) for the counts in block \(i\), we obtain</p>
+\[M=\prod_i r_i\le 3^{\sum_i(12-s_i)/4}=3^{(3(p-1)-m)/4}.\]
+<h3>Attaining equality</h3>
+<p>In an ordinary block take every \(B\) pair and the single \(A\) corner in each square that does not lie on its offset partner's \(B\) line. This gives twelve points and a placement forced by its margins.</p>
+<p>In each of \(k\) chosen blocks require one point in each local row and column. Each offset edge must choose \(AA\) or \(BB\). Both edges cannot choose \(AA\), and the three remaining combinations all work. Each has eight points. This proves equality.</p>
+<h3>Infinitely many sizes</h3>
+<p>Take a prime \(p\equiv1\pmod{16}\), set \(n=2p\) and make one quarter of the blocks switchable. Dirichlet’s theorem on primes in arithmetic progressions supplies infinitely many such primes. Substituting \(k=(p-1)/16\) gives</p>
+\[m=\frac{11(n-2)}8,\qquad M=3^{(n-2)/32}.\]
+<p>Even if we identify rotations and reflections, each equivalence class contains at most eight labelled placements. At least \(M/8\) classes remain.</p>
+<h3>What GCTS contributed</h3>
+<p>The finite GCTS repairs suggested looking for cycles coupled by geometric exclusions. In a switchable block, choosing \(A\) forces the offset partner to choose \(A\) and both remaining squares to choose \(B\). Starting with \(B\) leaves one binary choice. The proof counts all branches without running the search.</p>
+<p>The bound concerns the number of completions on \(H\). The <a href="https://epoch.ai/frontiermath/open-problems/no-three-in-line">unrestricted density problem</a> remains open. These switches trade four points per block for freedom to rearrange the others.</p>
 <footer>Sources and further reading · <a href="https://wwwhomes.uni-bielefeld.de/achim/no3in/table.html">Flammenkamp’s symmetry table</a> · <a href="https://wwwhomes.uni-bielefeld.de/achim/no3in/download/">Database and checker</a> · <a href="./GCTS-I.html">GCTS I</a> · <a href="./index.html#pure-math">More pure math</a></footer>
 </main>
 <script type="module" src="./assets/no-three-replay.js"></script>
+<script type="module">
+const board = document.querySelector('#switch-board')
+const buttons = [...document.querySelectorAll('#switch-buttons button')]
+const descriptions = [
+  'Both pairs use rising diagonals. All eight points are legal.',
+  'Only the green squares use falling diagonals. The gold squares can stay put.',
+  'Only the gold squares use falling diagonals. The green squares can stay put.',
+  'Forbidden. The two falling diagonals in each aligned pair now lie on a common line.'
+]
+function showSwitch(state) {
+  const X = x => 36 + 29*x
+  const Y = y => 284 - 29*y
+  let svg = ''
+  for (let i=0; i<10; i++) {
+    svg += `<path d="M36 ${Y(i)}h261 M${X(i)} 23v261" stroke="#dbe3dc"/>`
+    if (i%5) svg += `<path d="M${X(i)} 300v9" stroke="#596c62" stroke-width="5"/>`
+    if (i%5!==2) svg += `<path d="M11 ${Y(i)}h9" stroke="#596c62" stroke-width="5"/>`
+  }
+  // Each bit flips one offset pair. Opposite corners give the same margins.
+  for (const [x,y,bit] of [[1,4,1],[3,1,1],[2,3,2],[4,0,2]]) {
+    const color = bit===1 ? '#007767' : '#a56303'
+    svg += `<rect x="${X(x)}" y="${Y(y+5)}" width="145" height="145" fill="none" stroke="${color}" stroke-width="1.6" ${bit===2?'stroke-dasharray="5 4"':''}/>`
+    for (const dx of [0,5]) for (const dy of [0,5]) {
+      const occupied = state & bit ? dx!==dy : dx===dy
+      svg += `<circle cx="${X(x+dx)}" cy="${Y(y+dy)}" r="6" stroke="${color}" stroke-width="2" fill="${occupied?color:'white'}"/>`
+    }
+  }
+  if (state===3) svg += '<path d="M36 23l261 261 M65 23l232 232" stroke="#cc301a" stroke-width="3"/>'
+  board.innerHTML = svg
+  document.querySelector('#switch-status').textContent = descriptions[state]
+  buttons.forEach((button,i)=>{
+    button.classList.toggle('primary', i===state)
+    button.setAttribute('aria-pressed', String(i===state))
+  })
+}
+buttons.forEach((button,i)=>button.addEventListener('click',()=>showSwitch(i)))
+showSwitch(0)
+</script>
 </body>
 </html>
