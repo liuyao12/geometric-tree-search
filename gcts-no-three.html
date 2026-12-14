@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No three in line · Six local repairs with GCTS</title>
+<meta name="description" content="Follow a two-point exchange and replay how Geometrically Constrained Tree Search refills eight holes in a no-three-in-line configuration.">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--green:#174c3d;--ink:#22382e;--rule:#c9d7cc;--rust:#ad451f;--teal:#007767}
+body{margin:auto;background:#f7f8f4;color:var(--ink);width:min(92%,960px);font:19px/1.62 Georgia,serif;padding-bottom:64px}
+nav,figure,footer,table,button,.label,summary{font:15px/1.5 system-ui,sans-serif}
+nav,.controls,.legend{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+nav{justify-content:space-between;border-bottom:1px solid var(--rule);padding:20px 0}
+a{color:#185b46;text-underline-offset:4px}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+header{padding:42px 0 24px}
+.label{font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#25634e}
+h1,h2,h3{font:normal clamp(41px,6vw,68px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:14px 0 18px}
+h2{font-size:clamp(31px,4vw,43px);border-top:1px solid var(--rule);padding-top:32px;margin-top:50px}
+h3{font-size:27px;letter-spacing:-.02em;line-height:1.22;margin-top:28px}
+header p{font-size:22px;line-height:1.46;max-width:815px;margin-bottom:0}
+main,footer{max-width:748px;margin:auto}
+figure{border:1px solid var(--rule);padding:24px;border-radius:8px;background:white;margin:28px 0}
+.wide{margin-inline:max(-106px,calc((100% - 92vw)/2))}
+.split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px}
+.hero{background:var(--green);color:#fff;margin:0;grid-template-columns:1.2fr 1fr;padding:26px 42px}
+.hero .label{color:#b9e4c8}
+.hero h2{border:0;padding:0;margin:10px 0;font-size:34px}
+.hero p{max-width:40ch;font:19px/1.45 Georgia,serif}
+.hero svg{max-width:300px;justify-self:center}
+button{border:1px solid var(--green);border-radius:5px;background:white;color:var(--green);cursor:pointer;padding:9px 13px;font-weight:600}
+button.primary,button:hover:not(:disabled){background:var(--green);color:white}
+button.primary:hover:not(:disabled){background:#216754}
+button:disabled{opacity:.45;cursor:default}
+.hero button{background:transparent;border-color:#88b49e;color:white}
+.hero button:hover,.hero button[aria-pressed=true]{background:#e0f3de;color:var(--green)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d78429;outline-offset:3px}
+.controls{gap:8px}
+svg{display:block;width:100%;height:auto}
+li{margin-bottom:.65em}
+aside{border-left:4px solid var(--teal);padding:4px 18px;background:#eaf2eb}
+aside p{margin:.55em 0}
+table{width:100%;border-collapse:collapse;margin:22px 0;text-align:left}
+caption{text-align:left;margin-bottom:8px;color:#476356}
+th,td{border-bottom:1px solid var(--rule);padding:10px 6px}
+th{color:var(--green);vertical-align:bottom}
+details{margin:24px 0;border-block:1px solid var(--rule);padding:14px 0}
+summary{font-weight:650;cursor:pointer;color:var(--green)}
+#matrix{max-width:425px;margin:auto}
+#trace h3{margin:12px 0}
+#message{min-height:6em;font-size:16px}
+#stage{font-weight:650;color:var(--teal);margin:12px 0}
+.legend{font-size:13px;margin:10px auto;justify-content:center}
+.legend span{display:flex;align-items:center;gap:6px}
+i{display:inline-block;width:12px;height:12px;border:2px solid var(--green);border-radius:50%}
+i.alt{border-radius:1px;border-color:var(--teal);transform:rotate(45deg)}
+i.chosen{background:var(--green)}
+i.cut{border:none;color:var(--rust);font:bold 18px/.65 system-ui}
+figcaption,footer{color:#466051}
+figcaption{border-top:1px solid var(--rule);padding-top:14px;margin-top:20px}
+footer{border-top:1px solid var(--rule);margin-top:46px;padding-top:16px}
+mjx-container[display]{overflow-x:auto;overflow-y:hidden;padding:.25em 0}
+@media(max-width:720px){
+ body{font-size:17px}header{padding:26px 0 20px}header p{font-size:19px}
+ .split{grid-template-columns:1fr;gap:14px}.hero,figure{padding:16px}
+ .hero svg{max-width:245px;grid-row:1}.hero h2{font-size:28px}.hero p{font-size:17px}
+ nav,button,table{font-size:13px}th,td{padding:8px 3px}nav{gap:8px}
+ .legend{gap:8px 12px}#message{min-height:0}ol,ul{padding-left:22px}
+ .wide{margin-inline:0}
+}
+@media print{button,nav{display:none}.hero{background:white;color:var(--ink)}figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav><a href="./index.html#pure-math">← GCTS · Pure Math</a><div class="controls"><a href="#search">Method</a> <a href="#trace">Replay</a> <a href="#results">Results</a></div></nav>
+<header>
+<div class="label">Geometrically Constrained Tree Search · Discrete geometry</div>
+<h1>No three in line</h1>
+<p>How much of a full board can we keep while finding a different solution? By reopening a handful of rows and columns, GCTS found six configurations absent from the October 2026 Bielefeld database.</p>
+</header>
+<figure class="hero split" aria-label="A two-point exchange on a small grid">
+<div>
+<div class="label">A warm-up on a \(7\times7\) grid</div>
+<h2>Two points swap columns</h2>
+<p>Keep the twelve pale dots fixed. Remove the two highlighted points, then swap their columns. Both arrangements have two points in every row and column.</p>
+<div class="controls" id="swap"><button data-view="0" aria-pressed="false">Original</button><button data-view="1" aria-pressed="true">Open holes</button><button data-view="2" aria-pressed="false">Refill</button></div>
+<p id="swap-note" aria-live="polite">Rings mark the original cells. Diamonds mark the other two legal cells.</p>
+</div>
+<svg id="board" viewBox="0 0 300 300" role="img" aria-label="Seven rows with two sites removed from opposite corners of a rectangle"></svg>
+</figure>
+<noscript>The diagrams use JavaScript. The worked examples and results are also described below.</noscript>
+<main>
+<p>In the <a href="https://wwwhomes.uni-bielefeld.de/achim/no3in/readme.html">no-three-in-line problem</a>, we want \(2n\) points on an \(n\times n\) integer grid with no three collinear. Each row holds at most two points. Reaching \(2n\) therefore requires exactly two points in every row, and the same argument applies to columns.</p>
+<p>In the example, number rows from the top and columns from the left, starting at zero. The occupied cells \((0,2)\) and \((6,4)\) can be replaced by \((0,4)\) and \((6,2)\). Any rectangle swap preserves the counts. What makes this swap work is that neither new cell creates a collinear triple. This small illustration starts from a published board and is separate from the six results.</p>
+
+<h2 id="search">Which points should we remove?</h2>
+<p>We start from a full board in <a href="https://wwwhomes.uni-bielefeld.de/achim/no3in/download/">Achim Flammenkamp’s collection</a>. A first pass looks for short cycles of points whose columns might be exchanged. If the points are \((r_i,c_i)\), the proposed replacement for each is</p>
+\[ (r_i,c_{i+1}),\qquad i=0,\ldots,k-1,\quad c_k=c_0. \]
+<p>There is a cheap way to abandon an unpromising cycle. For an empty cell \(p\), list the pairs of occupied cells whose line contains \(p\). Call them <strong>blocking pairs</strong>. Two such pairs cannot share an endpoint. If they did, their three occupied points would already lie on one line.</p>
+<aside><p><strong>One deletion can clear at most one blocking pair for a fixed cell.</strong> If three pairs remain untouched and we can remove only two more points, the branch is dead. We can apply this test before finishing the cycle.</p></aside>
+<p>For example, a proposed exchange already removes one point from the new cell’s row and one from its column. The filter then counts the remaining oblique blockers. On boards with half-turn symmetry we also tested removal sets that include the opposite point of every selected point. The refill itself was free to break the symmetry.</p>
+<p>The cycle supplies a set of holes. It does not dictate the answer. GCTS considers every legal way to fill those deficits, including putting the original points back.</p>
+
+<h2>What is a point in GCTS?</h2>
+<p>A grid cell is a <em>move</em>. The points on the GCTS frontier are the <em>rows and columns that still need something</em>. This distinction lets the same search rule used for tilings operate on a configuration of lattice points.</p>
+<table>
+<thead><tr><th>GCTS object</th><th>Meaning in this search</th></tr></thead>
+<tbody>
+<tr><td>Frontier point</td><td>A row \(R_r\) or column \(C_c\) with positive deficit.</td></tr>
+<tr><td>Required value</td><td>Two minus the number of occupied cells on that axis.</td></tr>
+<tr><td>Placement</td><td>Cell \((r,c)\) gives one unit to each of \(R_r,C_c\).</td></tr>
+<tr><td>Legal domain</td><td>All remaining cells on that axis with both deficits positive and no forbidden triple.</td></tr>
+<tr><td>Marking</td><td>A geometric exclusion that removes a cell from both incident domains.</td></tr>
+</tbody></table>
+<h3>Testing a cell without rounding slopes</h3>
+<p>From a candidate cell \(p\), take the displacement \((a,b)\) to each occupied cell. Divide by \(\gcd(|a|,|b|)\), then choose the sign so the first nonzero component is positive. A repeated direction means two occupied points and \(p\) lie on the same line. This also catches points on opposite sides of \(p\).</p>
+<p>We repeat the test after each move. Two cells that are individually legal can form a forbidden line together with a retained point. Three new cells can also lie on one line.</p>
+<h3>Following a branch</h3>
+<ol>
+<li><strong>Scan the whole frontier.</strong> If any required axis has no legal cell, return immediately. Otherwise fill a singleton domain and rescan. Continue until no forced move remains.</li>
+<li><strong>Draw a move.</strong> Pool distinct cells incident to the oldest obligations. Here every deficit exists at step zero. Prefer cells sharing a still-open axis with the previous placement and draw uniformly among ties. If every deficit is one, both axes close at each move and the preference never breaks a tie.</li>
+<li><strong>Fix an incident axis.</strong> Keep all its legal cells as siblings in the randomized order, including those outside the preference. Recurse on the first choice.</li>
+<li><strong>Roll back.</strong> Restore the occupied cells, deficits, ages and domains before trying the next sibling. When an axis needs two points, exclude earlier sibling choices from later siblings’ descendants so the same pair is not counted in both orders.</li>
+</ol>
+
+<h2 id="trace">Inside the largest repair</h2>
+<p>On the \(46\times46\) board we kept \(84\) of \(92\) points. Eight rows and eight columns each lacked one point. Of their \(64\) intersections, just \(16\) were individually legal. Each row and column had two choices.</p>
+<figure class="wide" id="replay">
+<div class="split">
+<div>
+<svg id="matrix" role="img" aria-label="Incidence matrix of eight relabeled rows and columns" viewBox="0 0 380 380"></svg>
+<div class="legend"><span><i></i>Original</span><span><i class="alt"></i>Alternative</span><span><i class="chosen"></i>Placed</span><span><i class="cut">×</i>Excluded</span></div>
+</div>
+<div>
+<div class="label">Live GCTS replay · relabeled axes</div>
+<h3 id="event">Choose a branch</h3>
+<div id="message" aria-live="polite"></div>
+<div id="stage"></div>
+<div class="controls"><button id="prev">Back</button><button id="next" class="primary">Next move</button><button id="again">Restart</button></div>
+<div class="controls" style="margin-top:12px"><button id="other">Other completion</button><button id="redraw">New draw</button></div>
+</div>
+</div>
+<figcaption>Rows A–H and columns P–W have been reordered to show the two cycles. Distances here carry no geometric meaning. The replay uses the actual legal cells and pair conflicts, with a fresh draw from the <a href="./assets/gcts-point-branching.js">shared GCTS scheduler</a>. It omits the original coordinates.</figcaption>
+</figure>
+<h3>Why two cycles still give only two completions</h3>
+<p>Think of each legal cell as an edge joining its row to its column. Since every vertex has degree two, each component is an even cycle. Filling every deficit once means taking alternating edges around each cycle. Once one edge is chosen, the rest of its cycle is forced.</p>
+<p>Here the two cycles would give \(2^2=4\) combinations if we checked only the counts. Geometry rules out both mixed choices. For instance, choosing cell EU in the second cycle rules out BQ and CR in the first. Conversely, choosing DP in the first rules out GV and HW in the second. Each excluded pair forms a line with a retained point.</p>
+<p>The two surviving completions are the parent and its alternative. This explains a useful feature of the search. For this repair, the first draw is the only free choice. Propagation does the rest.</p>
+<details><summary>How to reproduce the reduced example</summary>
+<p>The original cells are AP, BQ, CR, DS, ET, FU, GV and HW. The alternatives are AQ, BR, CS, DP, EU, FV, GW and HT. Beyond sharing an axis, EU conflicts with BQ, CR and HW. DP conflicts with CR, GV and HW. There are no additional collinear triples among the sixteen candidates with distinct rows and columns. The replay checks these exclusions after each insertion.</p>
+<p>The two cycles describe this particular repair. Other hole sets can have larger domains, repeated deficits or no alternative at all.</p></details>
+
+<h2 id="results">Six configurations from four grid sizes</h2>
+<p>The ordinary search screened column cycles of lengths two through five on grid sizes \(21\)–\(31\) and \(33\)–\(78\). A second search also removed opposite points on half-turn symmetric boards. These restrictions made the search local. They leave many other possible configurations unexplored.</p>
+<table>
+<caption>Each line describes one candidate in the orientation of its parent. The last column counts individually legal cells immediately after removal.</caption>
+<thead><tr><th>Grid side</th><th>Final symmetry</th><th>Replaced</th><th>Legal cells</th></tr></thead>
+<tbody>
+<tr><td>\(21\)</td><td>Identity only</td><td>\(3\)</td><td>\(6\)</td></tr>
+<tr><td>\(21\)</td><td>Identity only</td><td>\(2\)</td><td>\(4\)</td></tr>
+<tr><td>\(30\)</td><td>Identity only</td><td>\(5\)</td><td>\(10\)</td></tr>
+<tr><td>\(30\)</td><td>Identity only</td><td>\(5\)</td><td>\(10\)</td></tr>
+<tr><td>\(36\)</td><td>Half-turn only</td><td>\(4\)</td><td>\(8\)</td></tr>
+<tr><td>\(46\)</td><td>Half-turn only</td><td>\(8\)</td><td>\(16\)</td></tr>
+</tbody></table>
+<p>All six successful repairs had two legal choices per affected axis. The first five each formed a single cycle. The final repair coupled two cycles. These runs used the base GCTS rule without reinforcement learning.</p>
+<h3>What the checks establish</h3>
+<p>A short replay starting from the six successful parents generated \(9\) distinct repair problems. GCTS visited \(99\) nodes and reached \(18\) complete leaves. After accounting for known boards and equivalent orientations, six candidates remained. These are replay counts for selected parents, not the cost of finding them in the full collection.</p>
+<p>We checked the row and column counts and tested every triple by its integer determinant. For the largest candidate that meant \(\binom{92}{3}=125{,}580\) triples. We compared all eight rotations and reflections of the square with one another and with the \(431{,}017\) entries in the October 2026 download. The maintainer’s comparison program independently reported six valid, normalized configurations absent from that snapshot.</p>
+<p>All four sizes already had solutions. The result adds candidate configurations at those sizes. It does not raise the largest known grid size or imply acceptance into the database.</p>
+<footer>Sources and further reading · <a href="https://wwwhomes.uni-bielefeld.de/achim/no3in/table.html">Flammenkamp’s symmetry table</a> · <a href="https://wwwhomes.uni-bielefeld.de/achim/no3in/download/">Database and checker</a> · <a href="./GCTS-I.html">GCTS I</a> · <a href="./index.html#pure-math">More pure math</a></footer>
+</main>
+<script type="module" src="./assets/no-three-replay.js"></script>
+</body>
+</html>
