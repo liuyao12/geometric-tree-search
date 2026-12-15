@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One more one? · GCTS and the Zarankiewicz problem</title>
+<meta name="description" content="A GCTS investigation of rectangle-free binary matrices of order 33, with a small interactive search, a counting proof and a proposed upper bound.">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1a392f;--fir:#134c3c;--light:#cbd8cc;--gold:#fcd48a;--paper:#f7f8f4}
+body{margin:auto;width:min(92%,990px);background:var(--paper);color:var(--ink);font:19px/1.58 Georgia,serif}
+nav,.tag,button,summary,footer,.steps,.plot,.links{font:15px/1.5 system-ui,sans-serif}
+nav,.links,.buttons,.key{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+nav{padding:19px 0;border-bottom:1px solid var(--light);justify-content:space-between}
+a{color:#12614b;text-underline-offset:4px}
+nav a{font-weight:650;text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:42px 0 28px}
+.tag{font-weight:720;font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#306450}
+h1,h2,h3{font-weight:400;letter-spacing:-.035em;line-height:1.1;margin:14px 0 20px}
+h1{font-size:clamp(48px,8vw,84px)}
+h2{font-size:clamp(33px,4.3vw,46px)}
+h3{font-size:29px;letter-spacing:-.02em;margin-top:30px}
+header p{font-size:clamp(20px,2.5vw,25px);max-width:790px;margin:0}
+section,footer{max-width:754px;margin:46px auto;border-top:1px solid var(--light);padding-top:26px}
+section{scroll-margin-top:10px}
+.lab{margin:0;background:var(--fir);color:white;display:grid;grid-template-columns:1fr .84fr;align-items:center;gap:5%;padding:36px 6%;border-radius:10px}
+.lab .tag{color:#afddc7}
+.lab h2{font-size:35px}
+.lab p{margin:12px 0}
+.buttons{gap:8px;margin-top:24px}
+button{font-weight:650;border:1px solid #98bfaf;color:inherit;padding:9px 14px;border-radius:6px;background:none;cursor:pointer}
+button:hover{background:#ffffff16}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #e99531;outline-offset:3px}
+#extra{background:var(--gold);color:#322915;border-color:var(--gold)}
+#board{display:block;width:100%;max-width:355px;margin:auto}
+#status{font:15px/1.55 system-ui,sans-serif;color:#e0f0e6;min-height:3.1em}
+.links{justify-content:center;padding:20px 0 0}
+aside,details,.plot{padding:22px 26px;margin:26px 0;background:white;border:1px solid var(--light);border-radius:7px}
+aside{border-left:4px solid #b45f30}
+aside p:first-child,details p:first-child{margin-top:0}
+aside p:last-child,details p:last-child{margin-bottom:0}
+summary{color:var(--fir);font-weight:700;cursor:pointer}
+.steps{padding:0;list-style:none;margin:28px 0}
+.steps li{display:grid;grid-template-columns:80px 1fr;align-items:center;padding:13px 0;gap:18px;border-top:1px solid var(--light)}
+.steps strong{font-size:23px;color:var(--fir);text-align:right}
+.steps li:last-child strong{color:#a14922}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:.35em 0}
+.plot button{border-color:var(--light);color:var(--fir)}
+.plot button:hover{background:#e1ede6}
+.plot .buttons{justify-content:space-between;margin:0}
+#bars{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:12px 20px;margin:22px 0}
+#bars div{display:flex;align-items:center;gap:8px}
+#bars i{height:13px;background:var(--fir);border-radius:2px}
+#bars div:nth-child(3n) i{background:#c16837}
+#bars b{font-weight:600}
+#note{color:#375b50;margin-bottom:0}
+.plot .tag{text-align:center}
+footer{padding-bottom:30px}
+@media(max-width:720px){
+body{font-size:18px}.lab{grid-template-columns:1fr;padding:24px;gap:15px}
+#board{max-width:290px}.lab h2{font-size:30px}.steps li{grid-template-columns:55px 1fr}
+aside,details,.plot{padding:16px}#bars{gap:10px}button{font-size:14px;padding:8px 10px}
+header{padding-top:28px}.links{gap:8px 15px}.plot .buttons{gap:4px}
+}
+</style>
+</head>
+<body>
+<nav><a href="./#pure-math">← GCTS · Pure Math</a><a href="./GCTS-I.html">The GCTS essay ↗</a></nav>
+<header>
+<div class="tag">Extremal combinatorics · Research in progress</div>
+<h1>One more one?</h1>
+<p>We can put \(195\) ones in a \(33\times33\) grid without filling all four corners of a rectangle. Can we fit \(196\) if we rearrange the whole grid?</p>
+</header>
+<figure class="lab">
+<figcaption>
+<div class="tag">Try a smaller square</div>
+<h2>When two rows meet twice</h2>
+<p>Choose any two rows and any two columns. If all four corners are filled, the rectangle is forbidden. The corners can be far apart.</p>
+<p>Here GCTS builds a \(7\times7\) example. Each row covers three pairs of columns. Every pair occurs exactly once.</p>
+<div class="buttons"><button id="extra" type="button" aria-pressed="false">Add one more</button><button type="button" id="restart">Run GCTS again</button></div>
+<p id="status" aria-live="polite">Each filled dot represents a one. Try adding a dot.</p>
+</figcaption>
+<svg id="board" viewBox="0 0 350 350" role="img" aria-label="A seven by seven matrix built by GCTS"></svg>
+</figure>
+<div class="links"><a href="#bounds">Bounds</a><a href="#search">How GCTS helps</a><a href="#proof">Counting proof</a><a href="#remaining">Open cases</a><a href="#test">Determinant test</a></div>
+<main>
+<section id="bounds">
+<div class="tag">The Zarankiewicz problem</div>
+<h2>How close are we?</h2>
+<p>Write \(z(n;2)\) for the maximum number of ones in a rectangle-free binary square of order \(n\). In the small example, the seven rows use all \(\binom{7}{2}=21\) pairs of columns. For a fixed total of ones, distributing them as evenly as possible minimizes the number of pairs. Even the most even distribution of \(22\) ones needs \(6\binom{3}{2}+\binom{4}{2}=24\) pairs. So \(z(7;2)=21\).</p>
+<p>For order \(33\), this argument leaves room for many more possibilities. The <a href="https://leapsinbounds.org/constants/zarankiewicz-33-2/">Leaps in Bounds entry</a> lists a checked construction with \(195\) ones and a Lean proof of the upper bound \(202\) as of 14 December 2026.</p>
+<aside><div class="tag">Our proposed interval · Awaiting independent review</div>
+\[195\le z(33;2)\le196.\]
+<p>We reproduced the lower bound. Our computer-assisted argument excludes \(197\) ones. Any larger example would contain one with exactly \(197\) by erasing entries. The argument has yet to be independently reviewed or fully formalized. The exact value remains open here.</p></aside>
+<details><summary>How the argument for \(197\) works</summary>
+<p>View rows and columns as vertices, with an edge for each one. A forbidden rectangle is a cycle of length four. The <a href="https://users.cecs.anu.edu.au/~bdm/data/extremal.html">Afzaly–McKay table for girth at least six</a> gives at most \(189\) edges on \(64\) vertices. Deleting any two vertices from our hypothetical graph on \(66\) vertices must therefore remove at least eight edges.</p>
+<p>Combining this restriction with the pair counts below and enumerating the neighborhoods of vertices of high degree left one possible shape after elementary exclusions. Each side had one vertex of degree five and all others of degree six.</p>
+<p>We then joined each pair of disjoint rows to form a graph. Most of its vertices have degree two. Replacing chains of these vertices by single edges leaves a small graph whose edges record the missing path lengths. We tested \(464{,}038{,}600\) assignments of lengths. The <a href="#test">determinant test</a> left \(95\), which expanded to \(568\) cases after restoring separate cycles.</p>
+<ul><li>In \(430\) cases, filling the intersection of the short row and column would give a regular matrix excluded by the <a href="https://ajc.maths.uq.edu.au/pdf/38/ajc_v38_p273.pdf">nonexistence theorem for symmetric configurations on 33 points</a>.</li>
+<li>In \(113\) more, the determinant of \(AA^T\) failed to be a nonnegative square.</li>
+<li>For each of the final \(25\), no ordinary column through the short row could satisfy the conditions from \(A^T(AA^T)^{-1}A=I\) modulo \(65537\).</li></ul>
+<p>Runs using two different primes agreed. They share the enumeration code, so an independent implementation would be a valuable check.</p>
+</details></section>
+<section id="search">
+<div class="tag">Geometrically Constrained Tree Search</div>
+<h2>What does GCTS choose?</h2>
+<p>Call the number of ones in a row or column its <em>degree</em>. Two rows meet if they share a one in some column. A row of degree seven needs to meet many other rows. If all seven of its columns had degree six, it would have to meet \(7\cdot5=35\) distinct other rows. Only \(32\) exist.</p>
+<p>That shortage forces some of the seven columns to have low degree. More generally, for a row or column \(u\) with neighbors \(w\),</p>
+\[\sum_{w\sim u}\big(d(w)-1\big)\le32.\]
+<p>We group possible matrices by their <em>degree profiles</em>, the counts of rows and columns of each degree. Swapping rows with columns by transposition counts as the same case. We call a degree below six low, six ordinary and above six high.</p>
+<ol class="steps">
+<li><strong>\(269\)</strong><span>Profile pairs pass the initial degree and pair-count tests for \(196\) ones.</span></li>
+<li><strong>\(52\)</strong><span>These survive separate checks on which low-degree neighbors each high vertex can use.</span></li>
+<li><strong>\(28\)</strong><span>GCTS tests the two sides together. It rules out another \(24\) pairs.</span></li>
+<li><strong>\(26\)</strong><span>A counting proof and a separate determinant calculation each exclude one more pair.</span></li>
+</ol>
+<p>In the small square at the top, a point is an uncovered column pair. A placement is a row of three ones, covering three pairs. For the larger problem, we changed what a point represents. Each low row and low column is a point, and a placement specifies its entire set of low neighbors.</p>
+<p>If a low row chooses a particular low column, that column must choose the row in return. If two rows already share a low column, they cannot share another neighbor. These constraints mark incompatible placements throughout the tree.</p>
+<p>All these obligations start together. GCTS checks globally for empty domains and forced moves before branching. It fixes one point for the sibling alternatives and restores the previous choices on rollback. Each rejected profile requires exhausting the alternatives. A surviving branch only passes a necessary test. We still have to fill the ordinary rows and columns.</p>
+<details><summary>How a shortage becomes a search constraint</summary>
+<p>For a high vertex of degree \(d\), add the deficits \(6-d(w)\) of its low neighbors and subtract \(5d-32\). The remainder equals the number of other vertices on its side it misses, plus the total excess \(d(w)-6\) of its high neighbors.</p>
+<p>A zero remainder forces the vertex to meet every other vertex on its side and forbids high neighbors. Two high rows sharing a low column cannot also meet in an ordinary column. These two observations bound how many high rows each low row can still reach. Applying the same test to columns lets a choice on either side rule out choices on the other.</p></details>
+</section>
+<section id="proof">
+<div class="tag">From a surviving case to a proof</div>
+<h2>Twelve intersections, six places</h2>
+<p>One pattern survived GCTS with four low vertices of degree four, six high vertices of degree seven and \(23\) ordinary vertices on each side. Here is a way to rule it out by hand.</p>
+<h3>All six pairs are spoken for</h3>
+<p>Each high row needs at least two low columns to offset its shortage of three. There are just \(\binom42=6\) pairs of low columns. Each pair can appear in only one row. So every high row uses exactly two low columns, and all six pairs occur. The same holds with rows and columns exchanged.</p>
+<p>Each low row therefore has ones in three high columns and one further column. Each high vertex has one unit of slack. It can miss one vertex on its own side or have one high neighbor.</p>
+<h3>High rows must reach every row</h3>
+<p>Let \(m\) count ones between high rows and high columns. The six high rows must reach at least \(24-(6-m)\) of the possible high-row and low-row pairs. They can reach \(3m\) through high columns. Each low row’s remaining column reaches at most three high rows if low, or two if ordinary, since their low-column pairs must then be disjoint. Hence</p>
+\[24-(6-m)\le3m+12.\]
+<p>It follows that \(m=6\). The high vertices form a matching across the two sides and miss nobody on their own side. Every low row uses a low column for its last entry.</p>
+<h3>Count the ordinary columns</h3>
+<p>Each high row now uses four ordinary columns. The three complementary pairs of high rows, whose low-column pairs are disjoint, must meet in ordinary columns. No other pair can do so. Among the \(23\) ordinary columns, three therefore meet two high rows, eighteen meet one, and two meet none.</p>
+<p>Each ordinary row reaches all six high rows through its six columns. It uses no low column, and every high column it uses reaches exactly one high row. It must therefore use equally many columns that reach two high rows and columns that reach none.</p>
+<aside><div class="tag">The contradiction</div>
+<p>The two columns reaching no high rows have \(12\) entries, all in ordinary rows. A row using \(a\) columns of each extreme kind accounts for \(a^2\ge a\) intersections. We need at least \(12\) intersections, but the two groups of columns have only \(3\cdot2=6\) pairs. Each pair can intersect at most once.</p></aside>
+</section>
+<section id="remaining">
+<div class="tag">Open cases</div>
+<h2>What could still fit?</h2>
+<p>Each chart describes one possible distribution of the \(196\) entries. The first is nearly regular. Only two rows and two columns fall short of six, each by one. Even this case remains unresolved.</p>
+<div class="plot">
+<div class="buttons"><button id="prev" aria-label="Previous profile">← Previous</button><span id="position" class="tag"></span><button id="next" aria-label="Next profile">Next →</button></div>
+<div aria-live="polite" aria-atomic="true"><div id="bars"></div><p id="note"></p></div>
+</div>
+<p>The other excluded profile had a single degree-four vertex on each side, all the rest ordinary. The determinant calculation also restricts the second chart. Its degree-four column must avoid both degree-five rows.</p>
+</section>
+<section id="test">
+<div class="tag">A general identity</div>
+<h2>Testing disjoint rows</h2>
+<p>For a candidate binary matrix \(A\), draw an edge between two rows precisely when they never meet. Let \(L\) be the adjacency matrix of this graph. Since distinct rows share either zero or one filled column, the graph and the row degrees determine the entire Gram matrix \(AA^T\).</p>
+<p>That gives a quick rejection test. If \(\det(AA^T)\) is not a nonnegative square, no such integer matrix exists. We can reject many cases earlier by using the short columns as well.</p>
+<details><summary>Derive the singular matrix test for any square order</summary>
+<p>Take a square of order \(n\) and a positive integer \(k\) with \(D=k^2-n>0\). Write \(\mathbf1\) for the all-ones vector and \(J=\mathbf1\mathbf1^T\). Define</p>
+\[\begin{aligned}
+r&=k\mathbf1-A\mathbf1,& c&=k\mathbf1-A^T\mathbf1,\\
+\delta&=\mathbf1^Tr=\mathbf1^Tc,& X&=Ac,\\
+v&=c^Tc,& Q&=\delta^2+Dv.
+\end{aligned}\]
+<p>Assume \(Q>0\). Put \(C=AA^T-J=(k-1)I-L-\operatorname{diag}(r)\). Then the following matrix is positive semidefinite and singular.</p>
+\[QC+vrr^T-DXX^T+\delta(rX^T+Xr^T).\]
+<p>To see why, set \(B=C+rr^T/D\) and \(z=\mathbf1-kr/D\). Form the bordered matrix</p>
+\[\begin{pmatrix}B&z\\ z^T&n/D\end{pmatrix}.\]
+<p>Its Schur complement at the bottom right is \(A(I-J/n)A^T\), positive semidefinite and singular. Subtract \(1/D\) times the sum of the first \(n\) columns from the last column, then perform the corresponding row operation. Using</p>
+\[B\mathbf1=D\mathbf1-kr+\delta r/D-X,\quad \mathbf1^TX=k\delta-v,\]
+<p>the new border is \((DX-\delta r)/D^2\) and the new corner is \(Q/D^3\). The new Schur complement multiplied by \(Q\) is the matrix claimed above.</p>
+<p>For our square, \(k=6\) and \(D=3\). If two columns have degree five and the others degree six, \(X\) is simply the sum of those two columns. This is why the test can work before we know the entire matrix.</p></details>
+</section>
+</main>
+<footer><strong>GCTS · December 2026</strong><p>Independent checks of the degree reductions and the enumeration behind the proposed bound are welcome. The <a href="https://leapsinbounds.org/constants/zarankiewicz-33-2/">public record</a> tracks verified progress separately.</p><a href="./#pure-math">← More projects in pure mathematics</a></footer>
+<script type="module">
+import {selectPointBranch} from './assets/gcts-point-branching.js'
+const el=id=>document.getElementById(id)
+const profiles=["55 55","55 4","5557 5557","5557 457","5557 37","457 457","457 37","555577 37","45577 45577","45577 37","55555777 37","37 4477","37 4555777","37 445777","4555777 4555777","4555777 445777","4555777 455557777","4555777 44557777","5555557777 5555557777","5555557777 44557777","445777 445777","455557777 455557777","555555577777 555555577777","555555577777 4455577777","44557777 44557777","4455577777 4455577777"]
+let pos=0
+function chart(step){
+ pos=(pos+step+profiles.length)%profiles.length
+ const sides=profiles[pos].split(' ')
+ el('position').textContent='Case '+(pos+1)+' of '+profiles.length
+ const grid=el('bars')
+ grid.innerHTML='<b>Degree</b><b>Rows</b><b>Columns</b>'
+ for(let d=3;d<=7;d++){
+  const label=document.createElement('span')
+  label.textContent=d
+  grid.append(label)
+  for(const side of sides){
+   const n=d===6?33-side.length:side.split(String(d)).length-1
+   const bar=document.createElement('div')
+   bar.innerHTML='<i style="width:'+n*2.1+'%"></i>'+n
+   grid.append(bar)
+  }
+ }
+ el('note').textContent=pos===0?'The nearly regular case. Each side has two vertices of degree five.':pos===1?'The single column of degree four must miss both rows of degree five.':sides[0]===sides[1]?'Both sides have the same degree counts. The matrix itself need not be symmetric.':'Exchanging rows and columns gives the same case.'
+}
+el('prev').onclick=()=>chart(-1)
+el('next').onclick=()=>chart(1)
+chart(0)
+const indices=[0,1,2,3,4,5,6],pairs=[],triples=[]
+for(const a of indices)for(const b of indices)if(a<b){
+ pairs.push(a*7+b)
+ for(const c of indices)if(b<c)triples.push({id:triples.length,cols:[a,b,c],cover:[7*a+b,7*a+c,7*b+c]})
+}
+function solve(points,domain){
+ if(!points.length)return []
+ const frontier=points.map(i=>({introducedAt:0,legal:domain.filter(m=>m.cover.includes(i))}))
+ for(const {placement:m} of selectPointBranch(frontier).moves){
+  const rest=solve(points.filter(i=>!m.cover.includes(i)),domain.filter(t=>!t.cover.some(i=>m.cover.includes(i))))
+  if(rest)return [m.cols,...rest]
+ }
+ return null
+}
+let rows,extra=false
+function render(){
+ const x=indices.find(i=>!rows[0].includes(i)),y=rows[0][0],other=rows.findIndex(r=>r.includes(x)&&r.includes(y))
+ const board=el('board')
+ let svg=''
+ const at=i=>25+50*i
+ if(extra)svg+='<rect x="'+at(Math.min(x,y))+'" y="25" width="'+50*Math.abs(x-y)+'" height="'+50*other+'" fill="#ffcf8020" stroke="#ffcf80" stroke-width="3"/>'
+ for(let i of indices)for(let j of indices){
+  const added=extra&&i===0&&j===x
+  const filled=added||rows[i].includes(j)
+  const marked=extra&&(i===0||i===other)&&(j===x||j===y)
+  svg+='<circle cx="'+at(j)+'" cy="'+at(i)+'" r="'+(filled?13:4)+'" fill="'+(marked?'#fcd48a':filled?'#f6fff5':'#609681')+'"/>'
+  if(added)svg+='<path stroke="#134c3c" stroke-width="3" d="M'+(at(j)-7)+' 25h14m-7 -7v14"/>'
+ }
+ board.innerHTML=svg
+ const msg=extra?'The new dot creates three rectangles. One is outlined in gold.':'Any two rows share a filled dot in exactly one column. There are no rectangles.'
+ board.setAttribute('aria-label',msg)
+ el('status').textContent=msg
+ el('extra').textContent=extra?'Remove the extra dot':'Add one more'
+ el('extra').setAttribute('aria-pressed',String(extra))
+}
+function reset(){rows=solve(pairs,triples);extra=false;render()}
+el('restart').onclick=reset
+el('extra').onclick=()=>{extra=!extra;render()}
+reset()
+</script>
+</body>
+</html>
