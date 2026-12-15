@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One more one? · GCTS and the Zarankiewicz problem</title>
-<meta name="description" content="A GCTS investigation of rectangle-free binary matrices of order 33, with a small interactive search, a counting proof and a proposed upper bound.">
+<meta name="description" content="Explore rectangle-free matrices with GCTS, the proposed bounds at orders 33–35 and a degree rigidity theorem above projective-plane orders.">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{enableMenu:false}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
@@ -47,7 +47,10 @@ summary{color:var(--fir);font-weight:700;cursor:pointer}
 .steps li{display:grid;grid-template-columns:80px 1fr;align-items:center;padding:13px 0;gap:18px;border-top:1px solid var(--light)}
 .steps strong{font-size:23px;color:var(--fir);text-align:right}
 .steps li:last-child strong{color:#a14922}
-mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;padding:.35em 0}
+mjx-container[display="true"]{min-width:0!important;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.35em 0}
+@media(max-width:720px){
+mjx-container:not([display]){max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding-block:.2em}
+}
 .plot button{border-color:var(--light);color:var(--fir)}
 .plot button:hover{background:#e1ede6}
 .plot .buttons{justify-content:space-between;margin:0}
@@ -85,16 +88,17 @@ header{padding-top:28px}.links{gap:8px 15px}.plot .buttons{gap:4px}
 </figcaption>
 <svg id="board" viewBox="0 0 350 350" role="img" aria-label="A seven by seven matrix built by GCTS"></svg>
 </figure>
-<div class="links"><a href="#bounds">Bounds</a><a href="#search">How GCTS helps</a><a href="#proof">Counting proof</a><a href="#remaining">Open cases</a><a href="#test">Determinant test</a></div>
+<div class="links"><a href="#bounds">Bounds</a><a href="#search">How GCTS helps</a><a href="#proof">Counting proof</a><a href="#remaining">Profiles</a><a href="#test">Determinant test</a><a href="#order34">Order \(34\)</a><a href="#rigidity">Degree rigidity</a></div>
 <main>
 <section id="bounds">
 <div class="tag">The Zarankiewicz problem</div>
 <h2>How close are we?</h2>
 <p>Write \(z(n;2)\) for the maximum number of ones in a rectangle-free binary square of order \(n\). In the small example, the seven rows use all \(\binom{7}{2}=21\) pairs of columns. For a fixed total of ones, distributing them as evenly as possible minimizes the number of pairs. Even the most even distribution of \(22\) ones needs \(6\binom{3}{2}+\binom{4}{2}=24\) pairs. So \(z(7;2)=21\).</p>
 <p>For order \(33\), this argument leaves room for many more possibilities. The <a href="https://leapsinbounds.org/constants/zarankiewicz-33-2/">Leaps in Bounds entry</a> lists a checked construction with \(195\) ones and a Lean proof of the upper bound \(202\) as of 14 December 2026.</p>
-<aside><div class="tag">Our proposed interval · Awaiting independent review</div>
-\[195\le z(33;2)\le196.\]
-<p>We reproduced the lower bound. Our computer-assisted argument excludes \(197\) ones. Any larger example would contain one with exactly \(197\) by erasing entries. The argument has yet to be independently reviewed or fully formalized. The exact value remains open here.</p></aside>
+<aside><div class="tag">Proposed result · Awaiting independent review</div>
+\[z(33;2)=195.\]
+<p>Our <a href="https://hexagonmath.org/2612.02309">Hexagon paper</a> gives a computer-assisted argument excluding \(196\) ones. It uses the Afzaly–McKay bound, GCTS and a grid of partial permutations. The earlier search below explains how we first reduced the possibilities.</p>
+<p>Two further arguments follow. The <a href="#order34">step to order \(34\)</a> assumes this result. The <a href="#rigidity">general rigidity theorem</a> stands independently.</p></aside>
 <details><summary>How the argument for \(197\) works</summary>
 <p>View rows and columns as vertices, with an edge for each one. A forbidden rectangle is a cycle of length four. The <a href="https://users.cecs.anu.edu.au/~bdm/data/extremal.html">Afzaly–McKay table for girth at least six</a> gives at most \(189\) edges on \(64\) vertices. Deleting any two vertices from our hypothetical graph on \(66\) vertices must therefore remove at least eight edges.</p>
 <p>Combining this restriction with the pair counts below and enumerating the neighborhoods of vertices of high degree left one possible shape after elementary exclusions. Each side had one vertex of degree five and all others of degree six.</p>
@@ -142,9 +146,9 @@ header{padding-top:28px}.links{gap:8px 15px}.plot .buttons{gap:4px}
 <p>The two columns reaching no high rows have \(12\) entries, all in ordinary rows. A row using \(a\) columns of each extreme kind accounts for \(a^2\ge a\) intersections. We need at least \(12\) intersections, but the two groups of columns have only \(3\cdot2=6\) pairs. Each pair can intersect at most once.</p></aside>
 </section>
 <section id="remaining">
-<div class="tag">Open cases</div>
-<h2>What could still fit?</h2>
-<p>Each chart describes one possible distribution of the \(196\) entries. The first is nearly regular. Only two rows and two columns fall short of six, each by one. Even this case remains unresolved.</p>
+<div class="tag">Earlier search</div>
+<h2>Which profiles survived the first tests?</h2>
+<p>Each chart shows a distribution of \(196\) entries that passed the initial tests. In the first, only two rows and two columns fall short of six, each by one. The later paper uses stronger tests to exclude these cases.</p>
 <div class="plot">
 <div class="buttons"><button id="prev" aria-label="Previous profile">← Previous</button><span id="position" class="tag"></span><button id="next" aria-label="Next profile">Next →</button></div>
 <div aria-live="polite" aria-atomic="true"><div id="bars"></div><p id="note"></p></div>
@@ -172,8 +176,181 @@ v&=c^Tc,& Q&=\delta^2+Dv.
 <p>the new border is \((DX-\delta r)/D^2\) and the new corner is \(Q/D^3\). The new Schur complement multiplied by \(Q\) is the matrix claimed above.</p>
 <p>For our square, \(k=6\) and \(D=3\). If two columns have degree five and the others degree six, \(X\) is simply the sum of those two columns. This is why the test can work before we know the entire matrix.</p></details>
 </section>
+<section id="order34">
+<div class="tag">From search to proof · Conditional result</div>
+<h2>Five pairs on four columns</h2>
+<p>The GCTS search kept running into the same shortage. A row with many ones needs columns with few ones, and two such rows cannot share a pair of columns. At order \(34\) that observation leads to a hand proof.</p>
+<aside>\[z(33;2)\le195\implies z(34;2)=204.\]
+<p>The lower bound comes from <a href="https://leapsinbounds.org/constants/zarankiewicz-34-2/">pinetail-a’s construction</a>. We checked all \(34\) rows and columns. Each contains six ones and no pair meets twice. The upper bound assumes the <a href="https://hexagonmath.org/2612.02309">order-\(33\) argument</a>.</p></aside>
+<p>Suppose we could fit \(205\) ones. Call a degree of five low, six ordinary and anything above six high. The only possible profile has five high rows of degree seven, four low rows and twenty-five ordinary rows. The columns have the same profile.</p>
+<details><summary>Why only this profile survives</summary>
+<p>From any vertex, the paths of length two reach distinct vertices on its own side. Thus for any order \(n\),</p>
+\[\sum_{w\sim v}(\deg w-1)\le n-1.\tag{1}\]
+<p>By deleting entries it suffices to exclude weight \(205\). Deleting any row and column costs at least ten ones. Therefore opposite degrees sum to at least ten, and at least eleven for an incident pair. Degree at most three would force all opposite degrees to be at least seven. Degree four would force all opposite degrees to be at least six, with at least four of them at least seven, again impossible. Hence every degree is at least five and by \((1)\) at most eight. No two vertices of degree five are incident.</p>
+<p>Call vertices of degree five low, of degree six ordinary, and of larger degree high. On the row side let \(h\) count high rows and \(u\) count the eights among them. There are \(h+u-1\) low rows by the total weight, and \(1\le h\le17\). Use \(b,v\) for the respective column counts, so \(k=b+v-1\) columns are low. Each seven needs at least two low neighbors by \((1)\), and each eight needs at least seven. Counting pairs of low columns gives
+</p>
+\[
+ \binom{k}{2}\ge h+20u. \tag{2}
+\]
+
+<p>Let \(x_i\) count high neighbors of column \(i\), and put \(y_i=\deg(i)-6\). We have \(\sum x_i=7h+u\), \(\sum y_i=1\) and
+</p>
+\[
+ \sum\binom{x_i}{2}\le\binom{h}{2},\qquad
+ \sum x_i y_i\le33h-5(7h+u)=-2h-5u,\qquad
+ \sum\binom{y_i}{2}=k+v.
+\]
+<p>
+Here \(\binom{a}{2}=a(a-1)/2\) also for negative integers. The middle inequality sums \((1)\) over the high rows. The minimum of \(\sum\binom{z_i}{2}\) over \(34\) integers with sum \(t=34j+r\), \(0\le r&lt;34\), is \(F(t)=34\binom{j}{2}+jr\), by balancing. Applying this to \(x_i+y_i\) and using monotonicity for positive totals yields
+</p>
+\[
+ B(h)+5u\le b+2v-1,\qquad B(h)=F(7h+1)-\binom{h}{2}+2h. \tag{3}
+\]
+<p>
+All needed values follow by substitution.</p>
+\[ \begin{array}{c|rrrrrrrrr}h&1&2&3&4&5&6&7&8&9\\ B(h)&2&3&3&2&2&6&9&11&12\\ \hline h&10&11&12&13&14&15&16&17\\ B(h)&15&21&26&30&33&39&47&54\end{array} \]
+<p>Set \(f(h)=B(h)-h+1\). Its minimum is \(-2\), attained only at five. Adding \((3)\) to its transpose gives \(f(h)+f(b)+3(u+v)\le0\). Thus \(u+v\le1\). If \(u=1\), then \(v=0\) and \(k\ge7\), so \(b\ge8\) and \(f(b)>0\), impossible. The transpose excludes \(v=1\).</p>
+<p>Take \(h\ge b\) by transposition. Now \(B(h)\le h-1\) forces \(h=4\) or \(5\). Inequality \((2)\) gives \(h=b=5\).</p>
+</details>
+<p>Each high row uses at least two of four low columns. If one used three or more, it would consume at least three of the six available pairs, leaving too few for the other four rows. Thus each uses exactly two. Each high row meets all other rows since \(2\cdot4+5\cdot5=33\) and the other five neighbors have degree at least six. In particular no high row uses a high column.</p>
+<p>The five distinct pairs on four low columns form \(K_4\) minus one edge. By transposition some low row lies on three high columns. Its other two columns are ordinary. Each ordinary column contains at most two high rows, since their pairs of low columns must be disjoint. So this low row meets at most four high rows, although all five must meet it.</p>
+<details><summary>One more step gives \(z(35;2)\le215\) under the same assumption</summary>
+<p>At weight \(216\), deleting any row and column must cost at least \(12\) by the preceding result. A vertex of degree at most five would force every opposite degree to be at least seven. Thus all degrees are at least six, with no edge between two sixes. Each side has just six units of excess above degree six. Hence at least \(29\) rows of degree six would send \(174\) or more edges into at most six higher-degree columns of total degree at most \(42\), impossible.</p>
+</details>
+</section>
+<section id="rigidity">
+<div class="tag">General theorem · Independent of the order-\(33\) argument</div>
+<h2>When every row must look alike</h2>
+<p>At order \(q^2+q+1\), a projective plane of order \(q\), when it exists, gives a matrix with exactly \(q+1\) ones in each row and column. How far can the square grow before an uneven distribution can beat that average?</p>
+<aside><div class="tag">Proposed degree rigidity theorem</div>
+<p>Let \(d=q+1\) and \(n=q^2+q+1+s\), with \(q\ge2\) and \(1\le s&lt;q\) integers. No projective plane is assumed.</p>
+<p>Whenever \((q-s)^2\ge q(s+2)\),</p>
+\[z(n;2)\le (q+1)n.\]
+<p>Equality forces every row and column to contain exactly \(q+1\) ones.</p></aside>
+<p>The permitted positive offsets extend through
+\(\left\lfloor(3q-\sqrt{5q^2+8q})/2\right\rfloor\).
+For example, \(q=5,8,11,19\) give maximal offsets \(1,2,3,6\), respectively.</p>
+<p>The elementary pair-count bound is \(n(1+\sqrt{4n-3})/2\). For \(s/q\to c\) with \(0&lt;c&lt;(3-\sqrt5)/2\), our upper bound is smaller by \((c/2+o(1))n\). Equality at \(dn\) is equivalent to existence of a symmetric configuration with \(n\) points and \(n\) lines, each point on \(d\) lines and each line containing \(d\) points, with no pair repeated. The theorem does not assert such existence.</p>
+<p>The idea is to give each high row a weight equal to its excess above \(d\). The search tracked which low columns that row could still use. Here we count how much total deficit those columns can supply, then use the fact that two rows can meet only once to bound how concentrated the demand can be.</p>
+<details><summary>Proof of the rigidity theorem</summary>
+<p>Indeed, if a heavier matrix existed, every matrix obtained by retaining exactly \(dn\) ones would be regular. Exchanging one retained entry with one omitted entry changes at least one row or column sum. Thus it suffices to prove regularity.</p>
+<h3>How much deficit is available?</h3>
+<p>Fix a matrix \(A\) of weight \(dn\). Write \(x,y\) for row and column degrees minus \(d\). Both vectors have sum zero. Write \(a=x_+\), \(r=(-x)_+\), and define
+</p>
+\[
+ P=\sum_i a_i=\sum_i r_i,\qquad H=\|a\|^2,\qquad L=\|r\|^2.
+\]
+<p>
+Use primes for column quantities, so \(y=a'-r'\). All norms are Euclidean. We have \(P\le H\) and \(P\le L\) by integrality. From the <a href="#order34">two-step count</a> \((1)\),
+</p>
+\[
+ Ay\le s\mathbf1-qx,\qquad A^{\mathsf T}x\le s\mathbf1-qy. \tag{4}
+\]
+
+<p>We first establish two bounds on the deficits.
+</p>
+\[
+ (q-s)P\le qP',\qquad L+L'\le(s+1)(P+P').
+\]
+
+<p>Let \(h\) be the number of positive row deviations. Summing \((4)\) over these rows gives
+</p>
+\[
+ (q-s)P\le qP-sh\le\sum_{i:x_i>0}(Ar')_i
+ \le\sum_j(d-r'_j)r'_j=dP'-L'\le qP'.
+\]
+<p>
+Adding the corresponding inequalities in the two orientations gives the second claim.</p>
+<p>If the matrix is irregular, the first bound and its transpose force \(P,P'>0\). A positive row deviation requires at least \(q-s\) units of column deficit by \((4)\). Thus \(P,P'\ge q-s\).</p>
+<h3>Subtract the mean</h3>
+<p>Under the numerical hypothesis above, let \(\Pi\) subtract the mean of a vector. For an irregular matrix,
+</p>
+\[
+ \|\Pi A^{\mathsf T}a\|^2&lt;qH.
+\]
+
+<p>The off-diagonal entries of \(AA^{\mathsf T}\) are at most one, and \(a\ge0\). Also \(\mathbf1^{\mathsf T}A^{\mathsf T}a=dP+H\). Hence
+</p>
+\[
+ \|\Pi A^{\mathsf T}a\|^2
+ \le qH+\sum_i a_i^3+P^2-\frac{(dP+H)^2}{n}. \tag{5}
+\]
+<p>
+Write \(M=\max_i a_i\). The hypothesis implies \(s&lt;q/2\). If \(M=1\), then \(H=P\) and \(\sum a_i^3=P\). Since
+</p>
+\[
+ ((d+1)^2-n)P\ge(3q+3-s)(q-s)>n
+\]
+<p>
+(the difference on the right is \(2(q+1)(q-2s)+s^2-1\)), \((5)\) suffices.</p>
+<p>If \(M\ge2\), then \(qM-s\le P'\) by \((4)\). The deficit bounds give
+</p>
+\[
+ \frac{2dP}{M}\ge \frac{2d(q-s)}{q}\left(q-\frac{s}{M}\right)
+ \ge\frac{d(q-s)(2q-s)}{q}>n .
+\]
+<p>
+For the last step subtract \(n\) from the penultimate expression to get
+</p>
+\[
+ [(q-s)^2-q(s+2)]+3q-4s+s^2/q-1>0 .
+\]
+<p>
+Now \(\sum a_i^3\le MH&lt;2dPH/n\) and \(d^2>n\), proving the claim.</p>
+<h3>Use both sides together</h3>
+<p>Assume irregularity. Since \(y\) has sum zero, \((4)\), Cauchy--Schwarz and the centered norm bound yield
+</p>
+\[
+ (q-s)H\le qH-sP\le -a^{\mathsf T}Ay
+ \le\|\Pi A^{\mathsf T}a\|\,\|y\|&lt;\sqrt{qH(H'+L')}.
+\]
+<p>
+Square, divide by \(H\) and add the transpose. By the deficit bounds,
+</p>
+\[
+ (q-s)^2(H+H')&lt;q(H+H'+L+L')\le q(s+2)(H+H'),
+\]
+<p>
+a contradiction.</p>
+</details>
+<h3>An infinite family with a strict bound</h3>
+<p>For \(q\ge5\), \(s=1\), set \(m=n/2\). Equality at \(dn\) requires \(q+1\) to be a square if \(m\) is odd and \(q-1\) to be a square if \(m\) is even. In particular \(z(n;2)\le dn-1\) whenever \(q\equiv7\pmod{16}\).</p>
+<details><summary>Why the determinant must be a square</summary>
+<p>The rigidity theorem applies. Each row of a regular matrix misses exactly one other row. The missed pairs form a perfect matching with adjacency matrix \(D\), so \(AA^{\mathsf T}=qI+J-D\), with \(J\) all ones. On the constant vectors, pair-constant vectors of sum zero, and pair-antisymmetric vectors the eigenvalues are \(d^2,q-1,q+1\), respectively. Thus \(d^2(q-1)^{m-1}(q+1)^m\) is a square. In the stated residue class \(m\) is odd and \(q+1\equiv8\pmod{16}\).</p>
+</details>
+<h3>Two orders outside the interval</h3>
+<p>The rigidity conclusion also holds for \((q,s)=(4,1),(7,2)\), giving \(z(22;2)\le109\) and \(z(59;2)\le472\). Assuming the nonexistence result of <a href="https://hexagonmath.org/pdf/2611.00901v1">Tripodo</a>, the latter improves to \(471\).</p>
+<details><summary>Check the two exceptional cases</summary>
+<p>Retain the notation of the rigidity proof and suppose there is an irregular matrix of weight \(dn\). By summing \((1)\) we have \(\|y\|^2\le ns\). Thus \(M\le4\) at \(n=22\). At \(n=59\) use \((4)\) and Cauchy–Schwarz at a row of degree \(8+M\) to get
+\((7M-2)^2\le118(8+M)\), which fails for \(M\ge7\). Write \(U=4,6\) respectively. Then \(H\le P+U(P-h)\), since \(a_i(a_i-1)\le U(a_i-1)\) for positive deviations.</p>
+<p>Let \(w\) indicate the \(h\) high rows, \(X=A^{\mathsf T}w\), and \(t=dh+P\). We have \(\|X\|^2\le h(h-1)+t\) and \(X^{\mathsf T}y\le sh-qP\). Since \(X+y\) is integral of sum \(t\),
+</p>
+\[
+ H'+L'\ge \max(t,t^2/n)-h(h-1)-t+2qP-2sh.
+\]
+<p>
+On the other hand, the deficit bounds give
+\[H+L+H'+L'\le (s+2)(P+P')+U(P-h+P'-h').\]
+Thus summing the following expression over both orientations must give a nonpositive result.
+</p>
+\[
+ \max(t,t^2/n)-h(h-1)-t+(2q-s-2)P-2sh-U(P-h).
+\]
+<p>
+This is nondecreasing in \(P\) for \(P\ge h\), since \(2q-s-3-U\ge0\). At \(P=h\) it equals
+</p>
+\[
+ \begin{cases}
+ \max\{h(4-h),\,14h^2/22-2h\}, &amp; n=22,\\
+ \max\{h(7-h),\,22h^2/59-2h\}, &amp; n=59.
+ \end{cases}
+\]
+<p>
+Each is positive for every positive integer \(h\), a contradiction. At \(22\), the matching determinant argument gives the nonsquare obstruction \(q+1=5\). At \(59\), equality would give precisely a symmetric \(59_8\) configuration.</p>
+</details>
+</section>
 </main>
-<footer><strong>GCTS · December 2026</strong><p>Independent checks of the degree reductions and the enumeration behind the proposed bound are welcome. The <a href="https://leapsinbounds.org/constants/zarankiewicz-33-2/">public record</a> tracks verified progress separately.</p><a href="./#pure-math">← More projects in pure mathematics</a></footer>
+<footer><strong>GCTS · December 2026</strong><p>GPT-6.3-Astra developed the follow-up arguments with OpenAI Codex. Yao Liu suggested the search method and directed the project. The hand proofs require no search, and the role of GCTS in discovering them is uncertain. Independent review and references to prior work are welcome. The <a href="https://leapsinbounds.org/constants/zarankiewicz-33-2/">public record</a> tracks verified progress separately.</p><a href="./#pure-math">← More projects in pure mathematics</a></footer>
 <script type="module">
 import {selectPointBranch} from './assets/gcts-point-branching.js'
 const el=id=>document.getElementById(id)
