@@ -1,5 +1,5 @@
 import { GeometricFailureMemo } from "./geometric-failure-memo.js";
-import { selectPointBranch as selectBaseTilingMoves } from "./gcts-point-branching.js";
+import { distinctPointOrientations, selectPointBranch as selectBaseTilingMoves } from "./gcts-point-branching.js?v=internal-symmetry-1";
 export { selectBaseTilingMoves };
 
 export const A2_TILE_LOOPS = Object.freeze({
@@ -118,16 +118,40 @@ export function makeHexBoundary(radius) {
 }
 
 function orientationSignature(loop){return loop.map(a2Key).sort().join("|");}
-export function tileOrientations(tile, loop) {
-  const base=normalizedLoop(loop), seen=new Set(), result=[];
+// Keep anchor-specific frames for explicit seeds and editor operations.
+// Put legacy representatives first so existing symmetry indices remain stable.
+function tileFrames(tile, loop) {
+  const base=normalizedLoop(loop), seen=new Set(), first=[], aliases=[];
   for(const symmetry of A2_SYMMETRIES){
     const transformed=normalizedLoop(base.map(point=>a2Transform(point,symmetry)));
     const signature=orientationSignature(transformed);
-    if(seen.has(signature))continue;
+    const list=seen.has(signature)?aliases:first;
     seen.add(signature);
-    result.push({tile,symmetry,loop:transformed,cells:polygonCells(transformed),occupancy:polygonOccupancy(transformed),index:result.length});
+    list.push({tile,symmetry,loop:transformed,cells:polygonCells(transformed),occupancy:polygonOccupancy(transformed)});
   }
-  return result;
+  return first.concat(aliases).map((frame,index)=>({...frame,index}));
+}
+
+function searchOrientations(frames, marking) {
+  if (!marking || marking.constructor===NoA2Marking)
+    return distinctPointOrientations(frames);
+  // A fixed marking can break even a reflection fixing the anchor vertex.
+  // Normalize the actual transformed entries, including exterior markings.
+  if ([SparseA2Marking,FixedA2Marking,FixedTurtleMarking].includes(marking.constructor)
+      && !Object.hasOwn(marking,'entries')) {
+    return distinctPointOrientations(frames,{decoration:(orientation,origin)=>{
+      const translation=origin.map(x=>-x);
+      return [...marking.entries({tile:orientation.tile,orientation,translation})]
+        .sort(([a],[b])=>lexicalCompare(a,b));
+    }});
+  }
+  // Learned and custom rules can distinguish frames after a later revision.
+  return frames;
+}
+
+export function tileOrientations(tile, loop, {allowReflections=true, marking=null, anchored=false}={}) {
+  const frames=tileFrames(tile,loop).filter(o=>allowReflections||permutationParity(o.symmetry.permutation)>0);
+  return anchored ? frames : searchOrientations(frames,marking);
 }
 
 const translatedCellKey = (key,translation) => {
@@ -582,7 +606,12 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
   const pointAllowed=point=>!latticePointFilter||latticePointFilter(point);
   const desired=polygonOccupancy(boundary),seedOrigin=seed?.loop?.[0]??[0,0,0],seedOccupancy=new Map([...(seed?polygonOccupancy(seed.loop):new Map())].filter(([,entry])=>pointAllowed(a2Sub(entry.point,seedOrigin))));
   const tileDefs={};for(const tile of tiles)tileDefs[tile]=customTiles[tile]??A2_TILE_LOOPS[tile];
-  const orientedTiles=Object.entries(tileDefs).flatMap(([tile,loop])=>tileOrientations(tile,loop)).filter(orientation=>allowReflections||permutationParity(orientation.symmetry.permutation)>0).map(orientation=>({...orientation,occupancy:new Map([...orientation.occupancy].filter(([,entry])=>pointAllowed(entry.point)))}));
+  const frames=Object.entries(tileDefs).flatMap(([tile,loop])=>tileFrames(tile,loop))
+    .filter(o=>allowReflections||permutationParity(o.symmetry.permutation)>0)
+    .map(o=>({...o,occupancy:new Map([...o.occupancy].filter(([,entry])=>pointAllowed(entry.point)))}));
+  // Orientation-dependent predicates must see the original frames.
+  const orientedTiles=placementFilter || latticePointFilter || !marking
+    ? frames : searchOrientations(frames,marking);
   const memoRadius=Math.max(1,...orientedTiles.map(orientation=>{const points=[...orientation.occupancy.values()].map(entry=>entry.point);let diameter=1;for(const left of points)for(const right of points)diameter=Math.max(diameter,...a2Sub(left,right).map(Math.abs));return diameter;}));
   const preferredRanks=new Map(preferredPlacements.map((id,index)=>[id,index]));
   const clusterWeights=new Map(clusterProposals);
@@ -632,7 +661,7 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
   };
   const sameSymmetry=(left,right)=>left?.sign===right?.sign&&left?.permutation?.every((value,index)=>value===right?.permutation?.[index]);
   const initialChosen=initialPlacements.map(spec=>{
-    const orientation=orientedTiles.find(candidate=>candidate.tile===(spec.tile??"turtle")&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
+    const orientation=frames.find(candidate=>candidate.tile===(spec.tile??"turtle")&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
     if(!orientation)throw new Error(`Unknown initial placement orientation for ${spec.tile??"turtle"}`);
     const translation=[...spec.translation],id=`${orientation.tile}:${orientation.index}:${a2Key(translation)}`;
     return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,generation:Number.isFinite(spec.generation)?spec.generation:null});
@@ -923,7 +952,10 @@ export async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fix
         ? boundaryEdgesFor(placement).some(edge => lastEdges.get(edge.key) === -edge.direction)
         : [...placement.occupancy.keys()].some(key => lastPoints.has(key));
       const selected = selectBaseTilingMoves(frontier, random, {
-        restrictToPoint: !requireEdgeSharing, isAdjacent
+        restrictToPoint: !requireEdgeSharing, isAdjacent,
+        placementKey: (placementFilter || latticePointFilter) && marking?.constructor===NoA2Marking
+          ? p => JSON.stringify([p.tile,[...p.occupancy].map(([key,e])=>[key,e.weight]).sort()])
+          : undefined
       });
       let moves = selected.moves;
       const first = moves[0];

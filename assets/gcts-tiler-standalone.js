@@ -154,9 +154,51 @@ return {GeometricFailureMemo};
 // ---------- Embedded gcts-point-branching.js ----------
 const branch = (() => {
 
+// Quotient internal symmetries before constructing any point domains.
+// Use the same origin for weights and decorations. The returned representatives
+// retain their input frames, so no world-space placement is translated here.
+function distinctPointOrientations(orientations, {
+  entries = orientation => orientation.occupancy.values(),
+  decoration = () => null
+} = {}) {
+  const seen = new Set();
+  function compare(a, b) {
+    for (let i = 0; i < a.point.length; i++) {
+      const difference = a.point[i] - b.point[i];
+      if (difference) return difference;
+    }
+    return 0;
+  }
+  return orientations.filter(orientation => {
+    const support = Array.from(entries(orientation)).filter(e => e.weight > 0).sort(compare);
+    if (!support.length) return false;
+    const origin = support[0].point;
+    const weights = support.map(({point,weight}) =>
+      [point.map((x,i) => x - origin[i]), weight]);
+    const key = JSON.stringify([orientation.tile, weights, decoration(orientation, origin)]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 // Geometry-free GCTS scheduling over frontier points and legal placement IDs.
 // Callers supply complete domains and restore point introduction ages on rollback.
-function selectPointBranch(frontier, random = Math.random, { restrictToPoint = true, isAdjacent } = {}) {
+function selectPointBranch(frontier, random = Math.random, { restrictToPoint = true, isAdjacent, placementKey } = {}) {
+  // For filters depending on the original frame, take the quotient after
+  // filtering. A single global representative keeps shared incidences equal.
+  if (placementKey) {
+    const representatives = new Map();
+    frontier = frontier.map(point => {
+      const legal = new Set();
+      for (const placement of point.legal) {
+        const key = placementKey(placement);
+        if (!representatives.has(key)) representatives.set(key, placement);
+        legal.add(representatives.get(key));
+      }
+      return {...point, legal: [...legal]};
+    });
+  }
   const dead = frontier.find(point => point.legal.length === 0);
   if (dead) return { dead, forced: false, moves: [] };
   const forced = frontier.find(point => point.legal.length === 1);
@@ -191,11 +233,11 @@ function selectPointBranch(frontier, random = Math.random, { restrictToPoint = t
   return { dead: null, forced: false, moves };
 }
 
-return {selectPointBranch};
+return {selectPointBranch,distinctPointOrientations};
 })();
 // ---------- Embedded a2-tiling-engine.js ----------
 const E = (() => {
-const {GeometricFailureMemo}=memo; const {selectPointBranch:selectBaseTilingMoves}=branch;
+const {GeometricFailureMemo}=memo; const {distinctPointOrientations,selectPointBranch:selectBaseTilingMoves}=branch;
 
 
 
@@ -315,16 +357,40 @@ function makeHexBoundary(radius) {
 }
 
 function orientationSignature(loop){return loop.map(a2Key).sort().join("|");}
-function tileOrientations(tile, loop) {
-  const base=normalizedLoop(loop), seen=new Set(), result=[];
+// Keep anchor-specific frames for explicit seeds and editor operations.
+// Put legacy representatives first so existing symmetry indices remain stable.
+function tileFrames(tile, loop) {
+  const base=normalizedLoop(loop), seen=new Set(), first=[], aliases=[];
   for(const symmetry of A2_SYMMETRIES){
     const transformed=normalizedLoop(base.map(point=>a2Transform(point,symmetry)));
     const signature=orientationSignature(transformed);
-    if(seen.has(signature))continue;
+    const list=seen.has(signature)?aliases:first;
     seen.add(signature);
-    result.push({tile,symmetry,loop:transformed,cells:polygonCells(transformed),occupancy:polygonOccupancy(transformed),index:result.length});
+    list.push({tile,symmetry,loop:transformed,cells:polygonCells(transformed),occupancy:polygonOccupancy(transformed)});
   }
-  return result;
+  return first.concat(aliases).map((frame,index)=>({...frame,index}));
+}
+
+function searchOrientations(frames, marking) {
+  if (!marking || marking.constructor===NoA2Marking)
+    return distinctPointOrientations(frames);
+  // A fixed marking can break even a reflection fixing the anchor vertex.
+  // Normalize the actual transformed entries, including exterior markings.
+  if ([SparseA2Marking,FixedA2Marking,FixedTurtleMarking].includes(marking.constructor)
+      && !Object.hasOwn(marking,'entries')) {
+    return distinctPointOrientations(frames,{decoration:(orientation,origin)=>{
+      const translation=origin.map(x=>-x);
+      return [...marking.entries({tile:orientation.tile,orientation,translation})]
+        .sort(([a],[b])=>lexicalCompare(a,b));
+    }});
+  }
+  // Learned and custom rules can distinguish frames after a later revision.
+  return frames;
+}
+
+function tileOrientations(tile, loop, {allowReflections=true, marking=null, anchored=false}={}) {
+  const frames=tileFrames(tile,loop).filter(o=>allowReflections||permutationParity(o.symmetry.permutation)>0);
+  return anchored ? frames : searchOrientations(frames,marking);
 }
 
 const translatedCellKey = (key,translation) => {
@@ -781,7 +847,12 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   const desired=polygonOccupancy(boundary),seedOrigin=seed?.loop?.[0]??[0,0,0],seedOccupancy=new Map([...(seed?polygonOccupancy(seed.loop):new Map())].filter(([,entry])=>pointAllowed(a2Sub(entry.point,seedOrigin))));
   const tileDefs={};for(const tile of tiles)tileDefs[tile]=customTiles[tile]??A2_TILE_LOOPS[tile];
   const initialOnly=new Map();
-  const orientedTiles=Object.entries(tileDefs).flatMap(([tile,loop])=>tileOrientations(tile,loop)).filter(orientation=>allowReflections||permutationParity(orientation.symmetry.permutation)>0).map(orientation=>({...orientation,occupancy:new Map([...orientation.occupancy].filter(([,entry])=>pointAllowed(entry.point)))}));
+  const frames=Object.entries(tileDefs).flatMap(([tile,loop])=>tileFrames(tile,loop))
+    .filter(o=>allowReflections||permutationParity(o.symmetry.permutation)>0)
+    .map(o=>({...o,occupancy:new Map([...o.occupancy].filter(([,entry])=>pointAllowed(entry.point)))}));
+  // Orientation-dependent predicates must see the original frames.
+  const orientedTiles=placementFilter || latticePointFilter || !marking
+    ? frames : searchOrientations(frames,marking);
   const memoRadius=Math.max(1,...orientedTiles.map(orientation=>{const points=[...orientation.occupancy.values()].map(entry=>entry.point);let diameter=1;for(const left of points)for(const right of points)diameter=Math.max(diameter,...a2Sub(left,right).map(Math.abs));return diameter;}));
   const preferredRanks=new Map(preferredPlacements.map((id,index)=>[id,index]));
   const clusterWeights=new Map(clusterProposals);
@@ -833,8 +904,8 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
   const initialChosen=initialPlacements.map((spec,index)=>{
     const tile=spec.tile??"turtle";
     if (!tileDefs[tile] && customTiles[tile] && !initialOnly.has(tile))
-      initialOnly.set(tile,tileOrientations(tile,customTiles[tile]));
-    const orientation=(initialOnly.get(tile)??orientedTiles).find(candidate=>candidate.tile===tile&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
+      initialOnly.set(tile,tileFrames(tile,customTiles[tile]));
+    const orientation=(initialOnly.get(tile)??frames).find(candidate=>candidate.tile===tile&&sameSymmetry(candidate.symmetry,spec.orientation?.symmetry??spec.orientation));
     if(!orientation)throw new Error(`Unknown initial placement orientation for ${spec.tile??"turtle"}`);
     const translation=[...spec.translation],id=`${orientation.tile}:${orientation.index}:${a2Key(translation)}`;
     return materializePlacement({id,tile:orientation.tile,orientation,translation,occupancy:null,loop:null,automatic:!!spec.automatic,introducedAt:spec.introducedAt??(fixedInitialPlacements?0:index+1),generation:Number.isFinite(spec.generation)?spec.generation:null});
@@ -1153,7 +1224,10 @@ async function solveA2Tiling({boundary,seed=null,initialPlacements=[],fixedIniti
         ? boundaryEdgesFor(placement).some(edge => lastEdges.get(edge.key) === -edge.direction)
         : [...placement.occupancy.keys()].some(key => lastPoints.has(key));
       const selected = selectBaseTilingMoves(frontier, random, {
-        restrictToPoint: !requireEdgeSharing, isAdjacent
+        restrictToPoint: !requireEdgeSharing, isAdjacent,
+        placementKey: (placementFilter || latticePointFilter) && marking?.constructor===NoA2Marking
+          ? p => JSON.stringify([p.tile,[...p.occupancy].map(([key,e])=>[key,e.weight]).sort()])
+          : undefined
       });
       let moves = selected.moves;
       const first = moves[0];
@@ -1846,7 +1920,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     // The corners are six neighboring kite-grid hexagon centers.
     hexagon:axial([[2,2],[-2,4],[-4,2],[-2,-2],[2,-4],[4,-2]])};
   const colors={hat:'#f5d79a',turtle:'#b6d4ef',trefoil:'#e8ae60',hexagon:'#9ec8af'};
-  const orientations=Object.fromEntries(Object.keys(colors).map(t=>[t,tileOrientations(t,outlines[t])]));
+  const orientations=Object.fromEntries(Object.keys(colors).map(t=>[t,tileOrientations(t,outlines[t],{anchored:true})]));
   for(const tile of Object.keys(colors)){
     const name=tile;
     const b=mk('button',{type:'button',title:'Add '+name});

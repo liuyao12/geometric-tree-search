@@ -64,7 +64,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=seed-switch-lines-13'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=internal-symmetry-1'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -110,6 +110,7 @@
         <p>
         <em>Example.</em> The regular tetrahedron. The vertices are \([1,0,0]\), \([0,1,0]\), \([0,0,1]\), and \([1,1,1]\), where the solid angle is irrational, thus the regular tetrahedron does not tile space. However, together with the regular octahedron (with vertices at \(\pm {\bf e}_i\), \(i=1,2,3\)), they do tile space, in a unique way.</p>
         <p>Naturally, if the tile \(t_i\) itself has inherent symmetry, in the sense that \(t_i({\bf x}) = t_i(g^{-1}{\bf x})\), we should "quotient it out" from \(G\) when searching for \(K_i\).</p>
+        <p>The base search counts each placement once before checking for forced moves or drawing a random move. For the same tile, two choices of orientation and anchor give one placement if they produce the same point values and active markings everywhere. For example, an unmarked regular hexagon has one orientation up to translation. A marking can distinguish rotations that preserve its outline.</p>
         <p>
         <em>Example.</em> The tetrahedron with vertices at \([0,0,0]\), \([1,0,0]\), \([1,1,0]\), and \([1,1,1]\) does tile space, with six copies filling a unit cube. The four vertex values are \(\frac{1}{48},\frac{3}{48},\frac{3}{48}\) and \(\frac{1}{48}\), respectively.</p>
         <p>
@@ -162,7 +163,7 @@
   <script type="module">
     import { CombinedTurtleMarking } from './assets/d4-turtle-marking.js';
     import { CorrelatedD4TurtleMarking } from './assets/d4-turtle-predictive.js?v=correlated-1';
-    import { A2_TILE_LOOPS, FixedA2Marking, NoA2Marking, a2Transform, makeHexBoundary, solveA2Tiling, tileOrientations } from './assets/a2-tiling-engine.js?v=point-base-adjacency';
+    import { A2_TILE_LOOPS, FixedA2Marking, NoA2Marking, a2Transform, makeHexBoundary, solveA2Tiling, tileOrientations } from './assets/a2-tiling-engine.js?v=internal-symmetry-1';
     import {createCoronaLearner as createConnectionLearner, TILE_SETS, parity} from './assets/tile-corona-learning.js?v=20260921-online-marking';
     import {clearCachedMarkings,takeRequestedMarking,rememberMarking,markingDomain,markingName} from './assets/marking-library.js?v=visit-markings';
     import {reduceMarking,activeMarkingSupport,CompactA2Marking} from './assets/marking-reduction.js?v=20260921-component-stars';
