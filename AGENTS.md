@@ -13,6 +13,13 @@ complete legal placement domains wherever the placement contributes a positive
 point value. Markings remove incompatible incidences. The search rule is the same
 with and without markings.
 
+Quotient out each tile's internal symmetries before building placement
+domains. Transformations that give the same translated point values and
+the same active markings of the same tile count as one move, even when
+different vertices were chosen as the anchor. Keep distinct translations,
+tile types, and markings separate. Apply this rule before forced moves,
+random draws, and sibling enumeration.
+
 At each node, detect dead points globally, then exhaust forced moves globally.
 Pool distinct moves adjacent to the frontier points with the earliest
 chronological introduction step. Within that age group, prefer moves adjacent
