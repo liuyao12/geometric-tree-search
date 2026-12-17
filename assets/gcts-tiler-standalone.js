@@ -1474,7 +1474,7 @@ async function selectA2MarkingCandidates({candidates,solveOptions,validationSeed
   return{marking:selected?.marking??candidates[0],selected,candidates,validation,seeds};
 }
 
-return {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking,SparseA2Marking,OnlineA2Marking,polygonBoundaryEdges};
+return {a2Key,a2Transform,A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking,SparseA2Marking,OnlineA2Marking,polygonBoundaryEdges};
 })();
 // ---------- Embedded hat-rank3-marking.js ----------
 const H = (() => {
@@ -1866,6 +1866,102 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
 }
 
   const {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking}=E;
+  const {a2Key,a2Transform}=E;
+// Hat fc0303fc. The drawing follows whole steps. Only endpoints on the
+// polygon boundary participate in matching, separately for the two faces.
+
+const lines = [
+  [0,0, 1,1,[0,1,1]],
+  [1,1,-1,2,[1,1]],
+  [4,1,-2,1,[0,0]],
+  [0,6,-1,-1,[0]]
+];
+const templates = new Map();
+
+function hatStripeData(symmetry,translation) {
+  const {permutation:p,sign} = symmetry;
+  const key = sign+':'+p.join();
+  let template = templates.get(key);
+  if (!template) {
+    const flip = Number(p[0]>p[1]) ^ Number(p[0]>p[2]) ^ Number(p[1]>p[2]);
+    const segments = [[],[]], boundary = new Map();
+    for (const [x,y,dx,dy,faces] of lines) {
+      const points = Array.from({length:faces.length+1}, (_,j) => {
+        const a=x+j*dx, b=y+j*dy;
+        return a2Transform([a,b,-a-b],symmetry);
+      });
+      faces.forEach((f,j) => {
+        const face = f^flip;
+        segments[face].push([points[j],points[j+1]]);
+        for (const i of [j,j+1]) {
+          // (2,2) is the sole interior junction in the original frame.
+          if (x+i*dx===2 && y+i*dy===2) continue;
+          const point=points[i], k=a2Key(point);
+          if (!boundary.has(k)) boundary.set(k,{point,m:0});
+          const slot=boundary.get(k);
+          if (!face) slot.m++;
+        }
+      });
+    }
+    template = {segments,boundary:[...boundary.values()]};
+    templates.set(key,template);
+  }
+  const shift = q => a2Add(q,translation);
+  return {
+    segments:template.segments.map(side=>side.map(edge=>edge.map(shift))),
+    boundary:new Map(template.boundary.map(({point,m})=>[a2Key(shift(point)),m]))
+  };
+}
+
+class HatStripeMarking extends NoA2Marking {
+  // Additive counts cannot use the equality cache. Filter each complete
+  // point domain before testing for dead points and forced moves.
+  lateFilter=true;
+  cache=new WeakMap();
+  totals=new Map();
+  prunes=0;
+  contributions(p) {
+    if(p.tile!=='hat') throw Error('The stripe rule requires Hats only');
+    if(!this.cache.has(p)) {
+      const points=hatStripeData(p.orientation.symmetry,p.translation).boundary;
+      // The second number is the ordinary geometric weight, not a marking.
+      const values=[];
+      for(const {point,weight} of p.orientation.occupancy.values()){
+        const k=a2Key(a2Add(point,p.translation));
+        if(points.has(k)) values.push([k,points.get(k),weight]);
+      }
+      this.cache.set(p,values);
+    }
+    return this.cache.get(p);
+  }
+  compatible(p,context,count=true) {
+    for(const [k,m,w] of this.contributions(p)) {
+      const [sum,weight]=this.totals.get(k)??[0,0];
+      const front=sum+m, arms=(weight+w)/3;
+      // A quarter turn carries one arm. At closure the chosen face must
+      // have exactly two. Until then enough open quadrants must remain.
+      if (arms===4 ? front!==2 : front>2 || front+4-arms<2) {
+        if(count)this.prunes++;
+        return false;
+      }
+    }
+    return true;
+  }
+  change(p,sign) {
+    for(const [k,m,w] of this.contributions(p)) {
+      const [sum,weight]=this.totals.get(k)??[0,0];
+      const u=sum+sign*m,v=weight+sign*w;
+      if(u<0||u>2||v/3-u>2||v/3-u<0)throw Error('Invalid arm count at '+k);
+      if(!v)this.totals.delete(k);
+      else this.totals.set(k,[u,v]);
+    }
+  }
+  reset(ps=[]){this.totals.clear();for(const p of ps)this.push(p)}
+  push(p){this.change(p,1)}
+  pop(p){this.change(p,-1)}
+  stats(){return {...super.stats(),supportSites:this.totals.size,prunes:this.prunes}}
+}
+
   // GCTS learns online from an initially empty marking; no frozen model is loaded.
   const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
   function label(text,el){const l=mk('label');Object.assign(l.style,{display:'inline-flex',alignItems:'center',gap:'5px',font:'13px system-ui'});l.append(document.createTextNode(text),el);return l;}
@@ -1879,11 +1975,20 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   remove.setAttribute('aria-label','Delete selected tile');
   const palette=line();
   const seedButtons=[];
-  const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['parity','Rank 3'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
+  const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['stripes','Rank 1 · Hat stripes'],['parity','Rank 3'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
   const overlay=rule.cloneNode(true);
   overlay.querySelector('[value=none]').remove();
   overlay.value='parity';
   overlay.setAttribute('aria-label','Displayed marking');
+  const face=mk('select');
+  face.setAttribute('aria-label','Stripe face');
+  face.append(mk('option',{value:'0',textContent:'Front'}),mk('option',{value:'1',textContent:'Back, flipped'}));
+  face.style.width='100%';
+  const ruleInfo=mk('div',{textContent:'Boundary only · two arms per face'});
+  Object.assign(ruleInfo.style,{fontSize:'12px',color:'#32554e'});
+  const stripeView=()=>marks.checked && overlay.value==='stripes';
+  const direction=()=>stripeView() && face.value==='1' ? -1 : 1;
+  const stripesOnly=()=>allowedTiles().length===1 && hats.checked && manualPatch.every(p=>p.tile==='hat');
   const start=mk('button',{textContent:'Start tiling'}),reset=mk('button',{textContent:'Reset'}),fit=mk('button',{textContent:'Fit'});
   const marks=mk('input',{type:'checkbox',checked:false}),grid=mk('input',{type:'checkbox',checked:true});
   rule.querySelector('option[value="gcts"]').title='Learn only independently certified forbidden pairs; open dots show forbidden placement anchors';
@@ -1903,14 +2008,14 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   seedControls.addEventListener('toggle',()=>{hint.style.display=!running&&seedControls.open?'block':'none';});
   // Explicit widths prevent inherited notebook button and label styles from wrapping into columns.
   for(const el of [start,reset,fit])Object.assign(el.style,{width:'100%',boxSizing:'border-box',margin:'0'});
-  ui.append(seedControls,group('Tile with',tileChoices),group('Search marking',rule),label('Show markings',marks),overlay,start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
+  ui.append(seedControls,group('Tile with',tileChoices),group('Search marking',rule),label('Show markings',marks),overlay,face,ruleInfo,start,reset,fit,label('Grid',grid),label('Speed',speed),notice);
   for(const el of ui.children){el.style.flex='0 0 auto';el.style.maxWidth='100%';el.style.boxSizing='border-box';}
   rule.setAttribute('aria-label','Marking');
   let continuedPatch=false,nextCoronaPause=3;
   let countedPatch,completedCoronas=0;
   let W=1,HH=1,scale=24,cx=0,cy=0,dpr=1,patch=[],ghost=null,marking=null,job=null,running=false,finished=false,nodes=0,backtracks=0,message='',autoFit=true, manualPatch=[], selected=-1, editing=true;
   const project=([x,y,z])=>[(z-x)/Math.sqrt(2),(2*y-x-z)/Math.sqrt(6)];
-  const screen=p=>{const [x,y]=project(p);return [W/2+(x-cx)*scale,HH/2+(y-cy)*scale];};
+  const screen=p=>{const [x,y]=project(p);return [W/2+direction()*(x-cx)*scale,HH/2+(y-cy)*scale];};
   const loop=p=>p.loop||p.orientation.loop.map(v=>a2Add(v,p.translation));
   const parity=p=>((p[0]>p[1])+(p[0]>p[2])+(p[1]>p[2]))%2?-1:1;
   // The six-kite trefoil is K6-074 in the companion catalogue.
@@ -1937,8 +2042,17 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   }
   function seed(tile=allowedTiles()[0]??'turtle',translation=[0,0,0]){return {tile,orientation:orientations[tile][0],translation,generation:0,automatic:false};}
   function snap(x,y){const q=-x/Math.sqrt(2)-y/Math.sqrt(6),r=2*y/Math.sqrt(6),z=-q-r;const f=[q,r,z],a=f.map(Math.round);let k=0;for(let i=1;i<3;i++)if(Math.abs(a[i]-f[i])>Math.abs(a[k]-f[k]))k=i;a[k]-=a.reduce((u,v)=>u+v,0);return a;}
-  function world(x,y){return [cx+(x-W/2)/scale,cy+(y-HH/2)/scale];}
-  function validateSeed(checkMarks=true){const sums=new Map(),ms=new Map();for(const p of manualPatch){for(const v of p.orientation.occupancy.values()){const k=a2Add(v.point,p.translation).join(',');const n=(sums.get(k)||0)+v.weight;if(n>12)return 'Seed tiles overlap';sums.set(k,n);}if(checkMarks&&marking?.entries){for(const [k,v] of marking.entries(p)){if(ms.has(k)&&ms.get(k)!==v)return 'Seed markings disagree';ms.set(k,v);}}}return '';}
+  function world(x,y){return [cx+direction()*(x-W/2)/scale,cy+(y-HH/2)/scale];}
+  function validateSeed(checkMarks=true){
+    if(checkMarks && rule.value==='stripes'){
+      if(!stripesOnly())return 'Hat stripes need Hats only. Select Hats, clear Turtles and reset the seed.';
+      const test=new HatStripeMarking();
+      for(const p of manualPatch){
+        if(!test.compatible(p))return 'Third stripe arm at a boundary point';
+        test.push(p);
+      }
+    }
+    const sums=new Map(),ms=new Map();for(const p of manualPatch){for(const v of p.orientation.occupancy.values()){const k=a2Add(v.point,p.translation).join(',');const n=(sums.get(k)||0)+v.weight;if(n>12)return 'Seed tiles overlap';sums.set(k,n);}if(checkMarks&&marking?.entries){for(const [k,v] of marking.entries(p)){if(ms.has(k)&&ms.get(k)!==v)return 'Seed markings disagree';ms.set(k,v);}}}return '';}
   function refreshEdit(){overlayCache=null;patch=manualPatch.slice();ghost=null;options();marking=makeMarking();message=validateSeed();draw();button();}
   function transformTile(flipIt,pivot=null){if(!editSelected())return;const p=manualPatch[selected],s=p.orientation.symmetry;const perm=flipIt?[s.permutation[2],s.permutation[1],s.permutation[0]]:[s.permutation[1],s.permutation[2],s.permutation[0]],sign=flipIt?s.sign:-s.sign;const o=orientations[p.tile].find(o=>o.symmetry.sign===sign&&o.symmetry.permutation.every((v,i)=>v===perm[i]));if(o){let translation=p.translation;if(pivot&&!flipIt){const [px,py]=world(...pivot),[tx,ty]=project(p.translation);const dx=tx-px,dy=ty-py;// determine actual 60° direction from the lattice rotation
       const v=[1,-1,0],w=[-v[1],-v[2],-v[0]],u2=project(v),w2=project(w),cos=(u2[0]*w2[0]+u2[1]*w2[1])/2,sin=(u2[0]*w2[1]-u2[1]*w2[0])/2;
@@ -1983,6 +2097,9 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   function options(){
     overlay.querySelector('[value=gcts]').disabled=rule.value!=='gcts';
     overlay.disabled=!marks.checked;
+    face.hidden=!stripeView();
+    ruleInfo.hidden=rule.value!=='stripes';
+    face.onchange=()=>{hover=null;draw()};
   }
   let overlayCache;
   function parityMarking(){
@@ -2084,6 +2201,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     return new LineMarking(support);
   }
   function displayedMarking(){
+    if(overlay.value==='stripes')return null;
     if(overlay.value===rule.value)return marking;
     const kind=overlay.value;
     const domain=[...new Set([...allowedTiles(),...manualPatch.map(p=>p.tile)])].sort().join();
@@ -2104,7 +2222,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     ctx.strokeStyle=value>0?'#0039a6':'#c24100';
     ctx.beginPath();ctx.moveTo(...ends[0]);ctx.lineTo(...ends[1]);ctx.stroke();
   }
-  function makeMarking(){const tiles=activeTiles();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='parity')return parityMarking();return new FixedA2Marking(1,{rank:rule.value==='rank1'?1:3,tiles});}
+  function makeMarking(){if(rule.value==='stripes')return new HatStripeMarking();const tiles=activeTiles();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='parity')return parityMarking();return new FixedA2Marking(1,{rank:rule.value==='rank1'?1:3,tiles});}
   function patchView(){
     let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
     for(const p of patch)for(const v of loop(p)){
@@ -2139,10 +2257,15 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     const scalar=overlay.value==='rank1',certified=overlay.value==='gcts';
     const components=Array.from({length:scalar?1:3},()=>new Set());
     const anchors=[];
-    let weight=0;
+    let weight=0,front=0,arms=0;
     for(const p of patch){
       const local=point.map((v,i)=>v-p.translation[i]).join(',');
-      weight+=p.orientation.occupancy.get(local)?.weight??0;
+      const w=p.orientation.occupancy.get(local)?.weight??0;
+      weight+=w;
+      if(stripeView() && p.tile==='hat' && w && w<12){
+        const value=stripeData(p).boundary.get(key);
+        if(value!==undefined){front+=value;arms+=w/3;}
+      }
       if(!field)continue;
       if(certified){
         if(p!==(editing?manualPatch[selected]:patch.at(-1)))continue;
@@ -2162,6 +2285,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     let divisor=12;while(weight%divisor || 12%divisor)divisor--;
     const fraction=divisor===12?String(weight/12):(weight/divisor)+'/'+(12/divisor);
     const lines=['('+point.join(', ')+')   t = '+fraction];
+    if(stripeView())lines.push(arms?'Front +'+front+'   Back '+(front-arms):'No boundary marking');
     if(field){
       const values=components.map(values=>values.size?[...values].sort((a,b)=>a-b).map(v=>v>0?'+'+v:String(v)).join(' / '):'∗');
       lines.push('m = '+(certified?(anchors.join(', ')||'∗'):scalar?values[0]:'('+values.join(', ')+')'));
@@ -2172,10 +2296,26 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     tooltip.style.left=Math.max(4,Math.min(x+10,W-tooltip.offsetWidth-4))+'px';
     tooltip.style.top=Math.max(4,Math.min(y-tooltip.offsetHeight-9,HH-tooltip.offsetHeight-4))+'px';
   }
+  const stripeCache=new WeakMap();
+  function stripeData(p){
+    if(!stripeCache.has(p))stripeCache.set(p,hatStripeData(p.orientation.symmetry,p.translation));
+    return stripeCache.get(p);
+  }
   function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HH);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HH);
     if(grid.checked&&scale>4){const radius=Math.ceil((Math.hypot(W,HH)/2)/scale)+3;const q0=Math.round(-cx/Math.sqrt(2)-cy/Math.sqrt(6)),r0=Math.round(2*cy/Math.sqrt(6));ctx.strokeStyle='#e6e8eb';ctx.lineWidth=.65;ctx.beginPath();for(let q=q0-radius;q<=q0+radius;q++)for(let r=r0-radius;r<=r0+radius;r++){const p=[q,r,-q-r],a=screen(p);if(a[0]<-scale*2||a[0]>W+scale*2||a[1]<-scale*2||a[1]>HH+scale*2)continue;for(const v of [[1,-1,0],[1,0,-1],[0,1,-1]]){const b=screen(a2Add(p,v));ctx.moveTo(...a);ctx.lineTo(...b);}}ctx.stroke();}
     for(const [i,p] of patch.entries()){path(p);const reflected=parity(p.orientation.symmetry.permutation)<0;ctx.fillStyle=p.tile==='hat'?(reflected?'#f1b684':'#f5d79a'):p.tile==='turtle'?(reflected?'#86afdc':'#b6d4ef'):colors[p.tile];ctx.fill();ctx.strokeStyle=editing&&i===selected?'#175fba':'#344454';ctx.lineWidth=editing&&i===selected?2.5:1;ctx.stroke();}
-    if(marks.checked){
+    if(stripeView()){
+      ctx.save();
+      ctx.lineCap='round';
+      ctx.lineWidth=Math.max(1.35,Math.min(7,scale*.19));
+      ctx.strokeStyle=direction()===1?'#075f64':'#a23425';
+      for(const p of patch)if(p.tile==='hat'){
+        for(const [u,v] of stripeData(p).segments[Number(face.value)]){
+          ctx.beginPath();ctx.moveTo(...screen(u));ctx.lineTo(...screen(v));ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }else if(marks.checked){
       const field=displayedMarking();
       ctx.lineCap='butt';ctx.lineWidth=Math.max(1,Math.min(2.8,scale*.095));
       if(field.drawLines)field.drawLines(patch);
@@ -2363,7 +2503,18 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
     refreshEdit();
     if(wasRunning && allowedTiles().length)begin();
   };
-  rule.onchange=()=>{followRule();toEdit();};
+  rule.onchange=()=>{
+    if(rule.value==='stripes'){
+      marks.checked=true;face.value='0';
+      hats.checked=true;turtles.checked=false;
+      if(manualPatch.length===1 && manualPatch[0].tile==='turtle' && !manualPatch[0].automatic &&
+         manualPatch[0].translation.every(x=>x===0) && manualPatch[0].orientation===orientations.turtle[0]){
+        manualPatch=[seed('hat')];selected=0;
+      }
+    }
+    followRule();toEdit();
+    if(rule.value==='stripes'){fitPatch();draw();}
+  };
   marks.onchange=overlay.onchange=()=>{options();draw();};
   grid.onchange=draw;
   let drag=null;
@@ -2373,11 +2524,12 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
   canvas.addEventListener('pointerleave',()=>{hover=null;updateHover();});
   canvas.addEventListener('pointermove',e=>{if(!drag){
     hover=e.pointerType==='touch'?null:local(e);updateHover();return;
-  }const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(!drag.moved)return;if(drag.i>=0 && editSelected()){const delta=snap(dx/scale,dy/scale);manualPatch[drag.i]={...manualPatch[drag.i],translation:a2Add(drag.translation,delta)};refreshEdit();}else{cx=drag.cx-dx/scale;cy=drag.cy-dy/scale;draw();}});
+  }const [x,y]=local(e),dx=x-drag.x,dy=y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(!drag.moved)return;if(drag.i>=0 && editSelected()){const delta=snap(direction()*dx/scale,dy/scale);manualPatch[drag.i]={...manualPatch[drag.i],translation:a2Add(drag.translation,delta)};refreshEdit();}else{cx=drag.cx-direction()*dx/scale;cy=drag.cy-dy/scale;draw();}});
   canvas.addEventListener('pointerup',()=>{if(drag&&!drag.moved&&drag.i>=0&&!running)transformTile(false,[drag.x,drag.y]);drag=null;canvas.style.cursor='grab';});
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=null;canvas.style.cursor='grab';});
-  canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=x/old-x/scale;cy+=y/old-y/scale;draw();},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=direction()*(x/old-x/scale);cy+=y/old-y/scale;draw();},{passive:false});
   window.gctsArticleDemo={
+    usingStripes(){return rule.value==='stripes'||stripeView()},
     stage(name){
       turtles.checked=true;hats.checked=false;
       rule.value=({intro:'parity',tile:'parity',tiling:'none',marking:'rank1',markings:'parity',markedTiling:'parity',learning:'gcts'})[name];

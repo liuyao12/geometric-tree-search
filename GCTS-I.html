@@ -64,7 +64,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=internal-symmetry-1'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=hat-faces-1'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -79,7 +79,8 @@
 
                       </div>
                       <div class="toolbar-row toolbar-toggle-row">
-                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
+                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="stripes" hidden disabled>Rank 1 · Hat stripes</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
+                        <label hidden id="hat-stripe-face-label">Face <select id="hat-stripe-face" aria-label="Stripe face"><option value="0">Front</option><option value="1">Back, flipped</option></select></label>
                         <label style="display:none" class="toolbar-toggle mark-extension-control is-disabled" id="turtle-mark-extension-control"><span id="turtle-mark-extension-label">extent</span> <input type="number" id="turtle-mark-extension" min="0" max="9" step="1" value="1" inputmode="numeric" aria-label="Marking extent in lattice steps" disabled>
         </label>
                       </div>
@@ -111,6 +112,7 @@
         <em>Example.</em> The regular tetrahedron. The vertices are \([1,0,0]\), \([0,1,0]\), \([0,0,1]\), and \([1,1,1]\), where the solid angle is irrational, thus the regular tetrahedron does not tile space. However, together with the regular octahedron (with vertices at \(\pm {\bf e}_i\), \(i=1,2,3\)), they do tile space, in a unique way.</p>
         <p>Naturally, if the tile \(t_i\) itself has inherent symmetry, in the sense that \(t_i({\bf x}) = t_i(g^{-1}{\bf x})\), we should "quotient it out" from \(G\) when searching for \(K_i\).</p>
         <p>The base search counts each placement once before checking for forced moves or drawing a random move. For the same tile, two choices of orientation and anchor give one placement if they produce the same point values and active markings everywhere. For example, an unmarked regular hexagon has one orientation up to translation. A marking can distinguish rotations that preserve its outline.</p>
+        <p><a href="./GCTS-I.html?tiles=hat&amp;marking=stripes">Try the two-sided Hat stripes.</a> This rank-one rule adds boundary values at extent \(0\). Each marked point closes with four arms. Count the front arms to get \(+2\), or count the back arms with negative sign to get \(-2\). The geometry fixes the total, so one count suffices. This is an additive alternative to the equality rule below. <a href="./gcts-hat-descent.html">See how the loops reveal parent Hats.</a></p>
         <p><a href="./gcts-kagome-markings.html">Explore stripe patterns around a single center tile.</a> The search places unmarked Hats or Turtles around one tile of another kind. The viewer adds the markings afterward. Compare the two faces, reveal the tile boundaries, or inspect the pattern one ring at a time.</p>
         <p>
         <em>Example.</em> The tetrahedron with vertices at \([0,0,0]\), \([1,0,0]\), \([1,1,0]\), and \([1,1,1]\) does tile space, with six copies filling a unit cube. The four vertex values are \(\frac{1}{48},\frac{3}{48},\frac{3}{48}\) and \(\frac{1}{48}\), respectively.</p>
@@ -162,6 +164,7 @@
   </main>
 
   <script type="module">
+    import {HatStripeMarking,hatStripeData} from './assets/hat-face-stripes.js?v=1';
     import { CombinedTurtleMarking } from './assets/d4-turtle-marking.js';
     import { CorrelatedD4TurtleMarking } from './assets/d4-turtle-predictive.js?v=correlated-1';
     import { A2_TILE_LOOPS, FixedA2Marking, NoA2Marking, a2Transform, makeHexBoundary, solveA2Tiling, tileOrientations } from './assets/a2-tiling-engine.js?v=internal-symmetry-1';
@@ -203,6 +206,11 @@
       let learningTileSet = 'turtle', learningLattice = 'A2';
       let displayMarking = null;
       const markingEnabled = () => markingSource !== 'none';
+      const stripeSide = document.getElementById('hat-stripe-face');
+      const faceStripes = () => markingSource === 'stripes';
+      const backView = () => faceStripes() && stripeSide.value === '1';
+      let stripeViewWidth = 0, stripeSearch = null;
+      stripeSide.onchange = () => { hoveredPoint = null; renderCache = null; draw(); };
       const usingFailureMarking = (source = markingSource) => source === 'failures';
       const supportsFailureMarking = (setId = selectedTileSet) => ['hat', 'mixed'].includes(setId) && !usingSublattice();
       const supportsHatRank3 = (setId = selectedTileSet) => setId === 'mixed' || (setId === 'hat' && !usingSublattice());
@@ -1453,11 +1461,12 @@
       }
 
       function worldToScreen(x, y) {
-        return { x: offset.x + x * scale, y: offset.y + y * scale };
+        const sx = offset.x + x * scale;
+        return { x: backView() ? stripeViewWidth - sx : sx, y: offset.y + y * scale };
       }
 
       function screenToWorld(x, y) {
-        return { x: (x - offset.x) / scale, y: (y - offset.y) / scale };
+        return { x: ((backView() ? stripeViewWidth - x : x) - offset.x) / scale, y: (y - offset.y) / scale };
       }
 
       function drawLine(a, b, style = '#d9e6df', width = 1) {
@@ -1591,8 +1600,19 @@
         ctx.restore();
       }
 
+      function stripeData(placement) {
+        return placement.faceData ??= hatStripeData(placement.orientation,placement.translation);
+      }
       function drawMarkings(placement) {
-        if (displaysSignedSegments(placement)) {
+        if (faceStripes()) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (const segment of stripeData(placement).segments[Number(stripeSide.value)]) {
+            const [a,b] = segment.map(projectA2).map(q=>worldToScreen(q.x,q.y));
+            drawLine(a,b,backView()?'#a23425':'#075f64',Math.max(1.4,4.4*scale));
+          }
+          ctx.restore();
+        } else if (displaysSignedSegments(placement)) {
           drawPointSegments(displayedMarkingEntries(placement), true);
         } else if (markingSource === 'learned') {
           const turtle = turtleOverlay(placement);
@@ -1629,7 +1649,7 @@
       }
 
       function drawExteriorMarkingPoints(placement) {
-        if (!markingEnabled() || displaysSignedSegments(placement)) return;
+        if (!markingEnabled() || faceStripes() || displaysSignedSegments(placement)) return;
         const occupancyKeys = new Set(placement.occupancy.map(item => key3(item.point)));
         const exterior = new Map();
         placement.markings.forEach(entry => {
@@ -1740,6 +1760,16 @@
       function hoverLinesForPoint(pointEntry) {
         const lines = [`t=${formatTValue(pointEntry.value)} at (${pointEntry.point.join(',')})`];
         if (showMarkings) {
+          if (faceStripes()) {
+            let f=0,marked=false;
+            for (const p of visiblePlacements()) {
+              const counts = stripeData(p).boundary.get(key3(pointEntry.point));
+              if (counts!==undefined) { f+=counts; marked=true; }
+            }
+            if (marked) lines.push('Front +'+f+'   Back '+(f-pointEntry.value/3));
+            else lines.push('No boundary marking');
+            return lines;
+          }
           const mark = markStateAt(pointEntry.point);
           if ((markingSource === 'standard' && markingRank === 1) || scalarTurtlePreview()) {
             lines.push(`m=${mark.vector.some(value => value !== null && value !== 0) ? 1 : 0}`);
@@ -1835,6 +1865,7 @@
 
       function draw() {
         const rect = canvas.getBoundingClientRect();
+        stripeViewWidth = rect.width;
         const ratio = window.devicePixelRatio || 1;
         const visible = visiblePlacements();
         const keys = visible.map(placement => `${placement.sharedSpec?.tile||'turtle'}:${placement.orientation.orientationIndex}|${key3(placement.translation)}`);
@@ -2158,6 +2189,7 @@
       let fixedDisplayCache = null;
       const previewEntriesCache = new WeakMap();
       function createPanelFixedMarking() {
+        if (faceStripes()) return stripeSearch = new HatStripeMarking();
         if (markingSource === 'rank3-d4') {
           const combined = new CombinedTurtleMarking(new FixedA2Marking(markingExtension, {pointFilter: usingSublattice() ? isTurtleSublatticeVector : null, rank:3, tiles:['turtle']}));
           combined.d4 = new CorrelatedD4TurtleMarking();
@@ -2362,7 +2394,7 @@
       canvas.addEventListener('pointermove', event => {
         if (dragging) {
           const next = pointerPosition(event);
-          offset.x += next.x - last.x;
+          offset.x += (backView() ? -1 : 1) * (next.x - last.x);
           offset.y += next.y - last.y;
           last = next;
           hoverPointer = next;
@@ -2390,7 +2422,7 @@
         const factor = Math.exp(-event.deltaY * 0.001);
         scale = clamp(scale * factor, minViewScale, maxViewScale);
         const after = worldToScreen(before.x, before.y);
-        offset.x += point.x - after.x;
+        offset.x += (backView() ? -1 : 1) * (point.x - after.x);
         offset.y += point.y - after.y;
         draw();
       }, { passive: false });
@@ -2436,6 +2468,7 @@
         if (!playbackPlacements) playbackPlacements = tilingOrder.slice(0, Math.max(1, shownTiles));
         trialGhost = null;
         if (markingSource === 'learned') statusText = 'branching with provisional learned marking';
+        else if (faceStripes()) statusText = 'matching both stripe faces';
         else statusText = useMarking ? `branching with rank-${markingRank} marking constraints` : 'branching without marking constraints';
         if (usingSublattice()) statusText += ' on the turtle sublattice';
         updateMarkingButton();
@@ -2610,6 +2643,9 @@
         draw();
       });
       function updatePanelControls() {
+        const stripeOption = markingSourcePicker.querySelector('[value="stripes"]');
+        stripeOption.hidden = stripeOption.disabled = selectedTileSet !== 'hat' || usingSublattice();
+        document.getElementById('hat-stripe-face-label').hidden = !faceStripes();
         markingSourcePicker.querySelector('[value="rank3"]').disabled = selectedTileSet !== 'turtle' && !supportsHatRank3();
         markingSourcePicker.querySelector('[value="rank3"]').textContent = selectedTileSet === 'turtle' ? 'rank 3 · constant' : 'rank 3 · alternating';
         const correlated = markingSourcePicker.querySelector('[value="rank3-d4"]');
@@ -2622,7 +2658,7 @@
         const saved=[...markingLibrary.values()].filter(model=>markingDomain(model)===markingContext()).sort((a,b)=>b.marking.createdAt.localeCompare(a.marking.createdAt));
         for(const model of saved){const option=document.createElement('option');option.value=`learned:${model.marking.id}`;option.textContent=markingName(model);option.dataset.learnedMarking=model.marking.id;markingSourcePicker.append(option);}
         syncMarkingSelection();
-        sublatticeToggle.disabled = false;
+        sublatticeToggle.disabled = faceStripes();
         updateMarkingButton();
       }
       function configurePanel(setId, source, {
@@ -2638,6 +2674,11 @@
           else extent = Math.min(extent, failureExtent(setId));
         }
         if (source === 'rank3-d4') { markingRank = 3; if (setId !== 'turtle') source = 'standard'; else extent = 1; }
+        if (source==='stripes') {
+          if (setId!=='hat' || usingSublattice()) source='none';
+          else { markingRank=1; extent=0; stripeSide.value='0'; }
+        }
+        stripeSearch=null;
         if(source==='hat-provisional'){source='standard';markingRank=3;}
         if (source === 'alternating') {
           markingRank = 3;
@@ -2767,6 +2808,7 @@
         setId:selectedTileSet, source:markingSource, lattice:tilingLattice(), rank:markingRank, extent:markingExtension,
         usesMarking:markingEnabled(), placements:visiblePlacements().filter(p=>p.sharedSpec).map(p=>p.sharedSpec),
         model:displayMarking, candidate:usingFailureMarking()?'failure-rank3':usingHatRank3()?(selectedTileSet==='mixed'?MIXED_RANK3_ID:HAT_RANK3_ID):null,
+        stripeFace:faceStripes()?Number(stripeSide.value):null, stripePrunes:stripeSearch?.prunes??0,
         stripeComponent:'all', showAssignedZeros:false,
         extensionPattern:sharedAlternatingField()?(markingExtension===0?'alternating-core':'alternating'):
           hasHatStripes()?hatPattern:markingSource==='standard'&&markingRank===3?'constant':null
@@ -2792,7 +2834,7 @@
       function syncWidgetStage() {
         if (document.getElementById('widget-panel-page').hidden) return;
         const widget = articleWidget.contentWindow?.gctsArticleDemo;
-        if (!widget) return;
+        if (!widget || widget.usingStripes?.()) return;
         const trigger = window.innerHeight * 0.5;
         let stage = 'intro';
         for (const section of document.querySelectorAll('[data-demo-stage], #anchor-learning')) {
@@ -2806,7 +2848,7 @@
         if(!document.getElementById('widget-panel-page').hidden){syncWidgetStage();return;}
         if(!document.getElementById('j-panel-page').hidden)return;
         // Keep a manually selected mixed or rank-three rule while the reader scrolls.
-        if (manualPanelMode && (markingSource === 'rank3-d4' || hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
+        if (manualPanelMode && (faceStripes() || markingSource === 'rank3-d4' || hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
         const heading = document.getElementById('anchor-learning');
         const anchor = heading.getBoundingClientRect().top <= window.innerHeight * .65
           ? 'learning' : demoStageForScroll();
@@ -2857,7 +2899,11 @@
       if (params.has('tiles') || params.has('marking')) panelView('tiling');
       if(params.get('rule')==='j'||params.get('view')==='j'){if(params.get('demo')==='rotation')document.getElementById('j-search-frame').src='GCTS-J-rotation.html?embedded=1&v=20261102-j-rotation';panelView('j');window.requestAnimationFrame(()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});window.addEventListener('load',()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});}
       else
-      if (supportsFailureMarking(params.get('tiles')) && [null, 'failures', 'chords', 'two-chords', 'economical'].includes(params.get('marking'))) {
+      if(params.get('marking')==='stripes'){
+        sublatticeToggle.checked=false;
+        configurePanel('hat','stripes');
+        if(params.get('face')==='back'){stripeSide.value='1';stripeSide.onchange();}
+      } else if (supportsFailureMarking(params.get('tiles')) && [null, 'failures', 'chords', 'two-chords', 'economical'].includes(params.get('marking'))) {
         configurePanel(params.get('tiles'), 'failures', {extent: params.has('extend') ? normalizeHatRank3Extent(params.get('extend')) : undefined});
       } else if(['hat-provisional','hat-rank3'].includes(params.get('marking'))||(params.get('marking')==='rank3'&&params.get('tiles')==='hat')){
         markingRank=3;
