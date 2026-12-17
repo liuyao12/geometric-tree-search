@@ -72,7 +72,7 @@ button,select{font-size:14px;padding:8px 10px}
 <main>
 <header><div><a href="https://liuyao12.github.io/geometric-tree-search/GCTS-I.html">← Geometrically Constrained Tree Search</a>
 <h1>Kagome stripe patterns</h1>
-<p>GCTS placed the unmarked shapes. Compare the stripe patterns on the same tiles.</p></div>
+<p>GCTS placed the unmarked shapes. <a id="editHat" href="./gcts-hat-editor.html" style="color:#104fb5;text-decoration:underline">Edit Hat stripes by half-step →</a></p></div>
 <div id="hatControl"><label>Hat markings<select id="hatChoice">
 <option value="upper">Upper diagonal</option>
 <option value="lower">Lower diagonal</option>
@@ -146,6 +146,7 @@ function redraw(){
  }
  const stripes=style==='plain'?'':layer(''),triangles=style==='plain'?'':layer('triangle');
  const showHat=current.counts.hat&&style!=='plain';
+ $('#editHat').href='./gcts-hat-editor.html?hat='+hatChoice.value+(current.counts.hat?'&patch='+current.mask+(record.rings?'&rings='+rings.value:''):'');
  $('#hatControl').hidden=!current.counts.hat;
  hatChoice.disabled=style==='plain';
  const label=picker.selectedOptions[0].text+' · '+total(current)+' tiles · '+(mode==='back'?'Back (flipped)':title(mode))+' · '+title(style)+(showHat?' · '+hatChoice.selectedOptions[0].text:'');
