@@ -60,6 +60,11 @@ figure{margin:0;display:flex;flex-direction:column;min-width:0}
 figure+figure{border-left:1px solid #dee5e4}
 figcaption{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0;font-weight:650}
 figcaption span{color:var(--dim);font-size:13px;font-weight:400}
+#pairKey{display:flex;gap:16px}
+#pairKey div{display:flex;align-items:center;gap:6px}
+#pairKey i{width:24px;height:4px;border-radius:4px;background:var(--blue)}
+#pairKey div+div i{background:#80baff}
+#pairKey #overlapKey i{height:10px;background:var(--blue);border-block:3px solid #80baff}
 .save{font-size:12px;padding:5px 9px}
 .canvas{flex:1;position:relative;min-height:280px}
 .canvas svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
@@ -123,12 +128,14 @@ figcaption{font-size:13px;padding:7px 7px 0}figcaption span{display:none}
 <div class="bar">
 <div class="patch"><select id="patch" aria-label="Tiling"></select><select id="rings" aria-label="Complete rings"></select></div>
 <div class="views"><div class="group" role="group" aria-label="Preview">
-<button data-view="both">Both</button><button data-view="front">Front</button><button data-view="back">Back</button>
+<button data-view="both">Both</button><button data-view="front">Front</button><button data-view="back">Back</button><button data-view="split">Split</button>
 </div></div>
 <button id="showTiles" aria-pressed="false">Tile outlines</button>
 </div>
 <div class="preview">
-<figure id="front"><figcaption>Front <button class="save" data-side="front">Save SVG</button></figcaption>
+<figure id="front"><figcaption><div id="frontLabel">Front</div>
+<div id="pairKey" hidden><div><i></i>Front</div><div><i></i>Back</div><div id="overlapKey" hidden><i></i>Overlap</div></div>
+<button class="save" data-side="front">Save SVG</button></figcaption>
 <div class="canvas"><svg role="img" xmlns="http://www.w3.org/2000/svg" tabindex="0"></svg></div></figure>
 <figure id="back"><figcaption><div>Back <span>flipped</span></div><button class="save" data-side="back">Save SVG</button></figcaption>
 <div class="canvas"><svg role="img" xmlns="http://www.w3.org/2000/svg" tabindex="0"></svg></div></figure>
@@ -156,7 +163,7 @@ const stored=start.get('draw');
 if(/^[0-9a-f]{8}$/i.test(stored))bits=[parseInt(stored.slice(0,4),16),parseInt(stored.slice(4),16)];
 const code=()=>bits.map(m=>m.toString(16).padStart(4,'0')).join('');
 const undo=[],redo=[];
-let record,shown,box,view,layout=['front','back'].includes(start.get('view'))?start.get('view'):'both';
+let record,shown,box,view,layout=['front','back','split'].includes(start.get('view'))?start.get('view'):'both';
 let outlines=start.get('tiles')==='1';
 const lines=['long stripe','lower diagonal','upper diagonal','short stripe'];
 function point(s,f){return s.a.map((x,i)=>x+(s.b[i]-x)*f).join(' ')}
@@ -218,7 +225,13 @@ $('#copy').onclick=async()=>{
  }catch{window.prompt('Copy this design link',url)}
 };
 function paint(){
- // Two paths per preview are shared by every oriented copy of the Hat.
+ // Shared paths update every oriented copy, including the overlap rim.
+ const shared=bits[0]&bits[1];
+ $('#overlapKey').hidden=!shared;
+ if(layout==='both'){
+   const overlaps=DATA.steps.filter((s,j)=>shared&(1<<j));
+   $('#f-hatoverlap').setAttribute('d',overlaps.map(s=>s.path).join(''));
+ }
  for(const el of cells){
    const on=!!(bits[+el.dataset.face]&(1<<el.dataset.bit));
    el.setAttribute('aria-pressed',on);
@@ -263,19 +276,30 @@ function draw(){
    for(const [name,shape] of Object.entries(DATA.shapes)){
      for(const [side,d] of Object.entries(shape))if(d)defs+='<path id="'+prefix+name+side+'" fill-rule="evenodd" d="'+d+'"/>';
    }
-   let tiles='',stripes='',triangles='';
+   const overlay=!f&&layout==='both';
+   if(overlay)defs+='<path id="f-hatoverlap" fill-rule="nonzero"/>';
+   let tiles='',stripes='',triangles='',behind='',rims='';
    for(const {name,flip,trans,center} of pieces){
      const side=Boolean(f)!==flip?'B':'A';
      const use=(key,color)=>'<use href="#'+prefix+name+key+'" transform="'+trans+'" fill="'+color+'"/>';
      if(center||outlines)tiles+=use('body',colors[name]);
+     if(overlay){
+       // Look through the patch. Swap faces locally but keep the front coordinates.
+       const far=flip?'A':'B';
+       if(name==='hat')rims+=use('overlap','#80baff');
+       if(name==='hat'||DATA.shapes[name][far])behind+=use(far,'#80baff');
+       if(DATA.shapes[name]['triangle'+far])behind+=use('triangle'+far,'#80baff');
+     }
      if(name==='hat'||DATA.shapes[name][side])stripes+=use(side,'#104fb5');
      if(DATA.shapes[name]['triangle'+side])triangles+=use('triangle'+side,'#79412b');
    }
-   const label=picker.selectedOptions[0].text+' · '+patch.length+' tiles · '+(f?'Back (flipped)':'Front');
+   const label=picker.selectedOptions[0].text+' · '+patch.length+' tiles · '+(overlay?'Front with back in light blue':f?'Back (flipped)':'Front');
    svg.setAttribute('aria-label',label);
    svg.innerHTML='<title>'+label+'</title><defs>'+defs+'</defs><g class="patchGroup"'+
      (f?' transform="translate('+offset()+' 0) scale(-1 1)"':'')+'>'+
      '<g class="bodies" stroke="'+(outlines?'#334b5a':'none')+'" stroke-width=".052" stroke-linejoin="round">'+tiles+'</g>'+
+     (overlay?'<g class="rims" stroke="#80baff" stroke-width=".24" stroke-linejoin="round">'+rims+'</g>'+
+       '<g class="through">'+behind+'</g>':'')+
      '<g class="stripes">'+stripes+'</g><g class="triangles">'+triangles+'</g></g>';
  }
  $('.legend').innerHTML=Object.entries(counts).map(([name,n])=>'<span>'+
@@ -297,10 +321,13 @@ function choose(initial=false){
 }
 function display(next){
  layout=next;
- $('.preview').classList.toggle('single',layout!=='both');
- for(const id of ['front','back'])$('#'+id).hidden=layout!=='both'&&layout!==id;
+ $('.preview').classList.toggle('single',layout!=='split');
+ $('#front').hidden=layout==='back';
+ $('#back').hidden=layout!=='back'&&layout!=='split';
+ $('#frontLabel').hidden=layout==='both';
+ $('#pairKey').hidden=layout!=='both';
  for(const b of all('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===layout);
- remember();
+ if(record)draw();
 }
 picker.onchange=()=>choose();rings.onchange=()=>{shown=null;draw()};
 $('#showTiles').onclick=()=>{outlines=!outlines;draw()};
@@ -356,9 +383,9 @@ for(const b of all('[data-side]'))b.onclick=()=>{
  for(const path of copy.querySelectorAll('defs path'))if(!used.has('#'+path.id))path.remove();
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));
- a.download='hat-'+record.mask+'-'+code()+'-'+b.dataset.side+'.svg';
+ a.download='hat-'+record.mask+'-'+code()+'-'+(layout==='both'?'both':b.dataset.side)+'.svg';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
-choose(true);display(layout);
+display(layout);choose(true);
 </script>
 </body></html>
