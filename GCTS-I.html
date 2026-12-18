@@ -64,7 +64,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=hat-faces-1'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=hat-pairs-2'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -112,7 +112,8 @@
         <em>Example.</em> The regular tetrahedron. The vertices are \([1,0,0]\), \([0,1,0]\), \([0,0,1]\), and \([1,1,1]\), where the solid angle is irrational, thus the regular tetrahedron does not tile space. However, together with the regular octahedron (with vertices at \(\pm {\bf e}_i\), \(i=1,2,3\)), they do tile space, in a unique way.</p>
         <p>Naturally, if the tile \(t_i\) itself has inherent symmetry, in the sense that \(t_i({\bf x}) = t_i(g^{-1}{\bf x})\), we should "quotient it out" from \(G\) when searching for \(K_i\).</p>
         <p>The base search counts each placement once before checking for forced moves or drawing a random move. For the same tile, two choices of orientation and anchor give one placement if they produce the same point values and active markings everywhere. For example, an unmarked regular hexagon has one orientation up to translation. A marking can distinguish rotations that preserve its outline.</p>
-        <p><a href="./GCTS-I.html?tiles=hat&amp;marking=stripes">Try the two-sided Hat stripes.</a> This rank-one rule adds boundary values at extent \(0\). Each marked point closes with four arms. Count the front arms to get \(+2\), or count the back arms with negative sign to get \(-2\). The geometry fixes the total, so one count suffices. This is an additive alternative to the equality rule below. <a href="./gcts-hat-descent.html">See how the loops reveal parent Hats.</a></p>
+        <p><a href="./GCTS-I.html?tiles=hat&amp;marking=stripes">Try the two-sided Hat stripes.</a> At a marked boundary point, match the stripe ends on each face. On the front, \(+1+1=+2\) closes the pair immediately. On the back, \((-1)+(-1)=-2\) does the same. A third end on a paired face is forbidden, even if the other face is still open. Hover over a point to see which ends still need a match.</p>
+        <p>The search keeps a placement only if the Hats at each marked point fit into a local arrangement that completes both pairs. A blank corner cannot occupy a marked point. The rule has rank \(1\) and extent \(0\). Each quarter turn at a marked point contributes one arm, so the angle and the front count determine the back count. <a href="./gcts-hat-descent.html">See how the loops reveal parent Hats.</a></p>
         <p><a href="./gcts-kagome-markings.html">Explore stripe patterns around a single center tile.</a> The search places unmarked Hats or Turtles around one tile of another kind. The viewer adds the markings afterward. Compare the two faces, reveal the tile boundaries, or inspect the pattern one ring at a time.</p>
         <p>
         <em>Example.</em> The tetrahedron with vertices at \([0,0,0]\), \([1,0,0]\), \([1,1,0]\), and \([1,1,1]\) does tile space, with six copies filling a unit cube. The four vertex values are \(\frac{1}{48},\frac{3}{48},\frac{3}{48}\) and \(\frac{1}{48}\), respectively.</p>
@@ -164,7 +165,7 @@
   </main>
 
   <script type="module">
-    import {HatStripeMarking,hatStripeData} from './assets/hat-face-stripes.js?v=1';
+    import {HatStripeMarking,hatStripeData,stripePairLabels} from './assets/hat-face-stripes.js?v=hat-pairs-2';
     import { CombinedTurtleMarking } from './assets/d4-turtle-marking.js';
     import { CorrelatedD4TurtleMarking } from './assets/d4-turtle-predictive.js?v=correlated-1';
     import { A2_TILE_LOOPS, FixedA2Marking, NoA2Marking, a2Transform, makeHexBoundary, solveA2Tiling, tileOrientations } from './assets/a2-tiling-engine.js?v=internal-symmetry-1';
@@ -1766,7 +1767,7 @@
               const counts = stripeData(p).boundary.get(key3(pointEntry.point));
               if (counts!==undefined) { f+=counts; marked=true; }
             }
-            if (marked) lines.push('Front +'+f+'   Back '+(f-pointEntry.value/3));
+            if (marked) lines.push(...stripePairLabels(f,pointEntry.value/3-f));
             else lines.push('No boundary marking');
             return lines;
           }

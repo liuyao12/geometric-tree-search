@@ -1474,7 +1474,7 @@ async function selectA2MarkingCandidates({candidates,solveOptions,validationSeed
   return{marking:selected?.marking??candidates[0],selected,candidates,validation,seeds};
 }
 
-return {a2Key,a2Transform,A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking,SparseA2Marking,OnlineA2Marking,polygonBoundaryEdges};
+return {A2_TILE_LOOPS,tileOrientations,a2Key,a2Transform,a2Add,a2Sub,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking,SparseA2Marking,OnlineA2Marking,polygonBoundaryEdges};
 })();
 // ---------- Embedded hat-rank3-marking.js ----------
 const H = (() => {
@@ -1866,7 +1866,7 @@ function createCertifiedPairMarking(E,tiles,{proofNodes=150,maxTestsPerFailure=5
 }
 
   const {A2_TILE_LOOPS,tileOrientations,a2Add,makeHexBoundary,solveA2Tiling,NoA2Marking,FixedA2Marking}=E;
-  const {a2Key,a2Transform}=E;
+  const {a2Key,a2Transform,a2Sub}=E;
 // Hat fc0303fc. The drawing follows whole steps. Only endpoints on the
 // polygon boundary participate in matching, separately for the two faces.
 
@@ -1913,34 +1913,79 @@ function hatStripeData(symmetry,translation) {
   };
 }
 
+// Every marked Hat corner carries one arm per quarter turn. Each incident
+// pose gets one bit. A mask is supported if more Hats at this same point
+// can complete both face pairs without exceeding any geometric capacity.
+let stripeSupports;
+function hatBoundarySupports() {
+  if (stripeSupports) return stripeSupports;
+  const rows=[], local=new Map(), supported=new Set();
+  for (const o of tileOrientations('hat',A2_TILE_LOOPS.hat)) {
+    const boundary=hatStripeData(o.symmetry,[0,0,0]).boundary;
+    const entries=[];
+    for(const [key,{point,weight}] of o.occupancy) {
+      if(weight===12) continue;
+      const front=boundary.get(key)??0;
+      const bit=boundary.has(key)?1n<<BigInt(rows.length):0n;
+      entries.push({point,weight,front,bit});
+      if(!bit) continue;
+      const sites=Array.from(o.occupancy.values(),v=>[a2Key(a2Sub(v.point,point)),v.weight]);
+      rows.push({sites,weight,front,bit});
+    }
+    local.set(o.index,entries);
+  }
+  const used=new Map();
+  function visit(start,weight,front,mask) {
+    if(front>2 || weight/3-front>2) return;
+    if(weight===12) {
+      // Every subset can be encountered, in any insertion order.
+      for(let s=mask;s;s=(s-1n)&mask) supported.add(s);
+      return;
+    }
+    for(let i=start;i<rows.length;i++) {
+      const r=rows[i];
+      if(r.sites.some(([k,w])=>(used.get(k)??0)+w>12)) continue;
+      for(const [k,w] of r.sites) used.set(k,(used.get(k)??0)+w);
+      visit(i+1,weight+r.weight,front+r.front,mask|r.bit);
+      for(const [k,w] of r.sites) used.set(k,used.get(k)-w);
+    }
+  }
+  visit(0,0,0,0n);
+  return stripeSupports={local,supported};
+}
+
+function stripePairLabels(front,back) {
+  const label=(name,n,sign)=>name+'  '+(n?sign+n:'0')+'  ·  '+
+    (n===2?'paired':n===1?'needs '+sign+'1':n===0?'empty':'conflict');
+  return [label('Front',front,'+'),label('Back',back,'−')];
+}
+
 class HatStripeMarking extends NoA2Marking {
-  // Additive counts cannot use the equality cache. Filter each complete
-  // point domain before testing for dead points and forced moves.
   lateFilter=true;
   cache=new WeakMap();
   totals=new Map();
   prunes=0;
+  supports=hatBoundarySupports();
   contributions(p) {
     if(p.tile!=='hat') throw Error('The stripe rule requires Hats only');
     if(!this.cache.has(p)) {
-      const points=hatStripeData(p.orientation.symmetry,p.translation).boundary;
-      // The second number is the ordinary geometric weight, not a marking.
-      const values=[];
-      for(const {point,weight} of p.orientation.occupancy.values()){
-        const k=a2Key(a2Add(point,p.translation));
-        if(points.has(k)) values.push([k,points.get(k),weight]);
-      }
-      this.cache.set(p,values);
+      const entries=this.supports.local.get(p.orientation.index);
+      this.cache.set(p,entries.map(({point,front,weight,bit})=>
+        [a2Key(a2Add(point,p.translation)),front,weight,bit]));
     }
     return this.cache.get(p);
   }
   compatible(p,context,count=true) {
-    for(const [k,m,w] of this.contributions(p)) {
-      const [sum,weight]=this.totals.get(k)??[0,0];
-      const front=sum+m, arms=(weight+w)/3;
-      // A quarter turn carries one arm. At closure the chosen face must
-      // have exactly two. Until then enough open quadrants must remain.
-      if (arms===4 ? front!==2 : front>2 || front+4-arms<2) {
+    for(const [k,m,w,bit] of this.contributions(p)) {
+      const old=this.totals.get(k);
+      if(!old) continue;
+      const [sum,weight,mask]=old;
+      // A blank corner cannot share a marked site. A back-only arm is
+      // still marked, even though its front value is zero.
+      if(!bit && !mask) continue;
+      const front=sum+m, back=(weight+w)/3-front;
+      if(!bit || !mask || front>2 || back>2 || (mask&bit) ||
+         !this.supports.supported.has(mask|bit)) {
         if(count)this.prunes++;
         return false;
       }
@@ -1948,12 +1993,11 @@ class HatStripeMarking extends NoA2Marking {
     return true;
   }
   change(p,sign) {
-    for(const [k,m,w] of this.contributions(p)) {
-      const [sum,weight]=this.totals.get(k)??[0,0];
+    for(const [k,m,w,bit] of this.contributions(p)) {
+      const [sum,weight,mask]=this.totals.get(k)??[0,0,0n];
       const u=sum+sign*m,v=weight+sign*w;
-      if(u<0||u>2||v/3-u>2||v/3-u<0)throw Error('Invalid arm count at '+k);
       if(!v)this.totals.delete(k);
-      else this.totals.set(k,[u,v]);
+      else this.totals.set(k,[u,v,mask^bit]);
     }
   }
   reset(ps=[]){this.totals.clear();for(const p of ps)this.push(p)}
@@ -1984,7 +2028,7 @@ class HatStripeMarking extends NoA2Marking {
   face.setAttribute('aria-label','Stripe face');
   face.append(mk('option',{value:'0',textContent:'Front'}),mk('option',{value:'1',textContent:'Back, flipped'}));
   face.style.width='100%';
-  const ruleInfo=mk('div',{textContent:'Boundary only · two arms per face'});
+  const ruleInfo=mk('div',{textContent:'Two ends close a pair on each face. Hover to check a point.'});
   Object.assign(ruleInfo.style,{fontSize:'12px',color:'#32554e'});
   const stripeView=()=>marks.checked && overlay.value==='stripes';
   const direction=()=>stripeView() && face.value==='1' ? -1 : 1;
@@ -2048,7 +2092,7 @@ class HatStripeMarking extends NoA2Marking {
       if(!stripesOnly())return 'Hat stripes need Hats only. Select Hats, clear Turtles and reset the seed.';
       const test=new HatStripeMarking();
       for(const p of manualPatch){
-        if(!test.compatible(p))return 'Third stripe arm at a boundary point';
+        if(!test.compatible(p))return 'No legal stripe pairing at a boundary point';
         test.push(p);
       }
     }
@@ -2285,7 +2329,7 @@ class HatStripeMarking extends NoA2Marking {
     let divisor=12;while(weight%divisor || 12%divisor)divisor--;
     const fraction=divisor===12?String(weight/12):(weight/divisor)+'/'+(12/divisor);
     const lines=['('+point.join(', ')+')   t = '+fraction];
-    if(stripeView())lines.push(arms?'Front +'+front+'   Back '+(front-arms):'No boundary marking');
+    if(stripeView())lines.push(...(arms?stripePairLabels(front,arms-front):['No boundary marking']));
     if(field){
       const values=components.map(values=>values.size?[...values].sort((a,b)=>a-b).map(v=>v>0?'+'+v:String(v)).join(' / '):'∗');
       lines.push('m = '+(certified?(anchors.join(', ')||'∗'):scalar?values[0]:'('+values.join(', ')+')'));
