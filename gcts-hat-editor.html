@@ -217,7 +217,6 @@ preset.onchange=()=>{
  const name=preset.value;
  if(name==='tree'){
    through.checked=false;
-   if(!record.tree&&!patchChosen){picker.value='tree';choose()}
    display('front');
  }
  commit([...presets[name]]);
@@ -259,13 +258,12 @@ function paint(){
  $('#clear').disabled=!bits.some(Boolean);
  preset.value=Object.keys(presets).find(k=>presets[k].every((v,i)=>v===bits[i]))||'custom';
  $('#status').textContent=preset.value==='tree'
-   ?'Tree · A straight stripe on face A and a bent stripe on face B. Choose Hat hierarchy and Front to see the connected tree.'
+   ?'Tree · A straight stripe on face A and a bent stripe on face B. The marking can form separate branches on a finite patch.'
    :'The same Hat repeats across the patch. Reflected Hats show the opposite face. The starting designs are rounded to half-steps.';
  remember();
 }
 const groups={},tree={mask:'tree',tree:true};
-const requested=start.get('patch')||query.get('patch')||(initial==='tree'?'tree':'');
-let patchChosen=false;
+const requested=start.get('patch')||query.get('patch')||(initial==='tree'?'1':'');
 for(const r of DATA.records){
  const group=r.host?'Single center':'Other tilings';
  if(!groups[group]){
@@ -350,7 +348,7 @@ function display(next){
  for(const b of all('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===layout);
  if(record)draw();
 }
-picker.onchange=()=>{patchChosen=true;choose()};rings.onchange=()=>{shown=null;draw()};
+picker.onchange=()=>choose();rings.onchange=()=>{shown=null;draw()};
 $('#showTiles').onclick=()=>{outlines=!outlines;draw()};
 for(const el of all('[data-view]'))el.onclick=()=>display(el.dataset.view);
 through.onchange=()=>display(layout);
