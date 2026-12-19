@@ -1,9 +1,88 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turtle & trefoil — live tilings</title><style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#f4f1eb;color:#243e37;font:15px system-ui,sans-serif}header{padding:18px 24px 12px}h1{font:28px Georgia,serif;margin:0 0 12px}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select{font:inherit;background:#fff;border:1px solid #bdcbbf;border-radius:18px;padding:8px 14px;color:#243e37;cursor:pointer}button:disabled{opacity:.45;cursor:default}#run{background:#245c41;color:white;min-width:76px}label{display:flex;gap:6px;align-items:center;font-size:13px}#viewport{flex:1;min-height:200px;position:relative}canvas{display:block;touch-action:none;width:100%;height:100%}footer{padding:10px 24px 16px;color:#5a7067;font-size:12px;line-height:1.5}#caption{font-size:15px;color:#243e37;margin-bottom:4px}#reset{margin-left:auto}input{accent-color:#245c41}a{color:inherit}@media(max-width:600px){header{padding:12px}h1{font-size:23px}.controls{gap:6px}button,select{font-size:13px;padding:7px 10px}footer{padding:8px 12px}#reset{margin-left:0}}
-</style></head><body>
-<header><h1>Turtle & trefoil tilings</h1><div class="controls"><select id="sample" aria-label="Tiling mode"></select><button id="run">Run</button><button id="step">Step</button><button id="restart">Restart</button><select id="speed" aria-label="Animation speed"><option value="900">Slow</option><option value="500" selected>Normal</option><option value="220">Quick</option></select><label><input id="boardTransparent" type="checkbox" checked>See through board</label><button id="reset">Reset view</button></div></header>
-<div id="viewport"><p id="loading" style="padding:24px">Loading tiles…</p></div><footer><div id="caption" role="status" aria-live="polite">Loading tilings…</div><div id="scope"></div>Drag to rotate · scroll to zoom · colors are illustrative. Physical fit needs a test print. <a href="./description.txt" style="color:inherit">Model description &amp; credits</a></footer>
-<script type="module">
-const THREE=await import('./three.module.min.js');const data=Object.fromEntries(await Promise.all(["turtle", "trefoil", "connector", "board"].map(async key=>{const response=await fetch('./meshes/'+key+'.stl?v='+{"turtle": "cc2dfc8a5b1e", "trefoil": "3cfe77fe5676", "connector": "ed342b9ffe27", "board": "2f5954f8ab32"}[key]);if(!response.ok)throw new Error('Could not load '+key);return [key,await response.arrayBuffer()];})));
-const {mount}=await import('./app.js?v=bdb45ad97578');mount(THREE,data);
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kagome tiles · Printable models &amp; tilings</title>
+  <meta name="description" content="Turn over the Hat, Turtle, Trefoil and Hexagon in 3D. Assemble six tilings on a Kagome board and download the STL and 3MF print files.">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <header>
+    <a class="home" href="../"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 1 27 8v14l-12 7-12-7V8Z M3 8h24L15 29Z M3 22 15 1l12 21Z"/></svg>Geometric Tree Search</a>
+    <a href="live.html" class="live-link">Live Turtle &amp; Trefoil tilings ↗</a>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Kagome tiles</h1>
+      <div class="switch" aria-label="View">
+        <button id="models" aria-pressed="true">Models</button><button id="patch" aria-pressed="false">On the board</button>
+      </div>
+    </section>
+    <div class="layout">
+      <section class="stage" aria-label="3D model viewer">
+        <div class="toolbar">
+          <button id="all" hidden>← All tiles</button>
+          <select id="sample" hidden aria-label="Board arrangement"></select>
+          <span id="sceneName">All four tiles</span>
+          <div class="switch" id="faces" aria-label="Visible side">
+            <button id="a" aria-pressed="true">Face A</button><button id="b" aria-pressed="false">Face B</button>
+          </div>
+        </div>
+        <div id="viewport">
+          <p id="loading" role="status">Loading models…</p>
+        </div>
+        <div id="playback" hidden>
+          <button id="run">Replay</button>
+          <button id="step">Step</button>
+          <input type="range" min="1" id="count" aria-label="Tiles placed">
+          <output id="total" for="count"></output>
+          <label><input type="checkbox" checked id="base"> Board</label>
+        </div>
+        <div class="viewtools">
+          <small id="hint">Drag to rotate · Scroll to zoom</small>
+          <button id="minus" aria-label="Zoom out">−</button>
+          <button id="plus" aria-label="Zoom in">+</button>
+          <button id="reset">Reset view</button>
+        </div>
+      </section>
+      <aside>
+        <h2>Print files</h2>
+        <p>Select a piece to inspect it in 3D.</p>
+        <div class="files">
+          <div class="file" data-name="hat">
+            <button class="inspect" aria-pressed="false"><img src="models/hat.svg" alt="">Hat</button>
+            <a download href="models/hat.stl" aria-label="Download Hat STL">STL</a>
+            <a download href="models/hat.3mf" aria-label="Download Hat 3MF">3MF</a>
+          </div>
+          <div class="file" data-name="turtle">
+            <button class="inspect" aria-pressed="false"><img src="models/turtle.svg" alt="">Turtle</button>
+            <a download href="models/turtle.stl" aria-label="Download Turtle STL">STL</a>
+            <a download href="models/turtle.3mf" aria-label="Download Turtle 3MF">3MF</a>
+          </div>
+          <div class="file" data-name="trefoil">
+            <button class="inspect" aria-pressed="false"><img src="models/trefoil.svg" alt="">Trefoil</button>
+            <a download href="models/trefoil.stl" aria-label="Download Trefoil STL">STL</a>
+            <a download href="models/trefoil.3mf" aria-label="Download Trefoil 3MF">3MF</a>
+          </div>
+          <div class="file" data-name="hexagon">
+            <button class="inspect" aria-pressed="false"><img src="models/hexagon.svg" alt="">Hexagon</button>
+            <a download href="models/hexagon.stl" aria-label="Download Hexagon STL">STL</a>
+            <a download href="models/hexagon.3mf" aria-label="Download Hexagon 3MF">3MF</a>
+          </div>
+          <div class="file" data-name="board">
+            <button class="inspect" aria-pressed="false"><img src="models/board.svg" alt="">Board</button>
+            <a download href="meshes/board.stl" aria-label="Download Board STL">STL</a>
+            <a download href="models/board.3mf" aria-label="Download Board 3MF">3MF</a>
+          </div>
+        </div>
+        <a class="download" download href="models/kagome-print-set.zip"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Download print set <span>ZIP</span></a>
+        <p>Use STL for a single solid or 3MF for two-color tiles. The board uses one color.</p>
+        <details><summary>Before printing</summary><p>Keep the two material regions together. Check supports under the raised stripes and use the same scale for all pieces. The board needs about 294 by 330 mm of bed space.</p><p>Fit was checked digitally. Try one Hat and one Hexagon before printing a batch.</p></details>
+      </aside>
+    </div>
+    <footer><span id="note" aria-live="polite">The stripes share the profile of the Turtle’s raised triangle.</span><a href="description.txt">Model notes &amp; credits ↗</a></footer>
+  </main>
+  <script type="module" src="gallery.js"></script>
+</body>
+</html>
