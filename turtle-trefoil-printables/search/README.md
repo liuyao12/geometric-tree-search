@@ -47,8 +47,8 @@ the DFS stack behind acknowledged event batches; Pause freezes the displayed
 motion and withholds the next acknowledgement. Step finishes exactly one tile
 arrival/removal. Restart and sample changes terminate the old worker; late events
 from it are ignored. The camera and settled tile transforms are preserved while
-arrivals descend vertically and removals fly upward. Connectors are drawn from
-coincident stripe endpoints; this drawing routine never decides search legality.
+arrivals descend vertically and removals fly upward. The continuous ridges are part of each tile mesh.
+The renderer does not decide search legality.
 
 ## Verification
 
@@ -86,7 +86,7 @@ shortest path without repeated states. This is a finite-patch experiment, not a
 claim of an infinite trefoil walk or the longest possible path. Restart grows a
 new random seed. In this mode, Run and Step each perform one paired move and
 pause when it lands; the growth modes retain continuous Run. The displayed lifting path is illustrative, not a physical
-collision certificate for reliefs/connectors or board fit.
+collision certificate for raised stripes or board fit.
 
 `tests/test_printable_pair_moves.mjs` independently reconstructs all occupancy
 and marking assignments from prototypes at every move, verifies the unchanged

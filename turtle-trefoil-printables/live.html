@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turtle & trefoil — live tilings</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#f4f1eb;color:#243e37;font:15px system-ui,sans-serif}header{padding:18px 24px 12px}h1{font:28px Georgia,serif;margin:0 0 12px}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select{font:inherit;background:#fff;border:1px solid #bdcbbf;border-radius:18px;padding:8px 14px;color:#243e37;cursor:pointer}button:disabled{opacity:.45;cursor:default}#run{background:#245c41;color:white;min-width:76px}label{display:flex;gap:6px;align-items:center;font-size:13px}#viewport{flex:1;min-height:200px;position:relative}canvas{display:block;touch-action:none;width:100%;height:100%}footer{padding:10px 24px 16px;color:#5a7067;font-size:12px;line-height:1.5}#caption{font-size:15px;color:#243e37;margin-bottom:4px}#reset{margin-left:auto}input{accent-color:#245c41}a{color:inherit}@media(max-width:600px){header{padding:12px}h1{font-size:23px}.controls{gap:6px}button,select{font-size:13px;padding:7px 10px}footer{padding:8px 12px}#reset{margin-left:0}}
+</style></head><body>
+<header><a href="./">← All four Kagome tiles</a><h1 style="margin-top:10px">Turtle & trefoil tilings</h1><div class="controls"><select id="sample" aria-label="Tiling mode"></select><button id="run">Run</button><button id="step">Step</button><button id="restart">Restart</button><select id="speed" aria-label="Animation speed"><option value="900">Slow</option><option value="500" selected>Normal</option><option value="220">Quick</option></select><label><input id="boardTransparent" type="checkbox" checked>See through board</label><button id="reset">Reset view</button></div></header>
+<div id="viewport"><p id="loading" style="padding:24px">Loading tiles…</p></div><footer><div id="caption" role="status" aria-live="polite">Loading tilings…</div><div id="scope"></div>Drag to rotate · scroll to zoom · colors are illustrative. Physical fit needs a test print. <a href="./description.txt" style="color:inherit">Model description &amp; credits</a></footer>
+<script type="module">
+import * as THREE from './three.module.min.js';
+import {mount} from './app.js?v=continuous';
+import {loadSet} from './geometry.js';
+try {
+  const {models,board}=await loadSet();
+  mount(THREE,{turtle:models.turtle,trefoil:models.trefoil,board});
+} catch(error) {
+  console.error(error);
+  document.getElementById('caption').textContent='Unable to open the live 3D viewer. Reload or return to the models page.';
+}
+</script></body></html>
