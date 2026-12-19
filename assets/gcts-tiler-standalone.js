@@ -2019,7 +2019,7 @@ class HatStripeMarking extends NoA2Marking {
   remove.setAttribute('aria-label','Delete selected tile');
   const palette=line();
   const seedButtons=[];
-  const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['stripes','Rank 1 · Hat stripes'],['parity','Rank 3'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
+  const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['stripes','Rank 1 · Pinwheel'],['parity','Rank 3'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
   const overlay=rule.cloneNode(true);
   overlay.querySelector('[value=none]').remove();
   overlay.value='parity';
@@ -2541,20 +2541,33 @@ class HatStripeMarking extends NoA2Marking {
     refreshEdit();fitPatch();draw();
   }
   fit.onclick=()=>{autoFit=true;fitPatch();draw();};
+  function isInitialTurtle(){
+    return manualPatch.length===1 && manualPatch[0].tile==='turtle' && !manualPatch[0].automatic &&
+      manualPatch[0].translation.every(x=>x===0) && manualPatch[0].orientation===orientations.turtle[0];
+  }
+  function usePinwheel(){
+    marks.checked=true;face.value='0';
+    rule.value=overlay.value='stripes';
+    if(isInitialTurtle()){
+      manualPatch=[seed('hat')];selected=0;
+    }
+  }
   hats.onchange=turtles.onchange=()=>{
     const wasRunning=running;
     editCurrentPatch();
+    if(hats.checked&&!turtles.checked){
+      // A custom seed can still contain other shapes. Keep its geometry and rule.
+      if(stripesOnly() || isInitialTurtle())usePinwheel();
+    }else if(rule.value==='stripes'){
+      rule.value='none';overlay.value='parity';marks.checked=false;
+    }
     refreshEdit();
     if(wasRunning && allowedTiles().length)begin();
   };
   rule.onchange=()=>{
     if(rule.value==='stripes'){
-      marks.checked=true;face.value='0';
       hats.checked=true;turtles.checked=false;
-      if(manualPatch.length===1 && manualPatch[0].tile==='turtle' && !manualPatch[0].automatic &&
-         manualPatch[0].translation.every(x=>x===0) && manualPatch[0].orientation===orientations.turtle[0]){
-        manualPatch=[seed('hat')];selected=0;
-      }
+      usePinwheel();
     }
     followRule();toEdit();
     if(rule.value==='stripes'){fitPatch();draw();}
