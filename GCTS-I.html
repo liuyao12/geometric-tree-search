@@ -64,7 +64,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=hat-pairs-2'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=pinwheel-1'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -79,7 +79,7 @@
 
                       </div>
                       <div class="toolbar-row toolbar-toggle-row">
-                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="stripes" hidden disabled>Rank 1 · Hat stripes</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
+                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="stripes" hidden disabled>Rank 1 · Pinwheel</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
                         <label hidden id="hat-stripe-face-label">Face <select id="hat-stripe-face" aria-label="Stripe face"><option value="0">Front</option><option value="1">Back, flipped</option></select></label>
                         <label style="display:none" class="toolbar-toggle mark-extension-control is-disabled" id="turtle-mark-extension-control"><span id="turtle-mark-extension-label">extent</span> <input type="number" id="turtle-mark-extension" min="0" max="9" step="1" value="1" inputmode="numeric" aria-label="Marking extent in lattice steps" disabled>
         </label>
@@ -112,7 +112,7 @@
         <em>Example.</em> The regular tetrahedron. The vertices are \([1,0,0]\), \([0,1,0]\), \([0,0,1]\), and \([1,1,1]\), where the solid angle is irrational, thus the regular tetrahedron does not tile space. However, together with the regular octahedron (with vertices at \(\pm {\bf e}_i\), \(i=1,2,3\)), they do tile space, in a unique way.</p>
         <p>Naturally, if the tile \(t_i\) itself has inherent symmetry, in the sense that \(t_i({\bf x}) = t_i(g^{-1}{\bf x})\), we should "quotient it out" from \(G\) when searching for \(K_i\).</p>
         <p>The base search counts each placement once before checking for forced moves or drawing a random move. For the same tile, two choices of orientation and anchor give one placement if they produce the same point values and active markings everywhere. For example, an unmarked regular hexagon has one orientation up to translation. A marking can distinguish rotations that preserve its outline.</p>
-        <p><a href="./GCTS-I.html?tiles=hat&amp;marking=stripes">Try the two-sided Hat stripes.</a> At a marked boundary point, match the stripe ends on each face. On the front, \(+1+1=+2\) closes the pair immediately. On the back, \((-1)+(-1)=-2\) does the same. A third end on a paired face is forbidden, even if the other face is still open. Hover over a point to see which ends still need a match.</p>
+        <p><a href="./GCTS-I.html?tiles=hat">Try the Pinwheel marking</a>, the default for Hats, or <a href="./gcts-hat-editor.html?hat=loops&amp;patch=1#view=front&amp;through=0&amp;tiles=1">inspect both faces in the editor</a>. At a marked boundary point, match the stripe ends on each face. On the front, \(+1+1=+2\) closes the pair immediately. On the back, \((-1)+(-1)=-2\) does the same. A third end on a paired face is forbidden, even if the other face is still open. Hover over a point to see which ends still need a match.</p>
         <p>The search keeps a placement only if the Hats at each marked point fit into a local arrangement that completes both pairs. A blank corner cannot occupy a marked point. The rule has rank \(1\) and extent \(0\). Each quarter turn at a marked point contributes one arm, so the angle and the front count determine the back count. <a href="./gcts-hat-descent.html">See how the loops reveal parent Hats.</a></p>
         <p><a href="./gcts-kagome-markings.html">Explore stripe patterns around a single center tile.</a> The search places unmarked Hats or Turtles around one tile of another kind. The viewer adds the markings afterward. Compare the two faces, reveal the tile boundaries, or inspect the pattern one ring at a time.</p>
         <p>
@@ -2753,7 +2753,8 @@
       tileSetInputs.forEach(input=>input.addEventListener('change',()=>{
         if(!input.checked)return;
         markingRank = 3;
-        const source = supportsFailureMarking(input.value) ? 'failures' : 'standard';
+        const source = input.value === 'hat' && !usingSublattice() ? 'stripes'
+          : supportsFailureMarking(input.value) ? 'failures' : 'standard';
         configurePanel(input.value, learningPanelVisible() ? 'none' : source);
         if(learningPanelVisible())requestLearningFor(input.value);
       }));
@@ -2899,10 +2900,14 @@
       if (params.has('tiles') || params.has('marking')) panelView('tiling');
       if(params.get('rule')==='j'||params.get('view')==='j'){if(params.get('demo')==='rotation')document.getElementById('j-search-frame').src='GCTS-J-rotation.html?embedded=1&v=20261102-j-rotation';panelView('j');window.requestAnimationFrame(()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});window.addEventListener('load',()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});}
       else
-      if(params.get('marking')==='stripes'){
+      if(['stripes','pinwheel'].includes(params.get('marking')) ||
+         (params.get('tiles')==='hat' && !params.has('marking'))){
         sublatticeToggle.checked=false;
         configurePanel('hat','stripes');
         if(params.get('face')==='back'){stripeSide.value='1';stripeSide.onchange();}
+      } else if (params.get('tiles')==='hat' && ['none','rank1'].includes(params.get('marking'))) {
+        markingRank=1;
+        configurePanel('hat',params.get('marking')==='none'?'none':'standard');
       } else if (supportsFailureMarking(params.get('tiles')) && [null, 'failures', 'chords', 'two-chords', 'economical'].includes(params.get('marking'))) {
         configurePanel(params.get('tiles'), 'failures', {extent: params.has('extend') ? normalizeHatRank3Extent(params.get('extend')) : undefined});
       } else if(['hat-provisional','hat-rank3'].includes(params.get('marking'))||(params.get('marking')==='rank3'&&params.get('tiles')==='hat')){
