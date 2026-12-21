@@ -2006,6 +2006,128 @@ class HatStripeMarking extends NoA2Marking {
   stats(){return {...super.stats(),supportSites:this.totals.size,prunes:this.prunes}}
 }
 
+  // Inline assets/notch-marking.js so the standalone widget also runs offline.
+  const {NotchMarking,drawNotch}=(()=>{
+    // Coordinates use the axial basis, with a counterclockwise vertex loop.
+    // Subdivide the six long Hexagon edges to include flat boundary sites.
+    const rays=[[1,0],[1,1],[0,1],[-1,2],[-1,1],[-2,1],[-1,0],[-1,-1],[0,-1],[1,-2],[1,-1],[2,-1]];
+    function direction([x,y],[u,v]){
+      const d=rays.findIndex(([a,b])=>a===u-x&&b===v-y);
+      if(d<0)throw Error('Subdivide the edge into primitive steps');
+      return d;
+    }
+    function notchMarks(loop){
+      const gcd=(a,b)=>b?gcd(b,a%b):a;
+      const vertices=loop.flatMap(([x,y],k)=>{
+        const [u,v]=loop[(k+1)%loop.length],dx=u-x,dy=v-y;
+        const steps=gcd(Math.abs(dx),Math.abs(dy));
+        return Array.from({length:steps},(_,i)=>[x+i*dx/steps,y+i*dy/steps]);
+      });
+      const n=vertices.length;
+      const sectors=vertices.map((p,k)=>{
+        const next=direction(p,vertices[(k+1)%n]);
+        const prev=direction(p,vertices[(k+n-1)%n]);
+        const w=(prev-next+12)%12;
+        if(![3,4,6,8,9].includes(w))throw Error('Expected a counterclockwise kite-grid tile');
+        return {p,d:next,w,unit:w%3===0?3:4};
+      });
+      return sectors.map(({p,d,w,unit},k)=>{
+        const next=sectors[(k+1)%n].w===9, prev=sectors[(k+n-1)%n].w===9;
+        if(w===4&&next&&prev)throw Error('Ambiguous mark');
+        // Zero denotes an unassigned site, not a third equality class.
+        const m=w===4?Number(next)-Number(prev):0;
+        return {p,d,w,unit,m};
+      });
+    }
+    // Compare the angle grids first, then match the single signed scalar.
+    // Apply at EVERY common boundary point after the usual capacity test.
+    function notchFits(a,b){
+      return a.unit===b.unit && (a.d-b.d)%a.unit===0 && a.m*b.m>=0;
+    }
+
+
+    class NotchMarking extends NoA2Marking {
+      constructor(){
+        super();
+        this.rank=1;
+        this.extension=0;
+        this.lateFilter=true;
+        this.templates=new WeakMap();
+        this.cache=new WeakMap();
+        this.prunes=0;
+        this.reset();
+      }
+      sites(placement){
+        if(this.cache.has(placement))return this.cache.get(placement);
+        // The engine normalizes each transformed loop to counterclockwise order.
+        const {orientation,translation:[x,y]}=placement;
+        if(!this.templates.has(orientation))this.templates.set(orientation,notchMarks(orientation.loop));
+        const sites=this.templates.get(orientation).map(site=>{
+          const u=x+site.p[0],v=y+site.p[1];
+          return [[u,v,-u-v].join(','),site];
+        });
+        this.cache.set(placement,sites);
+        return sites;
+      }
+      entries(p){
+        const marks=new Map();
+        for(const [key,site] of this.sites(p))if(site.m)marks.set(key+'|0',site.m);
+        return marks;
+      }
+      conflict(p){
+        for(const [key,site] of this.sites(p)){
+          const stack=this.contacts.get(key);
+          if(stack)for(const other of stack){
+            if(!notchFits(site,other))return site.m*other.m<0?'Opposite notch signs':'Incompatible corner angles';
+          }
+        }
+        return null;
+      }
+      compatible(p,context,count=true){
+        if(!this.conflict(p))return true;
+        if(count)this.prunes++;
+        return false;
+      }
+      reset(context=[]){
+        this.contacts=new Map();
+        for(const p of context)this.push(p);
+      }
+      push(p){
+        for(const [key,site] of this.sites(p)){
+          if(!this.contacts.has(key))this.contacts.set(key,[]);
+          this.contacts.get(key).push(site);
+        }
+      }
+      pop(p){
+        for(const [key] of this.sites(p)){
+          const stack=this.contacts.get(key);
+          stack.pop();
+          if(!stack.length)this.contacts.delete(key);
+        }
+      }
+      stats(){return {...super.stats(),frozen:true,prunes:this.prunes};}
+    }
+
+    function drawNotch(ctx,x,y,m,r){
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,2*Math.PI);
+      ctx.fillStyle=m>0?'#1060b6':'#d9332d';
+      ctx.fill();
+      if(r>=4){
+        ctx.strokeStyle='#fff';
+        ctx.lineWidth=r*.21;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x-r*.51,y);ctx.lineTo(x+r*.51,y);
+        if(m>0){ctx.moveTo(x,y-r*.51);ctx.lineTo(x,y+r*.51);}
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    return {NotchMarking,drawNotch};
+  })();
+
   // GCTS learns online from an initially empty marking; no frozen model is loaded.
   const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
   function label(text,el){const l=mk('label');Object.assign(l.style,{display:'inline-flex',alignItems:'center',gap:'5px',font:'13px system-ui'});l.append(document.createTextNode(text),el);return l;}
@@ -2019,7 +2141,7 @@ class HatStripeMarking extends NoA2Marking {
   remove.setAttribute('aria-label','Delete selected tile');
   const palette=line();
   const seedButtons=[];
-  const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['stripes','Rank 1 · Pinwheel'],['parity','Rank 3'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
+  const rule=mk('select');for(const [value,text] of [['none','None'],['rank1','Rank 1'],['notch','Rank 1 · Notches'],['stripes','Rank 1 · Pinwheel'],['parity','Rank 3'],['gcts','GCTS']])rule.append(mk('option',{value,textContent:text}));rule.value='none';Object.assign(rule.style,{width:'100%',minWidth:'0',boxSizing:'border-box'});
   const overlay=rule.cloneNode(true);
   overlay.querySelector('[value=none]').remove();
   overlay.value='parity';
@@ -2088,6 +2210,14 @@ class HatStripeMarking extends NoA2Marking {
   function snap(x,y){const q=-x/Math.sqrt(2)-y/Math.sqrt(6),r=2*y/Math.sqrt(6),z=-q-r;const f=[q,r,z],a=f.map(Math.round);let k=0;for(let i=1;i<3;i++)if(Math.abs(a[i]-f[i])>Math.abs(a[k]-f[k]))k=i;a[k]-=a.reduce((u,v)=>u+v,0);return a;}
   function world(x,y){return [cx+direction()*(x-W/2)/scale,cy+(y-HH/2)/scale];}
   function validateSeed(checkMarks=true){
+    if(checkMarks && rule.value==='notch'){
+      const test=new NotchMarking();
+      for(const p of manualPatch){
+        const problem=test.conflict(p);
+        if(problem)return problem;
+        test.push(p);
+      }
+    }
     if(checkMarks && rule.value==='stripes'){
       if(!stripesOnly())return 'Hat stripes need Hats only. Select Hats, clear Turtles and reset the seed.';
       const test=new HatStripeMarking();
@@ -2142,7 +2272,8 @@ class HatStripeMarking extends NoA2Marking {
     overlay.querySelector('[value=gcts]').disabled=rule.value!=='gcts';
     overlay.disabled=!marks.checked;
     face.hidden=!stripeView();
-    ruleInfo.hidden=rule.value!=='stripes';
+    ruleInfo.hidden=!['stripes','notch'].includes(rule.value);
+    ruleInfo.textContent=rule.value==='notch'?'Match blue with blue and red with red. Blank corners accept either. Corner angles must align.':'Two ends close a pair on each face. Hover to check a point.';
     face.onchange=()=>{hover=null;draw()};
   }
   let overlayCache;
@@ -2251,7 +2382,7 @@ class HatStripeMarking extends NoA2Marking {
     const domain=[...new Set([...allowedTiles(),...manualPatch.map(p=>p.tile)])].sort().join();
     if(overlayCache?.kind!==kind || overlayCache.domain!==domain){
       const tiles=['hat','turtle'];
-      const field=kind==='parity'?parityMarking():
+      const field=kind==='notch'?new NotchMarking():kind==='parity'?parityMarking():
         new FixedA2Marking(1,{tiles,rank:kind==='rank1'?1:3});
       overlayCache={kind,domain,field};
     }
@@ -2266,7 +2397,7 @@ class HatStripeMarking extends NoA2Marking {
     ctx.strokeStyle=value>0?'#0039a6':'#c24100';
     ctx.beginPath();ctx.moveTo(...ends[0]);ctx.lineTo(...ends[1]);ctx.stroke();
   }
-  function makeMarking(){if(rule.value==='stripes')return new HatStripeMarking();const tiles=activeTiles();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='parity')return parityMarking();return new FixedA2Marking(1,{rank:rule.value==='rank1'?1:3,tiles});}
+  function makeMarking(){if(rule.value==='notch')return new NotchMarking();if(rule.value==='stripes')return new HatStripeMarking();const tiles=activeTiles();if(rule.value==='none')return new NoA2Marking();if(rule.value==='gcts')return createCertifiedPairMarking(E,tiles,{seedOutlines:Object.fromEntries(Object.entries(seedOutlines()).filter(([t])=>!tiles.includes(t)))});if(rule.value==='parity')return parityMarking();return new FixedA2Marking(1,{rank:rule.value==='rank1'?1:3,tiles});}
   function patchView(){
     let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
     for(const p of patch)for(const v of loop(p)){
@@ -2298,7 +2429,7 @@ class HatStripeMarking extends NoA2Marking {
     const point=snap(...world(...hover)),key=point.join(','),[x,y]=screen(point);
     if(Math.hypot(x-hover[0],y-hover[1])>12){tooltip.hidden=hoverDot.hidden=true;return;}
     const field=marks.checked?displayedMarking():null;
-    const scalar=overlay.value==='rank1',certified=overlay.value==='gcts';
+    const scalar=overlay.value==='rank1'||overlay.value==='notch',certified=overlay.value==='gcts';
     const components=Array.from({length:scalar?1:3},()=>new Set());
     const anchors=[];
     let weight=0,front=0,arms=0;
@@ -2359,7 +2490,7 @@ class HatStripeMarking extends NoA2Marking {
         }
       }
       ctx.restore();
-    }else if(marks.checked){
+    }else if(marks.checked && overlay.value!=='notch'){
       const field=displayedMarking();
       ctx.lineCap='butt';ctx.lineWidth=Math.max(1,Math.min(2.8,scale*.095));
       if(field.drawLines)field.drawLines(patch);
@@ -2402,6 +2533,12 @@ class HatStripeMarking extends NoA2Marking {
       ctx.strokeStyle='#7936b0';ctx.lineWidth=3;ctx.stroke();
     }
     if(ghost){path(ghost);ctx.fillStyle='rgba(230,90,70,.25)';ctx.fill();ctx.strokeStyle='#d34838';ctx.lineWidth=2;ctx.stroke();}
+    if(marks.checked && overlay.value==='notch'){
+      const field=displayedMarking();
+      for(const p of patch)for(const [key,site] of field.sites(p)){
+        if(site.m)drawNotch(ctx,...screen(key.split(',').map(Number)),site.m,Math.min(8,scale*.30));
+      }
+    }
     if(overlay.value==='gcts')marks.title='Certified forbidden placement anchors for the most recent tile ('+(marking?.certificates?.size??0)+' learned pair rules)';else marks.title='Show tile marking';
     if(countedPatch!==patch){
       completedCoronas=countCoronas(patch);
@@ -2557,7 +2694,9 @@ class HatStripeMarking extends NoA2Marking {
     editCurrentPatch();
     if(hats.checked&&!turtles.checked){
       // A custom seed can still contain other shapes. Keep its geometry and rule.
-      if(stripesOnly() || isInitialTurtle())usePinwheel();
+      if(rule.value==='notch'){
+        if(isInitialTurtle()){manualPatch=[seed('hat')];selected=0;}
+      }else if(stripesOnly() || isInitialTurtle())usePinwheel();
     }else if(rule.value==='stripes'){
       rule.value='none';overlay.value='parity';marks.checked=false;
     }
@@ -2569,8 +2708,9 @@ class HatStripeMarking extends NoA2Marking {
       hats.checked=true;turtles.checked=false;
       usePinwheel();
     }
+    if(rule.value==='notch')marks.checked=true;
     followRule();toEdit();
-    if(rule.value==='stripes'){fitPatch();draw();}
+    if(rule.value==='stripes'||rule.value==='notch'){fitPatch();draw();}
   };
   marks.onchange=overlay.onchange=()=>{options();draw();};
   grid.onchange=draw;
@@ -2586,7 +2726,7 @@ class HatStripeMarking extends NoA2Marking {
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{drag=null;canvas.style.cursor='grab';});
   canvas.addEventListener('wheel',e=>{e.preventDefault();autoFit=false;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left-W/2,y=e.clientY-r.top-HH/2,old=scale;scale=Math.max(.25,Math.min(150,scale*Math.exp(-e.deltaY*.0015)));cx+=direction()*(x/old-x/scale);cy+=y/old-y/scale;draw();},{passive:false});
   window.gctsArticleDemo={
-    usingStripes(){return rule.value==='stripes'||stripeView()},
+    usingStripes(){return rule.value==='stripes'||stripeView()||rule.value==='notch'||(marks.checked&&overlay.value==='notch')},
     stage(name){
       turtles.checked=true;hats.checked=false;
       rule.value=({intro:'parity',tile:'parity',tiling:'none',marking:'rank1',markings:'parity',markedTiling:'parity',learning:'gcts'})[name];

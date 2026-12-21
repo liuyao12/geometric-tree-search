@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the notch colors · GCTS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#173b40;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1600px;margin:auto;padding:20px 3vw}
+header,.tools,.group,footer,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+a{color:#14675f;text-underline-offset:3px}
+h1{font:500 clamp(26px,3vw,42px) Georgia,serif;margin:0;letter-spacing:-.03em}
+.tools{margin:16px 0 12px;gap:14px}
+.group{gap:4px}
+button,select{font:inherit;color:inherit;background:#fffefa;border:1px solid #b7c5c1;border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#164f4b;border-color:#164f4b;color:white}
+button:hover,select:hover{border-color:#164f4b}
+label{display:flex;align-items:center;gap:4px}
+input{accent-color:#164f4b}
+figure{position:relative;margin:0;border:1px solid #bdcbc5;border-radius:10px;overflow:hidden;background:#fffefa}
+canvas{width:100%;height:clamp(360px,68dvh,1050px);display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.zoom,.legend{position:absolute;bottom:10px;background:#fffefaf2;padding:5px;border-radius:8px}
+.zoom{right:10px}
+.legend{left:10px;font-size:13px;padding:7px 11px;pointer-events:none}
+i{width:16px;height:16px;display:inline-block;border-radius:50%;background:#1060b6}
+i.red{background:#d9332d}
+footer{margin-top:10px;font-size:14px}
+#counts{font-weight:600;font-variant-numeric:tabular-nums}
+p{max-width:90ch;margin:10px 0}
+#note{font:19px/1.45 Georgia,serif;max-width:90ch}
+@media(max-width:710px){
+main{padding:12px}body{font-size:13px}.tools{gap:8px;margin:10px 0}
+button,select{padding:7px 8px}canvas{height:54dvh}
+.legend{top:6px;bottom:auto;left:6px}.zoom{bottom:6px;right:6px}
+#note{font-size:17px}footer{gap:3px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Reading the notch colors</h1><a id="demo" href="./GCTS-I.html?tiles=hat&amp;marking=notch">Try the rule in GCTS</a></header>
+<div class="tools">
+<div class="group" role="group" aria-label="Tile">
+<button data-tile="Hat" aria-pressed="true">Hat</button>
+<button data-tile="Turtle" aria-pressed="false">Turtle</button>
+</div>
+<select aria-label="Patch" id="size">
+<option value="5">9,075 tiles · substitution</option>
+<option value="4">1,323 tiles · substitution</option>
+<option value="3">192 tiles · substitution</option>
+<option value="search">Earlier search</option>
+</select>
+<div class="group" role="group" aria-label="Color filter">
+<button data-mode="all" aria-pressed="true">All signs</button>
+<button data-mode="rare" aria-pressed="false">Reversals</button>
+<button data-mode="trace" aria-pressed="false">Trace groups</button>
+</div>
+<label><input type="checkbox" id="edges" checked> Tile outlines</label>
+</div>
+<figure>
+<canvas id="field" aria-label="Notch signs in the selected patch. Drag to pan and scroll to zoom."></canvas>
+<div class="legend"><i></i>Before a notch <i class="red"></i>After</div>
+<div class="zoom group">
+<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="fit">Fit patch</button><button id="detail">Detail</button>
+</div>
+</figure>
+<footer><span id="counts" aria-live="polite">Loading patches…</span><span>Drag to pan · Scroll to zoom</span></footer>
+<p id="note"></p>
+<p id="method"></p>
+</main>
+<script type="module">
+import {notchMarks} from './assets/notch-marking.js?v=1';
+const $=id=>document.getElementById(id),canvas=$('field'),ctx=canvas.getContext('2d');
+const params=new URLSearchParams(location.search);
+let tile=params.get('tile')==='turtle'?'Turtle':'Hat';
+let mode=['rare','trace'].includes(params.get('mode'))?params.get('mode'):'all';
+if(['3','4','search'].includes(params.get('patch')))$('size').value=params.get('patch');
+$('edges').checked=params.get('edges')!=='0';
+const fmt=n=>n.toLocaleString('en-US');
+const xy=(x,y)=>[x+y/2,-Math.sqrt(3)*y/2];
+const key=(x,y)=>x+','+y;
+const db=await fetch('./assets/notch-patches.json?v=1').then(r=>r.json()).catch(e=>{
+  $('counts').textContent='Could not load the patch data. Reload to retry.';throw e;
+});
+let sites,links,tiles,groups,decoded,bounds,cx,cy,scale,minScale,w,h;
+function signature(points){
+  const x=Math.min(...points.map(p=>p.i)),y=Math.min(...points.map(p=>p.j));
+  const shape=points.map(p=>[p.i-x,p.j-y,p.m].join(',')).sort().join('|');
+  return {shape,x,y};
+}
+function outline(loop,x,y){
+  const path=new Path2D();
+  for(const [a,b] of loop)path.lineTo(...xy(x+a,y+b));
+  path.closePath();
+  return path;
+}
+function load(){
+  const frames=db.frames[tile], marks=frames.map(notchMarks), map=new Map();
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  tiles=db.patches[tile+$('size').value].map(([o,x,y])=>{
+    for(const [a,b] of frames[o]){
+      const [u,v]=xy(x+a,y+b);
+      left=Math.min(left,u);right=Math.max(right,u);top=Math.min(top,v);bottom=Math.max(bottom,v);
+    }
+    for(const {p:[a,b],m} of marks[o]){
+      if(!m)continue;
+      const i=x+a,j=y+b,k=key(i,j);
+      if(map.has(k)&&map.get(k).m!==m)throw Error('Inconsistent color');
+      const onSublattice=(i-j)%3===0;
+      const rare=tile==='Hat' ? onSublattice===(m>0) : onSublattice===(m<0);
+      const [u,v]=xy(i,j);
+      map.set(k,{i,j,u,v,m,rare});
+    }
+    return {path:outline(frames[o],x,y),center:xy(x,y)};
+  });
+  bounds=[left,right,top,bottom];
+  sites=[...map.values()];
+  // Read the groups using only the positions and colors of the dots.
+  const unseen=new Set(sites.filter(s=>s.rare));
+  const templates=new Map();
+  for(const o of [1,2,5,7,8,11]){
+    const s=signature(marks[o].filter(p=>p.m).map(({p:[i,j],m})=>({i,j,m})));
+    templates.set(s.shape,{o,...s});
+  }
+  groups=0;links=[];decoded=[];
+  while(unseen.size){
+    const stack=[unseen.values().next().value],chain=[];
+    groups++;
+    while(stack.length){
+      const p=stack.pop();
+      if(!unseen.delete(p))continue;
+      chain.push(p);
+      for(const [dx,dy] of [[2,0],[0,2],[-2,2],[-2,0],[0,-2],[2,-2]]){
+        const q=map.get(key(p.i+dx,p.j+dy));
+        if(unseen.has(q)){links.push([p,q]);stack.push(q);}
+      }
+    }
+    const s=signature(chain),frame=templates.get(s.shape);
+    if(!frame)throw Error('Unrecognized group');
+    decoded.push(outline(frames[frame.o],s.x-frame.x,s.y-frame.y));
+  }
+  $('demo').href='./GCTS-I.html?tiles='+tile.toLowerCase()+'&marking=notch';
+  $('size').querySelector('[value=search]').textContent=(tile==='Hat'?'102':'125')+' tiles · earlier search';
+  update();
+  reset(params.get('view')==='fit'||$('size').value==='search');
+}
+function update(){
+  for(const b of document.querySelectorAll('[data-tile]'))b.setAttribute('aria-pressed',b.dataset.tile===tile);
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  const [a,b]=tile==='Hat'?['red','blue']:['blue','red'];
+  const dots=sites.filter(s=>mode==='all'||s.rare),n=dots.filter(s=>s.m>0).length;
+  $('counts').textContent=fmt(tiles.length)+' '+tile+'s  ·  '+fmt(n)+' blue  ·  '+fmt(dots.length-n)+' red'+(mode==='all'?'':'  ·  '+fmt(groups)+' groups');
+  $('note').textContent=mode==='all'?'Each dot is a single marked corner, even where several tiles agree. Choose Reversals to isolate the colors that break the usual pattern.':
+    mode==='rare'?'Only the reversed dots remain. Try Trace groups, then turn off the outlines to see the spacing between groups.':
+    'Join reversed dots two lattice steps apart. Each four-dot chain gives the position and orientation of a reflected '+tile+'. The green outlines are reconstructed from those dots. '+($('size').value==='search'?'The original patch came from a search without substitution.':'Here each reflected tile represents one direct parent at the previous scale.');
+  $('method').textContent='On the triangular grid, color every third site along each row, shifting by one site in the next row to form a triangular sublattice. In this '+tile+' patch, marked sites on that sublattice are usually '+a+' and the others '+b+'. Reversals are the exceptions. Switch tiles to see the colors trade places.';
+}
+function reset(fit){
+  const [l,r,t,b]=bounds;
+  cx=(l+r)/2;cy=(t+b)/2;
+  minScale=Math.min((w-32)/(r-l),(h-76)/(b-t));
+  scale=fit?minScale:Math.max(minScale,Math.min(w,h)/64);
+  paint();
+}
+function paint(){
+  const d=canvas.width/w;
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-cx,-cy);
+  const visible=(x,y,m)=>Math.abs(x-cx)<w/(2*scale)+m&&Math.abs(y-cy)<h/(2*scale)+m;
+  if($('edges').checked){
+    ctx.lineWidth=Math.min(.12,1/scale);ctx.strokeStyle='#b1bdbb';
+    for(const {path,center} of tiles)if(visible(...center,8))ctx.stroke(path);
+  }
+  if(mode==='trace'){
+    ctx.fillStyle='#cbeae0';ctx.strokeStyle='#31826b';ctx.lineWidth=Math.min(.14,1.35/scale);
+    for(const path of decoded){ctx.fill(path);ctx.stroke(path);}
+    ctx.strokeStyle='#1e464b';ctx.lineWidth=.26;ctx.beginPath();
+    for(const [p,q] of links)if(visible(p.u,p.v,3)){ctx.moveTo(p.u,p.v);ctx.lineTo(q.u,q.v);}
+    ctx.stroke();
+  }
+  const radius=Math.min(.84,Math.max(.36,1.55/scale));
+  for(const sign of [1,-1]){
+    ctx.fillStyle=sign>0?'#1060b6':'#d9332d';ctx.beginPath();
+    for(const p of sites)if(p.m===sign&&(mode==='all'||p.rare)&&visible(p.u,p.v,1)){
+      ctx.moveTo(p.u+radius,p.v);ctx.arc(p.u,p.v,radius,0,2*Math.PI);
+    }
+    ctx.fill();
+  }
+}
+function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  canvas.width=Math.round(w*devicePixelRatio);canvas.height=Math.round(h*devicePixelRatio);
+  if(bounds)reset(false);
+}
+function zoom(f,x=w/2,y=h/2){
+  const next=Math.min(90,Math.max(minScale,scale*f));
+  cx+=(x-w/2)*(1/scale-1/next);cy+=(y-h/2)*(1/scale-1/next);
+  scale=next;paint();
+}
+for(const b of document.querySelectorAll('[data-tile]'))b.onclick=()=>{tile=b.dataset.tile;load();};
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;update();paint();};
+$('size').onchange=load;$('edges').onchange=paint;
+$('fit').onclick=()=>reset(true);$('detail').onclick=()=>reset(false);
+$('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5);
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY);};
+let drag;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,cx,cy];};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onpointermove=e=>{if(drag){cx=drag[2]+(drag[0]-e.clientX)/scale;cy=drag[3]+(drag[1]-e.clientY)/scale;paint();}};
+resize();load();window.addEventListener('resize',resize);
+</script>
+</body>
+</html>
