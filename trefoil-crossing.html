@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trefoil Crossing</title>
+<style>
+:root{--ink:#202e39;--mute:#5f685f;--teal:#00776d;--clay:#bd4928;--line:#d5d1c4;--paper:#f8f6ef;--active:var(--teal)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:none;font-weight:600;font-size:14px;padding:10px;border-radius:9px}
+button:hover:not(:disabled),select:hover{background:#e9e6db}
+button:disabled{opacity:.43;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #3c73b1;outline-offset:3px}
+button svg{width:18px;height:18px}
+.wrap{width:min(1440px,94%);margin:auto}
+header,footer,.row,.player,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:25px 0 20px;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:normal;letter-spacing:-.045em;line-height:1.08}
+h1{font-size:clamp(33px,3.7vw,60px);display:flex;align-items:center;gap:14px}
+#logo{width:1.02em;height:1.02em;transform:rotate(-10deg)}
+.outline{border:1px solid #c8c6ba;padding:10px 15px;border-radius:30px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24vw,335px);gap:3.5%;align-items:center;padding:clamp(24px,4vh,50px) 0}
+.board{position:relative;min-width:0;isolation:isolate}
+#board{display:block;width:100%;max-height:76vh;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
+.backdrop{position:absolute;z-index:-1;inset:6% 0;background:radial-gradient(ellipse,#decaa26b,transparent 70%)}
+small,.label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.legend{color:var(--mute);font-size:13px;display:flex;gap:7px;align-items:center;justify-content:center;margin:20px 0 0}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--active);background:var(--active);box-shadow:inset 0 0 0 2px var(--paper);flex:none}
+aside{padding:6px 0}
+#turn{font-size:clamp(34px,3vw,49px);margin:10px 0;color:var(--active)}
+#hint{min-height:3.1em;color:#48545a;font-size:15px}
+#swap{margin-top:10px;font-size:13px;grid-column:1/-1}
+#swap[hidden]{display:none}
+.players{margin:22px 0;border-block:1px solid var(--line)}
+.player{position:relative;padding:15px 0;gap:11px}
+.player+.player{border-top:1px solid var(--line)}
+.player b{font-size:16px;font-weight:650;color:var(--color)}
+.player div{flex:1}
+.player span{display:block;font-size:13px;color:var(--mute)}
+.player svg{width:42px;height:46px;color:var(--color)}
+.player strong{font:normal 28px Georgia;font-variant-numeric:tabular-nums}
+#teal{--color:var(--teal)}
+#clay{--color:var(--clay)}
+.controls{display:flex;gap:10px}
+label{display:grid;gap:6px;flex:auto;font-size:12px;color:var(--mute);font-weight:600}
+select{min-width:0;border-radius:8px;padding:10px 4px 10px 8px;border:1px solid #c8c6ba;background:transparent;color:var(--ink);font-size:14px}
+.actions{gap:10px;margin-top:18px}
+.actions button{flex:1;padding:12px 4px;border:1px solid #c8c6ba}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover:not(:disabled){background:#374b5b}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding:16px 0 26px}
+footer button{font-size:13px;padding:4px 8px;font-weight:500}
+dialog{border:1px solid var(--line);border-radius:20px;padding:26px;background:var(--paper);color:var(--ink);width:min(92%,480px);box-shadow:0 22px 88px #17222f40}
+dialog::backdrop{background:#17222f66}
+dialog h3{font-size:34px}
+dialog p{margin:16px 0;color:#424e55;font-size:15px}
+dialog strong{color:var(--ink)}
+#sample{width:100%;display:block;height:118px}
+#rules .primary{width:100%}
+#targets polygon{fill:transparent;stroke:transparent;cursor:pointer;outline:none}
+#targets polygon:is(:hover,:focus-visible){stroke:var(--active);stroke-width:3;fill:var(--active);fill-opacity:.11}
+#targets polygon:focus-visible{stroke-dasharray:6 3}
+#pawn,#preview,.pins{pointer-events:none}
+@media(max-width:880px){
+.wrap{width:min(94%,740px)}
+main{display:flex;flex-direction:column;gap:18px;padding:18px 0}
+aside{display:contents}
+.board{width:100%;order:2}
+#status{order:1;width:100%;display:grid;grid-template-columns:1fr auto;align-items:center}
+#turn{grid-column:1;grid-row:1;margin:0;font-size:32px}
+#step{grid-column:2;grid-row:1}
+#hint{grid-column:1/-1;min-height:0;font-size:14px;margin-top:6px}
+.legend{margin-top:12px}
+#panel{width:100%;order:3}
+.players{display:flex;gap:16px;margin:0 0 12px}
+.player{flex:1;padding:10px 0;gap:7px}
+.player+.player{border:0}
+.player strong{font-size:22px}
+.player svg{width:32px;height:36px}
+.player span{font-size:12px}
+.actions{margin-top:10px}
+header{padding:16px 0}
+}
+@media(max-width:540px){
+h1{font-size:clamp(22px,6.5vw,32px);gap:7px}
+.outline{font-size:12px;padding:7px 10px;gap:5px}
+header{gap:5px}
+#turn{font-size:28px}
+.legend,footer{font-size:12px}
+.player b{font-size:14px}
+.player span{font-size:11px}
+.player svg{width:26px}
+dialog{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><svg id="logo" viewBox="-80 -80 160 160" aria-hidden="true"></svg>Trefoil Crossing</h1>
+  <button id="help" class="outline"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M7.5 8a2.5 2.5 0 1 1 4 2q-1.5.8-1.5 2M10 13.4v1.8"/></svg>How to play</button>
+</header>
+<main>
+  <section class="board" aria-label="Game board">
+    <div class="backdrop"></div>
+    <svg id="board" role="group" aria-label="Choose a ring to turn the Trefoil"></svg>
+    <p class="legend"><i class="dot"></i><span id="legend"></span></p>
+  </section>
+  <aside>
+    <div id="status" role="status" aria-live="polite" aria-atomic="true">
+      <small id="step"></small><h2 id="turn"></h2><p id="hint"></p>
+      <button hidden id="swap" class="outline">Swap sides and keep the opening</button>
+    </div>
+    <div id="panel">
+      <div class="players">
+        <div class="player" id="teal">
+          <svg viewBox="-36 -40 72 80" aria-hidden="true"><path fill="currentColor" d="M0-38 33-19 33 19 0 38-33 19-33-19Z"/><path fill="none" stroke="#fff" stroke-width="4" d="M-21 0H21M-10-11-21 0-10 11M10-11 21 0 10 11"/></svg>
+          <div><b id="name1">Teal</b><span>Left to right</span></div><strong id="score1">0</strong>
+        </div>
+        <div class="player" id="clay">
+          <svg viewBox="-36 -40 72 80" aria-hidden="true"><path fill="currentColor" d="M0-38 33-19 33 19 0 38-33 19-33-19Z"/><path fill="none" stroke="#fff" stroke-width="4" d="M0-21V21M-11-10 0-21 11-10M-11 10 0 21 11 10"/></svg>
+          <div><b id="name2">Clay</b><span>Top to bottom</span></div><strong id="score2">0</strong>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Opponent<select id="mode"><option value="ai">Computer</option><option value="local">Pass &amp; play</option></select></label>
+        <label>Board size<select id="size"><option value="5">Small</option><option value="7" selected>Classic</option><option value="9">Large</option></select></label>
+      </div>
+      <div class="actions">
+        <button id="undo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h10a5 5 0 0 1 0 10H9"/></svg>Undo</button>
+        <button id="new" class="primary">New game</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer><span>One shared piece. Two crossings.</span><button id="mesh" aria-pressed="true">Hide kite lines</button></footer>
+</div>
+<dialog id="rules">
+ <div class="row"><h3>How to play</h3><button aria-label="Close" onclick="this.closest('dialog').close()">Close</button></div>
+ <p><strong>Connect your two edges.</strong> Teal crosses from left to right. Clay crosses from top to bottom. Your hexagons must share edges. The first chain across wins.</p>
+ <svg id="sample" aria-label="A Trefoil turns around a brass pivot and enters the highlighted hexagon." role="img"></svg>
+ <p><strong>Choose a ring.</strong> Both players move the same six-kite Trefoil. Each half-turn swings it around a brass pin into one new hexagon. The first unclaimed hexagon it enters is yours for the rest of the game.</p>
+ <p><strong>Use a detour.</strong> You can take up to three half-turns, passing through either color. If none can reach fresh ground, the nearest fresh hexagons open up. The piece automatically follows a shortest route to your ring.</p>
+ <p><strong>Think one turn ahead.</strong> Wherever the Trefoil lands is where your opponent starts.</p>
+ <p><strong>Pass &amp; play.</strong> After the opening, Player 2 can take Teal and its first hexagon. Player 1 then moves as Clay. Choosing a ring instead keeps the original sides.</p>
+ <button class="primary" onclick="this.closest('dialog').close()">Got it</button>
+</dialog>
+<dialog id="confirm"><h3>Start a new game?</h3><p>This will clear the current board.</p><div class="actions"><button id="cancel">Keep playing</button><button class="primary" id="restart">Start fresh</button></div></dialog>
+<script>
+"use strict";
+// Integer honeycomb coordinates. The Trefoil consists of two consecutive
+// kites in each hexagon at a trivalent vertex, with consistent handedness.
+const offsets = [[1,-1],[1,1],[0,2],[-1,1],[-1,-1],[0,-2]];
+const pixel = ([x,y]) => [x * 20 * Math.sqrt(3), y * 20];
+const mid = (a,b) => a.map((x,i) => (x+b[i])/2);
+function board(n) {
+  const cells = [], verts = new Map();
+  for(let r=0;r<n;r++) for(let q=0;q<n;q++){
+    const id = cells.length, x=2*q+r, y=3*r;
+    const corners = offsets.map(([u,v]) => {
+      const point = [x+u,y+v], key = point.join();
+      if(!verts.has(key)) verts.set(key,{point,hex:[],edges:[]});
+      const node=verts.get(key);
+      node.hex.push(id);
+      return node;
+    });
+    cells.push({id,q,r,p:pixel([x,y]),corners,near:[],name:String.fromCharCode(65+q)+(r+1)});
+  }
+  const nodes = [...verts.values()].filter(v=>v.hex.length===3);
+  for(const v of nodes){
+    v.p=pixel(v.point);
+    for(const id of v.hex) {
+      const c=cells[id], i=c.corners.indexOf(v);
+      const w=c.corners[(i+1)%6];
+      if(w.hex.length===3) v.edges.push({to:w, target:w.hex.find(k=>!v.hex.includes(k))});
+    }
+  }
+  for(const c of cells){
+    for(const [dq,dr] of [[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]]){
+      const q=c.q+dq, r=c.r+dr;
+      if(q>=0&&r>=0&&q<n&&r<n)c.near.push(r*n+q);
+    }
+  }
+  const k=Math.floor((n-1)/2);
+  const start=cells[k*n+k].corners[1];
+  return {n,cells,nodes,start};
+}
+// Search only through previously claimed entries. Stop on the first fresh
+// cell of each route. Retain the shortest approach to each destination.
+function options(pos,marks,limit=3) {
+  const queue=[{at:pos,route:[]}], visited=new Set([pos]), found=new Map();
+  for(const {at,route} of queue){
+    if(route.length>=limit && found.size)break;
+    for(const edge of at.edges){
+      const {to,target}=edge;
+      if(!marks[target]){
+        if(!found.size) limit=Math.max(limit,route.length+1);
+        if(!found.has(target))found.set(target,{target,to,route:[...route,edge]});
+      }else if(!visited.has(to)){
+        visited.add(to);
+        queue.push({at:to,route:[...route,edge]});
+      }
+    }
+  }
+  return [...found.values()];
+}
+function connection({n,cells},marks,side){
+  const parent=new Int16Array(cells.length).fill(-1),queue=[];
+  for(let i=0;i<n;i++){
+    const j=side===1?i*n:i;
+    if(marks[j]===side){parent[j]=j;queue.push(j)}
+  }
+  for(let j of queue){
+    if((side===1?cells[j].q:cells[j].r)===n-1){
+      const path=[j];
+      while(parent[j]!==j)path.push(j=parent[j]);
+      return path;
+    }
+    for(const k of cells[j].near)if(marks[k]===side && parent[k]<0){
+      parent[k]=j;
+      queue.push(k);
+    }
+  }
+  return null;
+}
+// Minimum number of unclaimed hexagons needed to link the two rails.
+// A bucket queue suffices for the two edge costs, zero and one.
+function gap({n,cells},a,s){
+  const d=new Uint8Array(a.length).fill(255), buckets=[[]];
+  function visit(j,cost){
+    if(a[j]===3-s)return;
+    const v=cost+(a[j]===0);
+    if(v>=d[j])return;
+    d[j]=v;
+    (buckets[v]??=[]).push(j);
+  }
+  for(let i=0;i<n;i++)visit(s===1?i*n:i,0);
+  for(let i=0;i<buckets.length;i++)for(const j of buckets[i]||[]){
+    if(d[j]!==i)continue;
+    if((s===1?cells[j].q:cells[j].r)===n-1)return i;
+    for(const k of cells[j].near)visit(k,i);
+  }
+  return 100;
+}
+function choose(b,a,pos,side){
+  // Negamax looks at the actual replies permitted by the shared piece.
+  function search(at,s,depth,alpha,beta){
+    const moves=options(at,a);
+    let best=-Infinity;
+    for(const m of moves){
+      a[m.target]=s;
+      let value;
+      if(connection(b,a,s)) value=10000+depth;
+      else if(depth>1)value=-search(m.to,3-s,depth-1,-beta,-alpha);
+      else value=(gap(b,a,3-s)-gap(b,a,s))*10;
+      a[m.target]=0;
+      best=Math.max(best,value);
+      alpha=Math.max(alpha,value);
+      if(alpha>=beta)break;
+    }
+    return best;
+  }
+  const moves=options(pos,a);
+  let choice,best=-Infinity;
+  for(const m of moves){
+    const cell=b.cells[m.target];
+    a[m.target]=side;
+    const score=connection(b,a,side)?20000:-search(m.to,3-side,3,-Infinity,Infinity);
+    const value=score+0.25*(gap(b,a,3-side)-gap(b,a,side))
+      +cell.near.filter(j=>a[j]===side).length*0.09+Math.random()*0.2;
+    a[m.target]=0;
+    if(value>best){choice=m;best=value}
+  }
+  return choice;
+}
+const $=id=>document.getElementById(id);
+const color=['#f7efdc','#00776d','#c24e2b'], names=['','Teal','Clay'];
+const hex=c=>c.corners.map(v=>pixel(v.point));
+const poly=(points,attrs='')=>'<polygon points="'+points.join(' ')+'" '+attrs+'/>';
+const line=(a,b,attrs='')=>'<path d="M'+a+'L'+b+'" '+attrs+'/>';
+const dot=(p,r,fill,attrs='')=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" '+attrs+'/>';
+const group=(p,s)=>'<g transform="translate('+p+')">'+s+'</g>';
+const local=(p,v)=>[p[0]-v.p[0],p[1]-v.p[1]];
+function wings(b,v){
+  return v.hex.map(id=>{
+    const c=b.cells[id],h=hex(c),i=c.corners.indexOf(v);
+    const at=k=>h[(i+k+6)%6];
+    return [mid(at(0),at(1)),at(1),mid(at(1),at(2)),c.p,mid(at(-1),at(0))].map(p=>local(p,v));
+  });
+}
+function outline(b,v){
+  const parts=wings(b,v), loop=parts.shift();
+  while(parts.length){
+    const i=parts.findIndex(w=>String(w[0])===String(loop.at(-1)));
+    if(i<0)throw Error('Open Trefoil');
+    loop.push(...parts.splice(i,1)[0].slice(1));
+  }
+  return loop.slice(0,-1);
+}
+function piece(b,v){
+  const path=outline(b,v), w=wings(b,v);
+  let s=poly(path,'fill="#182a38" stroke="#122330" stroke-width="3" stroke-linejoin="round"');
+  for(const [i,t] of w.entries()){
+    s+=poly([[0,0],...t],'fill="'+['#2d4355','#24394d','#203447'][i]+'"');
+    s+=line([0,0],t[2],'stroke="#ecce8c" stroke-width="0.9"');
+    s+=dot(t[2],1.6,'#edcc86');
+  }
+  for(const t of w)s+=dot(t[0],3.4,'#ecc680','stroke="#172a38" stroke-width="1.6"');
+  return s+dot([0,0],7,'#162938','stroke="#d7ad63" stroke-width="1.6"')+dot([0,0],3.6,'#f5d797');
+}
+const defs='<defs><linearGradient id="ivory" x2=".35" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#eee3ca"/></linearGradient>'+
+  '<filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity=".32"/></filter></defs>';
+function diagram(){
+  const b=board(5),v=b.start,e=v.edges[0],p=mid(v.p,e.to.p);
+  $('logo').innerHTML=piece(b,v);
+  $('sample').setAttribute('viewBox',[p[0]-106,p[1]-84,212,168].join(' '));
+  $('sample').innerHTML=[...v.hex,e.target].map(id=>poly(hex(b.cells[id]),'stroke="#bdb29c" fill="'+(id===e.target?'#9ed6c5':'#f6edd8')+'"')).join('')+
+    group(v.p,'<g opacity=".32">'+piece(b,v)+'</g>')+group(e.to.p,piece(b,e.to))+
+    dot(p,5,'#f9d483','stroke="#152435" stroke-width="2"');
+}
+let b,marks,pos,side,moves,historyList,won,busy,epoch=0,ai,mesh=true,swapped=false;
+function drawBoard(){
+  const svg=$('board'),end=b.cells.at(-1).p;
+  svg.setAttribute('viewBox',[-55,-56,end[0]+110,end[1]+118].join(' '));
+  let rails='',faces='',seams='',base='';
+  for(const c of b.cells){
+    const h=hex(c),owner=marks[c.id],edge=b.n-1;
+    const border=[c.q===edge?1:0,c.r===edge?2:0,c.r===edge?2:c.q===0?1:0,
+      c.q===0?1:0,c.r===0?2:0,c.r===0?2:c.q===edge?1:0];
+    for(let i=0;i<6;i++){
+      const x=h[i],y=h[(i+1)%6];
+      if(border[i])rails+=line(x,y,'stroke="'+color[border[i]]+'" stroke-width="20" stroke-linecap="round"');
+      if(mesh)seams+=line(c.p,mid(x,y),'stroke="'+(owner?'#ffffff':'#9e8c6e')+'" stroke-width=".8" opacity="'+(owner?'.17':'.31')+'"');
+    }
+    base+=poly(h,'fill="#b9a889" stroke="#ac9876" stroke-width="3"');
+    faces+=poly(h,'stroke="#b7aa90" stroke-width="1.6" fill="'+(owner?color[owner]:'url(#ivory)')+'"');
+    if(owner){
+      const symbol=owner===1?'M-12 0H12M-6-6-12 0-6 6M6-6 12 0 6 6':'M0-12V12M-6-6 0-12 6-6M-6 6 0 12 6 6';
+      faces+=group(c.p,'<path d="'+symbol+'" fill="none" stroke="#fff" opacity=".82" stroke-linejoin="round" stroke-width="2.4"/>');
+    }
+  }
+  let targets='',pins='';
+  if(!busy&&!won)for(const m of moves){
+    const c=b.cells[m.target],ink=color[side],n=m.route.length;
+    pins+=poly(hex(c),'fill="'+ink+'" opacity=".13"')+dot(c.p,15,'#fffdf2','stroke="'+ink+'" stroke-width="2.5"')+dot(c.p,9,ink);
+    targets+=poly(hex(c),'tabindex="0" role="button" data-id="'+m.target+'" aria-label="Claim '+c.name+' in '+n+' half-turn'+(n===1?'':'s')+'"');
+  }
+  let win='';
+  if(won){
+    const chain=won.map(id=>b.cells[id].p);
+    win='<polyline points="'+chain.join(' ')+'" fill="none" stroke="#fff2b1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+      chain.map(p=>dot(p,7,'#fff2b1','stroke="'+color[side]+'" stroke-width="2"')).join('');
+  }
+  svg.innerHTML=defs+'<g transform="translate(0 5)" opacity=".45">'+rails+base+'</g>'+rails+faces+seams+
+    '<g id="preview"></g><g class="pins">'+pins+'</g><g id="pawn" filter="url(#shadow)" opacity="'+(won?.35:1)+'">'+group(pos.p,piece(b,pos))+'</g>'+win+'<g id="targets">'+targets+'</g>';
+  for(const el of $('targets').children){
+    const move=moves.find(m=>m.target===Number(el.dataset.id));
+    el.onpointerenter=el.onfocus=()=>preview(move);
+    el.onpointerleave=el.onblur=()=>preview(null);
+    el.onclick=()=>play(move);
+    el.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();play(move,true)}
+    };
+  }
+}
+function legend(){
+  $('legend').textContent=won?'Winning chain':busy?(ai&&side===2?'Computer is moving…':'Turning…'):
+    moves[0].route.length>3?'Nearest fresh hexagons are open':'Choose a ring to claim a hexagon';
+}
+function preview(m){
+  if(busy||won)return;
+  if(!m){$('preview').innerHTML='';legend();return}
+  const n=m.route.length;
+  $('legend').textContent=b.cells[m.target].name+' · '+n+' half-turn'+(n===1?'':'s')+(n>3?' · escape':'');
+  $('preview').innerHTML=group(m.to.p,poly(outline(b,m.to),'stroke="#21374b" fill="#21374b" fill-opacity=".2" stroke-width="2" stroke-dasharray="5 3"'))+
+    '<polyline points="'+[pos.p,...m.route.map(e=>e.to.p)].join(' ')+'" fill="none" stroke="#243e52" stroke-width="3" stroke-dasharray="4 4"/>';
+}
+function render(){
+  document.documentElement.style.setProperty('--active',side===1?'var(--teal)':'var(--clay)');
+  $('name1').textContent=ai?'You · Teal':(swapped?'P2':'P1')+' · Teal';
+  $('name2').textContent=ai?'Computer · Clay':(swapped?'P1':'P2')+' · Clay';
+  $('swap').hidden=ai||swapped||busy||historyList.length!==1;
+  for(let s=1;s<=2;s++)$('score'+s).textContent=marks.filter(m=>m===s).length;
+  $('step').textContent=won?'Game over':(ai?'':'P'+(swapped?3-side:side)+' · ')+'Turn '+(historyList.length+1);
+  $('turn').textContent=won?(ai?(side===1?'You win!':'Computer wins'):names[side]+' wins!'):
+    ai?(side===1?'Your turn':'Computer’s turn'):names[side]+' to move';
+  $('hint').textContent=won?names[side]+' connected both edges in '+historyList.length+' turns.':
+    side===1?'Link the two teal edges with a chain of touching hexagons.':'Link the two clay edges with a chain of touching hexagons.';
+  $('undo').disabled=!historyList.length&&!busy;
+  $('mesh').disabled=busy;
+  $('new').textContent=won?'Play again':'New game';
+  drawBoard();legend();
+}
+function reset(){
+  epoch++;ai=$('mode').value==='ai';b=board(Number($('size').value));
+  marks=Array(b.cells.length).fill(0);pos=b.start;historyList=[];side=1;
+  won=null;busy=false;swapped=false;moves=options(pos,marks);render();
+}
+function animate(from,to,token,speed){
+  const pivot=mid(from.p,to.p),start=performance.now(),pawn=$('pawn');
+  pawn.innerHTML=group(from.p,piece(b,from));
+  return new Promise(resolve=>{
+    function tick(t){
+      if(token!==epoch)return resolve();
+      const f=Math.min(1,Math.max(0,(t-start)/speed));
+      pawn.setAttribute('transform','rotate('+(180*f*f*(3-2*f))+' '+pivot.join(' ')+')');
+      if(f<1)requestAnimationFrame(tick);else resolve();
+    }
+    requestAnimationFrame(tick);
+  });
+}
+async function play(m,keyboard=false,computer=false){
+  if(won||(!computer&&busy))return;
+  const token=epoch;
+  busy=true;render();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const speed=Math.max(100,Math.min(380,920/m.route.length));
+  $('preview').innerHTML=dot(b.cells[m.target].p,14,color[side]);
+  let at=pos;
+  for(const edge of m.route){
+    if(!reduce)await animate(at,edge.to,token,speed);
+    if(epoch!==token)return;
+    at=edge.to;
+  }
+  historyList.push({pos,target:m.target,side});
+  pos=m.to; marks[m.target]=side;
+  won=connection(b,marks,side);
+  if(!won)side=3-side;
+  moves=won?[]:options(pos,marks);
+  busy=!won&&ai&&side===2;render();
+  if(busy){
+    await new Promise(r=>setTimeout(r,420));
+    if(epoch===token)play(choose(b,marks,pos,side),keyboard,true);
+  }else if(keyboard){
+    (won?$('new'):$('targets').firstElementChild)?.focus({preventScroll:true});
+  }
+}
+$('swap').onclick=()=>{swapped=true;render()};
+$('undo').onclick=()=>{
+  epoch++;
+  if(!busy&&swapped&&historyList.length===1){swapped=false;render();return}
+  if(!(busy&&side===1))do{
+    const move=historyList.pop();
+    if(!move)break;
+    side=move.side;pos=move.pos;marks[move.target]=0;
+  }while(ai&&side!==1);
+  won=null;busy=false;moves=options(pos,marks);render();
+};
+function requestReset(){
+  if(won||(!historyList.length&&!busy))reset();
+  else $('confirm').showModal();
+}
+$('confirm').onclose=()=>{
+  $('size').value=b.n;$('mode').value=ai?'ai':'local';
+};
+$('new').onclick=$('size').onchange=$('mode').onchange=requestReset;
+$('cancel').onclick=()=>$('confirm').close();
+$('restart').onclick=()=>{reset();$('confirm').close()};
+$('help').onclick=()=>$('rules').showModal();
+$('mesh').onclick=()=>{
+  mesh=!mesh;$('mesh').textContent=mesh?'Hide kite lines':'Show kite lines';
+  $('mesh').setAttribute('aria-pressed',String(mesh));drawBoard();
+};
+diagram();reset();
+</script>
+</body>
+</html>
