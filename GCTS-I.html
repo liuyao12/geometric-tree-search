@@ -64,7 +64,7 @@
                       <iframe id="mathbb-tiler" title="Interactive Hat and Turtle tiler" srcdoc="&lt;!doctype html>&lt;meta name='viewport' content='width=device-width,initial-scale=1'>&lt;style>
                         html,body { margin:0; height:100%; }
                         @media(max-width:450px) { .widget-ui { flex-basis:40% !important; min-width:0; padding:6px !important; } }
-                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=pinwheel-1'>&lt;/script>"></iframe>
+                      &lt;/style>&lt;body>&lt;script src='assets/gcts-tiler-standalone.js?v=notch-1'>&lt;/script>"></iframe>
                     </div>
                     <div hidden id="tiling-panel-page" role="tabpanel" aria-labelledby="panel-tiling-tab">
                     <div class="interactive-toolbar" aria-label="Turtle tiling controls">
@@ -79,7 +79,7 @@
 
                       </div>
                       <div class="toolbar-row toolbar-toggle-row">
-                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="stripes" hidden disabled>Rank 1 · Pinwheel</option><option value="rank1">rank 1</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
+                        <label class="toolbar-toggle">Tiling with <select id="turtle-marking-source"><option value="none">no marking</option><option value="stripes" hidden disabled>Rank 1 · Pinwheel</option><option value="rank1">rank 1</option><option value="notch">Rank 1 · Notches</option><option value="rank3" selected>rank 3 · constant</option><option value="rank3-d4" hidden disabled>rank 3 + D₄ correlations (experimental)</option><option value="alternating">rank 3 · alternating</option><option value="failures" hidden disabled>rank 3 · from failures</option></select></label>
                         <label hidden id="hat-stripe-face-label">Face <select id="hat-stripe-face" aria-label="Stripe face"><option value="0">Front</option><option value="1">Back, flipped</option></select></label>
                         <label style="display:none" class="toolbar-toggle mark-extension-control is-disabled" id="turtle-mark-extension-control"><span id="turtle-mark-extension-label">extent</span> <input type="number" id="turtle-mark-extension" min="0" max="9" step="1" value="1" inputmode="numeric" aria-label="Marking extent in lattice steps" disabled>
         </label>
@@ -113,6 +113,7 @@
         <p>Naturally, if the tile \(t_i\) itself has inherent symmetry, in the sense that \(t_i({\bf x}) = t_i(g^{-1}{\bf x})\), we should "quotient it out" from \(G\) when searching for \(K_i\).</p>
         <p>The base search counts each placement once before checking for forced moves or drawing a random move. For the same tile, two choices of orientation and anchor give one placement if they produce the same point values and active markings everywhere. For example, an unmarked regular hexagon has one orientation up to translation. A marking can distinguish rotations that preserve its outline.</p>
         <p><a href="./GCTS-I.html?tiles=hat">Try the Pinwheel marking</a>, the default for Hats, or <a href="./gcts-hat-editor.html?hat=loops&amp;patch=1#view=front&amp;through=0&amp;tiles=1">inspect both faces in the editor</a>. At a marked boundary point, match the stripe ends on each face. On the front, \(+1+1=+2\) closes the pair immediately. On the back, \((-1)+(-1)=-2\) does the same. A third end on a paired face is forbidden, even if the other face is still open. Hover over a point to see which ends still need a match.</p>
+        <p><a href="./GCTS-I.html?tiles=hat&amp;marking=notch">Try Rank 1 · Notches</a> or <a href="./notches.html">explore the colors on large Hat and Turtle patches</a>. Walk counterclockwise around a tile. At each \(270^\circ\) notch, mark the corner just before it blue \((+1)\) and the one just after it red \((-1)\). Where two colors meet they must agree. A blank accepts either color. At each shared point, the corner rays must also line up on a common grid of quarter turns or third turns.</p>
         <p>The search keeps a placement only if the Hats at each marked point fit into a local arrangement that completes both pairs. A blank corner cannot occupy a marked point. The rule has rank \(1\) and extent \(0\). Each quarter turn at a marked point contributes one arm, so the angle and the front count determine the back count. <a href="./gcts-hat-descent.html">See how the loops reveal parent Hats.</a></p>
         <p><a href="./gcts-kagome-markings.html">Explore stripe patterns around a single center tile.</a> The search places unmarked Hats or Turtles around one tile of another kind. The viewer adds the markings afterward. Compare the two faces, reveal the tile boundaries, or inspect the pattern one ring at a time.</p>
         <p>
@@ -165,6 +166,7 @@
   </main>
 
   <script type="module">
+    import {NotchMarking,drawNotch} from './assets/notch-marking.js?v=1';
     import {HatStripeMarking,hatStripeData,stripePairLabels} from './assets/hat-face-stripes.js?v=hat-pairs-2';
     import { CombinedTurtleMarking } from './assets/d4-turtle-marking.js';
     import { CorrelatedD4TurtleMarking } from './assets/d4-turtle-predictive.js?v=correlated-1';
@@ -208,6 +210,7 @@
       let displayMarking = null;
       const markingEnabled = () => markingSource !== 'none';
       const stripeSide = document.getElementById('hat-stripe-face');
+      const usingNotches = () => markingSource === 'notch';
       const faceStripes = () => markingSource === 'stripes';
       const backView = () => faceStripes() && stripeSide.value === '1';
       let stripeViewWidth = 0, stripeSearch = null;
@@ -219,7 +222,7 @@
       const previewingHatRank3 = () => supportsHatRank3() && markingSource === 'none';
       const hasHatStripes = () => usingHatRank3() || previewingHatRank3();
       const sharedAlternatingField = () => markingSource === 'alternating' || (selectedTileSet === 'mixed' && hasHatStripes());
-      const genericMode = () => selectedTileSet !== 'turtle' || markingSource === 'learned';
+      const genericMode = () => usingNotches() || selectedTileSet !== 'turtle' || markingSource === 'learned';
       const sqrt2 = Math.sqrt(2);
       const sqrt3 = Math.sqrt(3);
       const sqrt6 = Math.sqrt(6);
@@ -1605,6 +1608,13 @@
         return placement.faceData ??= hatStripeData(placement.orientation,placement.translation);
       }
       function drawMarkings(placement) {
+        if (usingNotches()) {
+          for (const entry of placement.markings) {
+            const q = projectA2(entry.point), pos = worldToScreen(q.x,q.y);
+            drawNotch(ctx,pos.x,pos.y,entry.value,Math.min(8,scale*10));
+          }
+          return;
+        }
         if (faceStripes()) {
           ctx.save();
           ctx.lineCap = 'round';
@@ -1650,7 +1660,7 @@
       }
 
       function drawExteriorMarkingPoints(placement) {
-        if (!markingEnabled() || faceStripes() || displaysSignedSegments(placement)) return;
+        if (!markingEnabled() || usingNotches() || faceStripes() || displaysSignedSegments(placement)) return;
         const occupancyKeys = new Set(placement.occupancy.map(item => key3(item.point)));
         const exterior = new Map();
         placement.markings.forEach(entry => {
@@ -1772,6 +1782,11 @@
             return lines;
           }
           const mark = markStateAt(pointEntry.point);
+          if (usingNotches()) {
+            const m = mark.vector[0];
+            lines.push(m == null ? 'No notch sign' : m > 0 ? 'Blue  +1' : 'Red  −1');
+            return lines;
+          }
           if ((markingSource === 'standard' && markingRank === 1) || scalarTurtlePreview()) {
             lines.push(`m=${mark.vector.some(value => value !== null && value !== 0) ? 1 : 0}`);
           } else {
@@ -2190,6 +2205,7 @@
       let fixedDisplayCache = null;
       const previewEntriesCache = new WeakMap();
       function createPanelFixedMarking() {
+        if (usingNotches()) return new NotchMarking();
         if (faceStripes()) return stripeSearch = new HatStripeMarking();
         if (markingSource === 'rank3-d4') {
           const combined = new CombinedTurtleMarking(new FixedA2Marking(markingExtension, {pointFilter: usingSublattice() ? isTurtleSublatticeVector : null, rank:3, tiles:['turtle']}));
@@ -2214,7 +2230,7 @@
           const symmetry = placement.orientation.symmetry;
           const spec = {tile:placement.tile,orientation:placement.orientation.index,translation:[...placement.translation]};
           const learner = createConnectionLearner(selectedTileSet,{lattice:usingSublattice()?'turtle-sublattice':'A2'}), full = learner.materialize(spec);
-          const fixed = markingSource === 'standard' || usingFailureMarking() ? fixedPanelMarking() : null;
+          const fixed = markingSource === 'standard' || usingFailureMarking() || usingNotches() ? fixedPanelMarking() : null;
           return {sharedSpec:spec,orientation:{...symmetry,orientationIndex:placement.orientation.index,planeSign:parity(symmetry.permutation)},translation:spec.translation,
             vertices3d:full.loop,points:full.loop.map(projectA2),occupancy:[...placement.orientation.occupancy.values()].map(e=>({point:add3(e.point,spec.translation),value:e.weight,kind:e.weight===12?'interior':'vertex'})),
             markings:fixed?markingEntries(fixed,placement):displayMarking?learner.entries(spec,activeMarkingSupport(displayMarking)):[],markSegments:fixed?.segments?.(placement)??[],values:[],generation:placement.generation,...extras};
@@ -2469,6 +2485,7 @@
         if (!playbackPlacements) playbackPlacements = tilingOrder.slice(0, Math.max(1, shownTiles));
         trialGhost = null;
         if (markingSource === 'learned') statusText = 'branching with provisional learned marking';
+        else if (usingNotches()) statusText = 'matching notch signs and corner angles';
         else if (faceStripes()) statusText = 'matching both stripe faces';
         else statusText = useMarking ? `branching with rank-${markingRank} marking constraints` : 'branching without marking constraints';
         if (usingSublattice()) statusText += ' on the turtle sublattice';
@@ -2659,7 +2676,7 @@
         const saved=[...markingLibrary.values()].filter(model=>markingDomain(model)===markingContext()).sort((a,b)=>b.marking.createdAt.localeCompare(a.marking.createdAt));
         for(const model of saved){const option=document.createElement('option');option.value=`learned:${model.marking.id}`;option.textContent=markingName(model);option.dataset.learnedMarking=model.marking.id;markingSourcePicker.append(option);}
         syncMarkingSelection();
-        sublatticeToggle.disabled = faceStripes();
+        sublatticeToggle.disabled = faceStripes() || usingNotches();
         updateMarkingButton();
       }
       function configurePanel(setId, source, {
@@ -2675,6 +2692,7 @@
           else extent = Math.min(extent, failureExtent(setId));
         }
         if (source === 'rank3-d4') { markingRank = 3; if (setId !== 'turtle') source = 'standard'; else extent = 1; }
+        if (source==='notch') { markingRank=1; extent=0; sublatticeToggle.checked=false; }
         if (source==='stripes') {
           if (setId!=='hat' || usingSublattice()) source='none';
           else { markingRank=1; extent=0; stripeSide.value='0'; }
@@ -2754,7 +2772,7 @@
       tileSetInputs.forEach(input=>input.addEventListener('change',()=>{
         if(!input.checked)return;
         markingRank = 3;
-        const source = input.value === 'hat' && !usingSublattice() ? 'stripes'
+        const source = usingNotches() ? 'notch' : input.value === 'hat' && !usingSublattice() ? 'stripes'
           : supportsFailureMarking(input.value) ? 'failures' : 'standard';
         configurePanel(input.value, learningPanelVisible() ? 'none' : source);
         if(learningPanelVisible())requestLearningFor(input.value);
@@ -2850,7 +2868,7 @@
         if(!document.getElementById('widget-panel-page').hidden){syncWidgetStage();return;}
         if(!document.getElementById('j-panel-page').hidden)return;
         // Keep a manually selected mixed or rank-three rule while the reader scrolls.
-        if (manualPanelMode && (faceStripes() || markingSource === 'rank3-d4' || hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
+        if (manualPanelMode && (usingNotches() || faceStripes() || markingSource === 'rank3-d4' || hasHatStripes() || markingSource === 'alternating' || usingFailureMarking() || (markingSource === 'standard' && (markingRank === 3 || selectedTileSet === 'mixed')))) return;
         const heading = document.getElementById('anchor-learning');
         const anchor = heading.getBoundingClientRect().top <= window.innerHeight * .65
           ? 'learning' : demoStageForScroll();
@@ -2901,7 +2919,9 @@
       if (params.has('tiles') || params.has('marking')) panelView('tiling');
       if(params.get('rule')==='j'||params.get('view')==='j'){if(params.get('demo')==='rotation')document.getElementById('j-search-frame').src='GCTS-J-rotation.html?embedded=1&v=20261102-j-rotation';panelView('j');window.requestAnimationFrame(()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});window.addEventListener('load',()=>{updateTextWrap();window.requestAnimationFrame(fitJPanelToViewport);});}
       else
-      if(['stripes','pinwheel'].includes(params.get('marking')) ||
+      if(params.get('marking')==='notch'){
+        configurePanel(['mixed','turtle'].includes(params.get('tiles')) ? params.get('tiles') : 'hat','notch');
+      } else if(['stripes','pinwheel'].includes(params.get('marking')) ||
          (params.get('tiles')==='hat' && !params.has('marking'))){
         sublatticeToggle.checked=false;
         configurePanel('hat','stripes');
