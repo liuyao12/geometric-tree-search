@@ -32,8 +32,6 @@ small,.label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:
 aside{padding:6px 0}
 #turn{font-size:clamp(34px,3vw,49px);margin:10px 0;color:var(--active)}
 #hint{min-height:3.1em;color:#48545a;font-size:15px}
-#swap{margin-top:10px;font-size:13px;grid-column:1/-1}
-#swap[hidden]{display:none}
 .players{margin:22px 0;border-block:1px solid var(--line)}
 .player{position:relative;padding:15px 0;gap:11px}
 .player+.player{border-top:1px solid var(--line)}
@@ -60,10 +58,20 @@ dialog p{margin:16px 0;color:#424e55;font-size:15px}
 dialog strong{color:var(--ink)}
 #sample{width:100%;display:block;height:118px}
 #rules .primary{width:100%}
-#targets polygon{fill:transparent;stroke:transparent;cursor:pointer;outline:none}
-#targets polygon:is(:hover,:focus-visible){stroke:var(--active);stroke-width:3;fill:var(--active);fill-opacity:.11}
-#targets polygon:focus-visible{stroke-dasharray:6 3}
-#pawn,#preview,.pins{pointer-events:none}
+
+#board [role=button]{cursor:pointer;outline:none;touch-action:manipulation}
+#board [role=button]:is(:focus-visible,:hover) .halo{stroke:#e3a539;stroke-width:7}
+#play{width:100%;min-height:46px}
+#play:disabled{opacity:1;background:#edeade;color:#48545a;border-color:transparent}
+#play:not(:disabled){background:var(--active)}
+#board{max-height:70vh}
+#sample{height:130px}
+.legend{min-height:24px;text-align:center}
+.players{margin:16px 0}
+.player strong{font:600 12px system-ui;color:var(--mute);text-align:right}
+.player svg{width:46px}
+#hint{min-height:3em}
+.dot{background:#213547;border-color:#213547}
 @media(max-width:880px){
 .wrap{width:min(94%,740px)}
 main{display:flex;flex-direction:column;gap:18px;padding:18px 0}
@@ -72,13 +80,13 @@ aside{display:contents}
 #status{order:1;width:100%;display:grid;grid-template-columns:1fr auto;align-items:center}
 #turn{grid-column:1;grid-row:1;margin:0;font-size:32px}
 #step{grid-column:2;grid-row:1}
-#hint{grid-column:1/-1;min-height:0;font-size:14px;margin-top:6px}
+#play{margin-top:0}#hint{grid-column:1/-1;min-height:0;font-size:14px;margin-top:6px}
 .legend{margin-top:12px}
 #panel{width:100%;order:3}
 .players{display:flex;gap:16px;margin:0 0 12px}
 .player{flex:1;padding:10px 0;gap:7px}
 .player+.player{border:0}
-.player strong{font-size:22px}
+.player strong{font-size:11px}
 .player svg{width:32px;height:36px}
 .player span{font-size:12px}
 .actions{margin-top:10px}
@@ -92,7 +100,7 @@ header{gap:5px}
 .legend,footer{font-size:12px}
 .player b{font-size:14px}
 .player span{font-size:11px}
-.player svg{width:26px}
+.player svg{width:26px}.player strong{display:none}
 dialog{padding:20px}
 }
 </style>
@@ -106,28 +114,28 @@ dialog{padding:20px}
 <main>
   <section class="board" aria-label="Game board">
     <div class="backdrop"></div>
-    <svg id="board" role="group" aria-label="Choose a ring to turn the Trefoil"></svg>
+    <svg id="board" role="group" aria-label="Choose a pivot to preview an exchange"></svg>
     <p class="legend"><i class="dot"></i><span id="legend"></span></p>
   </section>
   <aside>
     <div id="status" role="status" aria-live="polite" aria-atomic="true">
       <small id="step"></small><h2 id="turn"></h2><p id="hint"></p>
-      <button hidden id="swap" class="outline">Swap sides and keep the opening</button>
     </div>
     <div id="panel">
       <div class="players">
         <div class="player" id="teal">
-          <svg viewBox="-36 -40 72 80" aria-hidden="true"><path fill="currentColor" d="M0-38 33-19 33 19 0 38-33 19-33-19Z"/><path fill="none" stroke="#fff" stroke-width="4" d="M-21 0H21M-10-11-21 0-10 11M10-11 21 0 10 11"/></svg>
-          <div><b id="name1">Teal</b><span>Left to right</span></div><strong id="score1">0</strong>
+          <svg id="hatIcon" aria-hidden="true"></svg>
+          <div><b id="name1">Hats</b><span>Connect both H marks</span></div><strong id="score1"></strong>
         </div>
         <div class="player" id="clay">
-          <svg viewBox="-36 -40 72 80" aria-hidden="true"><path fill="currentColor" d="M0-38 33-19 33 19 0 38-33 19-33-19Z"/><path fill="none" stroke="#fff" stroke-width="4" d="M0-21V21M-11-10 0-21 11-10M-11 10 0 21 11 10"/></svg>
-          <div><b id="name2">Clay</b><span>Top to bottom</span></div><strong id="score2">0</strong>
+          <svg id="turtleIcon" aria-hidden="true"></svg>
+          <div><b id="name2">Turtles</b><span>Connect both T marks</span></div><strong id="score2"></strong>
         </div>
       </div>
-      <div class="controls">
-        <label>Opponent<select id="mode"><option value="ai">Computer</option><option value="local">Pass &amp; play</option></select></label>
-        <label>Board size<select id="size"><option value="5">Small</option><option value="7" selected>Classic</option><option value="9">Large</option></select></label>
+      <button id="play" class="primary" disabled>Choose a pivot</button>
+      <div class="controls" style="margin-top:14px">
+        <label>Play<select id="mode"><option value="ai">Computer</option><option value="local">Pass &amp; play</option><option value="solo">Solo puzzle</option></select></label>
+        <label>Patch<select id="size"><option value="0">10 tiles</option><option value="1" selected>14 tiles</option><option value="2">18 tiles</option></select></label>
       </div>
       <div class="actions">
         <button id="undo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h10a5 5 0 0 1 0 10H9"/></svg>Undo</button>
@@ -136,335 +144,290 @@ dialog{padding:20px}
     </div>
   </aside>
 </main>
-<footer><span>One shared piece. Two crossings.</span><button id="mesh" aria-pressed="true">Hide kite lines</button></footer>
+<footer><span>Hat &amp; Turtle · Fixed boundary</span><button id="mesh" aria-pressed="true">Hide Trefoils</button></footer>
 </div>
 <dialog id="rules">
  <div class="row"><h3>How to play</h3><button aria-label="Close" onclick="this.closest('dialog').close()">Close</button></div>
- <p><strong>Connect your two edges.</strong> Teal crosses from left to right. Clay crosses from top to bottom. Your hexagons must share edges. The first chain across wins.</p>
- <svg id="sample" aria-label="A Trefoil turns around a brass pivot and enters the highlighted hexagon." role="img"></svg>
- <p><strong>Choose a ring.</strong> Both players move the same six-kite Trefoil. Each half-turn swings it around a brass pin into one new hexagon. The first unclaimed hexagon it enters is yours for the rest of the game.</p>
- <p><strong>Use a detour.</strong> You can take up to three half-turns, passing through either color. If none can reach fresh ground, the nearest fresh hexagons open up. The piece automatically follows a shortest route to your ring.</p>
- <p><strong>Think one turn ahead.</strong> Wherever the Trefoil lands is where your opponent starts.</p>
- <p><strong>Pass &amp; play.</strong> After the opening, Player 2 can take Teal and its first hexagon. Player 1 then moves as Clay. Choosing a ring instead keeps the original sides.</p>
+ <p><strong>Connect your letters.</strong> Hats link the two teal H marks. Turtles link the two orange T marks. Follow the marked edge into the board. Tiles must share an edge to connect.</p>
+ <svg id="sample" aria-label="The same region tiled by a Hat and a Turtle before and after the highlighted Trefoil turns" role="img"></svg>
+ <p><strong>Tap a dark pin to preview.</strong> The gold Trefoil makes a half-turn around the pin. The other stays put. Four kites enter the moving Trefoil and four come out. The pieces regroup into a Hat and a Turtle inside the same outline. Tap the pin again or press Turn to play.</p>
+ <p><strong>Watch both chains.</strong> Either player can use any available pin. If you complete the other side’s chain, they win. You can’t repeat a tiling. If no fresh move remains, the last player wins.</p>
+ <p><strong>Solo puzzle.</strong> Play all the turns yourself. Link the Hats in as few turns as possible without connecting the Turtles. Undo is always available.</p>
  <button class="primary" onclick="this.closest('dialog').close()">Got it</button>
 </dialog>
 <dialog id="confirm"><h3>Start a new game?</h3><p>This will clear the current board.</p><div class="actions"><button id="cancel">Keep playing</button><button class="primary" id="restart">Start fresh</button></div></dialog>
 <script>
 "use strict";
-// Integer honeycomb coordinates. The Trefoil consists of two consecutive
-// kites in each hexagon at a trivalent vertex, with consistent handedness.
-const offsets = [[1,-1],[1,1],[0,2],[-1,1],[-1,-1],[0,-2]];
-const pixel = ([x,y]) => [x * 20 * Math.sqrt(3), y * 20];
-const mid = (a,b) => a.map((x,i) => (x+b[i])/2);
-function board(n) {
-  const cells = [], verts = new Map();
-  for(let r=0;r<n;r++) for(let q=0;q<n;q++){
-    const id = cells.length, x=2*q+r, y=3*r;
-    const corners = offsets.map(([u,v]) => {
-      const point = [x+u,y+v], key = point.join();
-      if(!verts.has(key)) verts.set(key,{point,hex:[],edges:[]});
-      const node=verts.get(key);
-      node.hex.push(id);
-      return node;
-    });
-    cells.push({id,q,r,p:pixel([x,y]),corners,near:[],name:String.fromCharCode(65+q)+(r+1)});
-  }
-  const nodes = [...verts.values()].filter(v=>v.hex.length===3);
-  for(const v of nodes){
-    v.p=pixel(v.point);
-    for(const id of v.hex) {
-      const c=cells[id], i=c.corners.indexOf(v);
-      const w=c.corners[(i+1)%6];
-      if(w.hex.length===3) v.edges.push({to:w, target:w.hex.find(k=>!v.hex.includes(k))});
-    }
-  }
-  for(const c of cells){
-    for(const [dq,dr] of [[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]]){
-      const q=c.q+dq, r=c.r+dr;
-      if(q>=0&&r>=0&&q<n&&r<n)c.near.push(r*n+q);
-    }
-  }
-  const k=Math.floor((n-1)/2);
-  const start=cells[k*n+k].corners[1];
-  return {n,cells,nodes,start};
+const catalog={"frames":[[[0,0],[1,0],[1,1],[3,0],[4,1],[3,2],[3,3],[1,4],[0,6],[-1,6],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[-1,-5],[0,-6],[1,-5],[3,-6],[3,-5],[4,-5],[3,-3],[1,-2],[1,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[6,-1],[6,0],[4,1],[3,3],[2,3],[1,4],[0,3],[1,1],[0,1]],[[0,0],[0,-1],[1,-2],[0,-3],[1,-5],[2,-5],[3,-6],[4,-5],[6,-6],[6,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[-1,1],[-2,1],[-3,3],[-5,4],[-5,3],[-6,3],[-5,1],[-6,0],[-5,-1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,6],[-6,6],[-5,4],[-6,3],[-5,2],[-5,1],[-3,0],[-2,1],[-1,0]],[[0,0],[-1,0],[-1,-1],[-3,0],[-4,-1],[-3,-2],[-3,-3],[-1,-4],[0,-6],[1,-6],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[1,3],[1,4],[1,5],[0,6],[-1,5],[-3,6],[-3,5],[-4,5],[-3,3],[-1,2],[-1,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-6,1],[-6,0],[-4,-1],[-3,-3],[-2,-3],[-1,-4],[0,-3],[-1,-1],[0,-1]],[[0,0],[0,1],[-1,2],[0,3],[-1,5],[-2,5],[-3,6],[-4,5],[-6,6],[-6,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[1,-1],[2,-1],[3,-3],[5,-4],[5,-3],[6,-3],[5,-1],[6,0],[5,1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-6],[6,-6],[5,-4],[6,-3],[5,-2],[5,-1],[3,0],[2,-1],[1,0]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,4],[-4,2],[-5,2],[-5,1],[-3,0],[-2,-2],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-2,4],[-3,3],[-5,4],[-5,3],[-4,2],[-5,1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-2,1],[-3,0],[-2,-1],[-2,-2],[0,-3],[1,-5],[2,-5],[2,-4],[4,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[4,1],[2,2],[2,3],[1,4],[0,3],[-2,4],[-2,3],[-3,3],[-2,1]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[1,-5],[2,-4],[3,-5],[4,-5],[3,-3],[4,-2],[3,-1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-2],[4,-2],[3,0],[4,1],[3,2],[2,2],[1,4],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-4],[4,-2],[5,-2],[5,-1],[3,0],[2,2],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[2,-4],[3,-3],[5,-4],[5,-3],[4,-2],[5,-1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[2,-1],[3,0],[2,1],[2,2],[0,3],[-1,5],[-2,5],[-2,4],[-4,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-4,-1],[-2,-2],[-2,-3],[-1,-4],[0,-3],[2,-4],[2,-3],[3,-3],[2,-1]],[[0,0],[1,1],[0,3],[1,3],[1,4],[-1,5],[-2,4],[-3,5],[-4,5],[-3,3],[-4,2],[-3,1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,2],[-4,2],[-3,0],[-4,-1],[-3,-2],[-2,-2],[-1,-4],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,0],[1,1],[-1,2],[-2,1],[-3,2],[-4,2],[-3,0],[-1,-1],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-1,2],[-3,3],[-4,2],[-3,1],[-2,1],[-1,-1],[1,-2],[1,-1]],[[0,0],[-1,0],[-1,-1],[1,-2],[2,-1],[3,-2],[4,-2],[3,0],[1,1],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[1,-2],[3,-3],[4,-2],[3,-1],[2,-1],[1,1],[-1,2],[-1,1]]],"boards":[{"tiles":[[0,1,4,27,1,7],[0,5,8,27,5,11],[2,0,9,26,1,10],[2,4,13,26,5,14],[4,15,9,27,11,11],[5,19,4,26,15,6],[7,9,3,24,9,6],[7,9,9,24,9,12],[9,10,7,25,9,9],[9,10,13,25,9,15],[9,14,5,25,13,7],[10,-5,13,25,-1,11],[11,-9,18,24,-5,16],[11,-1,14,24,3,12],[13,5,5,27,1,7],[13,9,9,27,5,11],[13,9,15,27,5,17],[15,8,11,26,9,12],[15,14,5,26,15,6],[16,1,13,26,1,10],[17,-3,12,27,-3,15],[18,1,10,24,5,8],[18,5,8,24,9,6],[18,5,14,24,9,12],[20,0,9,25,-1,11],[20,6,9,25,5,11],[21,-4,17,24,-5,16],[23,13,10,25,13,7]],"start":[3,5,6,9,11,14,15,19,26,27],"gates":[[[-1,14],[0,14]],[[14,10],[15,9]],[[4,16],[5,17]],[[5,5],[6,6]]],"flips":[[0,21,2,14,3,9,21],[1,19,2,25,5,11,1],[1,23,3,15,7,13,23],[2,14,0,21,3,9,2],[2,25,1,19,5,11,25],[3,15,1,23,7,13,3],[4,18,5,27,12,9,4],[5,27,4,18,12,9,27],[6,15,8,22,7,10,15],[7,16,9,23,7,16,16],[7,27,10,17,9,12,7],[8,22,6,15,7,10,8],[9,23,7,16,7,16,9],[10,17,7,27,9,12,17],[11,19,13,24,2,11,19],[11,26,12,20,-2,13,11],[12,20,11,26,-2,13,20],[13,24,11,19,2,11,13]],"count":47},{"tiles":[[0,-3,0,27,-3,3],[0,1,4,27,1,7],[0,5,8,27,5,11],[2,-4,5,26,-3,6],[2,0,9,26,1,10],[2,4,13,26,5,14],[7,5,-1,24,5,2],[7,9,3,24,9,6],[7,9,9,24,9,12],[9,6,3,25,5,5],[9,10,7,25,9,9],[9,10,13,25,9,15],[9,14,5,25,13,7],[10,-13,17,25,-9,15],[10,-9,9,25,-5,7],[10,-5,13,25,-1,11],[11,-9,18,24,-5,16],[11,-5,10,24,-1,8],[11,-1,14,24,3,12],[13,1,1,27,-3,3],[13,5,5,27,1,7],[13,9,9,27,5,11],[13,9,15,27,5,17],[15,8,11,26,9,12],[16,-7,17,26,-7,14],[16,-3,9,26,-3,6],[16,1,13,26,1,10],[17,-3,12,27,-3,15],[18,-3,6,24,1,4],[18,1,4,24,5,2],[18,1,10,24,5,8],[18,5,8,24,9,6],[18,5,14,24,9,12],[20,-8,13,25,-9,15],[20,-4,5,25,-5,7],[20,0,9,25,-1,11],[20,2,5,25,1,7],[20,6,9,25,5,11],[21,-4,17,24,-5,16],[23,13,10,25,13,7]],"start":[0,6,7,8,14,16,22,27,28,30,33,36,37,39],"gates":[[[10,7],[10,8]],[[-5,10],[-4,10]],[[-6,18],[-4,17]],[[4,0],[5,-1]]],"flips":[[0,28,3,19,-1,5,28],[1,25,3,36,1,7,1],[1,30,4,20,3,9,30],[2,26,4,37,5,11,2],[2,32,5,21,7,13,32],[3,19,0,28,-1,5,3],[3,36,1,25,1,7,36],[4,20,1,30,3,9,4],[4,37,2,26,5,11,37],[5,21,2,32,7,13,5],[6,20,9,29,3,6,20],[7,21,10,31,7,10,21],[8,22,11,32,7,16,22],[8,39,12,23,9,12,8],[9,29,6,20,3,6,9],[10,31,7,21,7,10,10],[11,32,8,22,7,16,11],[12,23,8,39,9,12,23],[13,24,16,33,-6,15,24],[14,25,17,34,-2,7,25],[15,26,18,35,2,11,26],[15,38,16,27,-2,13,15],[16,27,15,38,-2,13,27],[16,33,13,24,-6,15,16],[17,34,14,25,-2,7,17],[18,35,15,26,2,11,18]],"count":152},{"tiles":[[0,-3,0,27,-3,3],[0,-3,12,27,-3,15],[0,1,4,27,1,7],[1,-9,15,26,-9,12],[2,-8,1,26,-7,2],[2,-4,5,26,-3,6],[2,-4,17,26,-3,18],[2,0,9,26,1,10],[3,-14,19,27,-13,17],[4,7,13,27,3,15],[4,11,5,27,7,7],[5,11,8,26,7,10],[5,15,0,26,11,2],[7,1,13,24,1,16],[7,5,-1,24,5,2],[7,5,5,24,5,8],[9,2,17,25,1,19],[9,6,3,25,5,5],[9,6,9,25,5,11],[9,10,1,25,9,3],[10,-17,13,25,-13,11],[10,-15,15,25,-11,13],[10,-9,9,25,-5,7],[11,-19,20,24,-15,18],[11,-13,14,24,-9,12],[11,-5,10,24,-1,8],[13,1,1,27,-3,3],[13,1,13,27,-3,15],[13,1,19,27,-3,21],[13,5,5,27,1,7],[13,5,11,27,1,13],[15,0,15,26,1,16],[15,4,7,26,5,8],[15,6,9,26,7,10],[15,10,1,26,11,2],[16,-11,13,26,-11,10],[16,-7,5,26,-7,2],[16,-3,9,26,-3,6],[17,-13,14,27,-13,17],[17,-7,8,27,-7,11],[18,-3,6,24,1,4],[18,-3,18,24,1,16],[18,1,4,24,5,2],[18,1,10,24,5,8],[20,-12,9,25,-13,11],[20,-4,5,25,-5,7],[20,-2,1,25,-3,3],[20,2,5,25,1,7],[21,-14,19,24,-15,18],[21,-8,13,24,-9,12],[23,5,14,25,5,11],[23,9,6,25,9,3]],"start":[1,3,4,9,12,14,16,21,22,33,40,41,43,44,46,47,48,51],"gates":[[[-4,18],[-3,18]],[[4,0],[5,-1]],[[8,8],[9,6]],[[-8,1],[-8,2]]],"flips":[[0,36,4,46,-3,3,0],[0,40,5,26,-1,5,40],[1,41,6,27,-1,17,41],[2,37,5,47,1,7,2],[2,43,7,29,3,9,43],[3,38,8,49,-9,12,3],[4,46,0,36,-3,3,46],[5,26,0,40,-1,5,5],[5,47,2,37,1,7,47],[6,27,1,41,-1,17,6],[7,29,2,43,3,9,7],[8,49,3,38,-9,12,49],[9,33,11,50,4,13,9],[10,34,12,51,8,5,10],[11,50,9,33,4,13,50],[12,51,10,34,8,5,51],[13,28,16,41,-1,20,28],[13,50,18,31,1,16,13],[14,29,17,42,3,6,29],[15,30,18,43,3,12,30],[15,51,19,32,5,8,15],[16,41,13,28,-1,20,16],[17,42,14,29,3,6,17],[18,31,13,50,1,16,31],[18,43,15,30,3,12,18],[19,32,15,51,5,8,32],[20,35,24,44,-10,11,35],[21,48,23,38,-12,15,21],[22,37,25,45,-2,7,37],[22,49,24,39,-6,9,22],[23,38,21,48,-12,15,38],[24,39,22,49,-6,9,39],[24,44,20,35,-10,11,24],[25,45,22,37,-2,7,25]],"count":615}]};
+const project=([x,y])=>[+(30*x+15*y).toFixed(5),+(-15*Math.sqrt(3)*y).toFixed(5)];
+const key=ids=>ids.join(',');
+function outline([i,x,y]){
+  return catalog.frames[i].map(([u,v])=>[u+x,v+y]);
 }
-// Search only through previously claimed entries. Stop on the first fresh
-// cell of each route. Retain the shortest approach to each destination.
-function options(pos,marks,limit=3) {
-  const queue=[{at:pos,route:[]}], visited=new Set([pos]), found=new Map();
-  for(const {at,route} of queue){
-    if(route.length>=limit && found.size)break;
-    for(const edge of at.edges){
-      const {to,target}=edge;
-      if(!marks[target]){
-        if(!found.size) limit=Math.max(limit,route.length+1);
-        if(!found.has(target))found.set(target,{target,to,route:[...route,edge]});
-      }else if(!visited.has(to)){
-        visited.add(to);
-        queue.push({at:to,route:[...route,edge]});
+const edge=(a,b)=>[a.join(),b.join()].sort().join('|');
+function perimeter(pts){
+  return pts.map((a,i)=>edge(a,pts[(i+1)%pts.length]));
+}
+function makeBoard(board){
+  const tiles=board.tiles.map((pose,id)=>{
+    const p=outline(pose);
+    return {id,side:+(pose[0]>=12),p:p.map(project),edges:perimeter(p),core:outline(pose.slice(3)).map(project)};
+  });
+  const gates=board.gates.map(([a,b])=>edge(a,b));
+  for(const t of tiles)t.near=new Set(tiles.filter(u=>u!==t&&t.edges.some(e=>u.edges.includes(e))).map(u=>u.id));
+  // Use a shared edge of positive length. A common vertex alone cannot link tiles.
+  function chain(ids,s){
+    const own=ids.filter(i=>tiles[i].side===s);
+    const queue=own.filter(i=>tiles[i].edges.includes(gates[2*s])).map(i=>[i]);
+    const seen=new Set(queue.flat());
+    for(const path of queue){
+      const t=tiles[path.at(-1)];
+      if(t.edges.includes(gates[2*s+1]))return path;
+      for(const v of own)if(!seen.has(v)&&t.near.has(v)){
+        seen.add(v);queue.push(path.concat(v));
       }
     }
+    return null;
   }
-  return [...found.values()];
-}
-function connection({n,cells},marks,side){
-  const parent=new Int16Array(cells.length).fill(-1),queue=[];
-  for(let i=0;i<n;i++){
-    const j=side===1?i*n:i;
-    if(marks[j]===side){parent[j]=j;queue.push(j)}
-  }
-  for(let j of queue){
-    if((side===1?cells[j].q:cells[j].r)===n-1){
-      const path=[j];
-      while(parent[j]!==j)path.push(j=parent[j]);
-      return path;
+  const states=[],known=new Map();
+  function register(ids){
+    ids.sort((a,b)=>a-b);
+    if(!known.has(key(ids))){
+      const paths=[chain(ids,0),chain(ids,1)];
+      if(paths[0]&&paths[1])throw Error('Crossing goals');
+      known.set(key(ids),states.length);
+      states.push({ids,index:states.length,paths,winner:paths.findIndex(Boolean),moves:[],dist:[Infinity,Infinity]});
     }
-    for(const k of cells[j].near)if(marks[k]===side && parent[k]<0){
-      parent[k]=j;
-      queue.push(k);
+    return known.get(key(ids));
+  }
+  register(board.start.slice());
+  for(const state of states){
+    for(const [h,t,u,v,x,y,core] of board.flips){
+      if(!state.ids.includes(h)||!state.ids.includes(t))continue;
+      const dest=register(state.ids.filter(id=>id!==h&&id!==t).concat(u,v));
+      state.moves.push({from:[h,t],to:[u,v],pin:project([x,y]),core,dest});
+    }
+    state.moves.sort((a,b)=>a.pin[0]-b.pin[0]||a.pin[1]-b.pin[1]);
+  }
+  if(states.length!==board.count)throw Error('Incomplete flip graph');
+  // Distances supply a solo target and a heuristic for the computer.
+  for(const s of [0,1]){
+    const queue=states.filter(p=>p.winner===s);
+    for(const p of queue)p.dist[s]=0;
+    for(const p of queue)for(const m of p.moves){
+      const q=states[m.dest];
+      if(q.winner<0&&q.dist[s]===Infinity){q.dist[s]=p.dist[s]+1;queue.push(q)}
     }
   }
-  return null;
+  return {tiles,states,gates,raw:board};
 }
-// Minimum number of unclaimed hexagons needed to link the two rails.
-// A bucket queue suffices for the two edge costs, zero and one.
-function gap({n,cells},a,s){
-  const d=new Uint8Array(a.length).fill(255), buckets=[[]];
-  function visit(j,cost){
-    if(a[j]===3-s)return;
-    const v=cost+(a[j]===0);
-    if(v>=d[j])return;
-    d[j]=v;
-    (buckets[v]??=[]).push(j);
-  }
-  for(let i=0;i<n;i++)visit(s===1?i*n:i,0);
-  for(let i=0;i<buckets.length;i++)for(const j of buckets[i]||[]){
-    if(d[j]!==i)continue;
-    if((s===1?cells[j].q:cells[j].r)===n-1)return i;
-    for(const k of cells[j].near)visit(k,i);
-  }
-  return 100;
-}
-function choose(b,a,pos,side){
-  // Negamax looks at the actual replies permitted by the shared piece.
-  function search(at,s,depth,alpha,beta){
-    const moves=options(at,a);
+const legal=(p,seen)=>p.moves.filter(m=>!seen.has(m.dest));
+function choose(b,p,seen,s){
+  function value(q,who,left,alpha,beta){
+    if(q.winner>=0)return (q.winner===who?1:-1)*(1000+left);
+    const opts=legal(q,seen);
+    if(!opts.length)return -800-left;
+    if(!left)return Math.min(q.dist[1-who],20)-Math.min(q.dist[who],20);
     let best=-Infinity;
-    for(const m of moves){
-      a[m.target]=s;
-      let value;
-      if(connection(b,a,s)) value=10000+depth;
-      else if(depth>1)value=-search(m.to,3-s,depth-1,-beta,-alpha);
-      else value=(gap(b,a,3-s)-gap(b,a,s))*10;
-      a[m.target]=0;
-      best=Math.max(best,value);
-      alpha=Math.max(alpha,value);
+    for(const m of opts){
+      seen.add(m.dest);
+      const v=-value(b.states[m.dest],1-who,left-1,-beta,-alpha);
+      seen.delete(m.dest);
+      best=Math.max(best,v);
+      alpha=Math.max(alpha,v);
       if(alpha>=beta)break;
     }
     return best;
   }
-  const moves=options(pos,a);
-  let choice,best=-Infinity;
-  for(const m of moves){
-    const cell=b.cells[m.target];
-    a[m.target]=side;
-    const score=connection(b,a,side)?20000:-search(m.to,3-side,3,-Infinity,Infinity);
-    const value=score+0.25*(gap(b,a,3-side)-gap(b,a,side))
-      +cell.near.filter(j=>a[j]===side).length*0.09+Math.random()*0.2;
-    a[m.target]=0;
-    if(value>best){choice=m;best=value}
+  let best=-Infinity,answer;
+  for(const m of legal(p,seen)){
+    seen.add(m.dest);
+    const score=-value(b.states[m.dest],1-s,4,-Infinity,Infinity)+Math.random()*.2;
+    seen.delete(m.dest);
+    if(score>best){best=score;answer=m}
   }
-  return choice;
+  return answer;
 }
 const $=id=>document.getElementById(id);
-const color=['#f7efdc','#00776d','#c24e2b'], names=['','Teal','Clay'];
-const hex=c=>c.corners.map(v=>pixel(v.point));
-const poly=(points,attrs='')=>'<polygon points="'+points.join(' ')+'" '+attrs+'/>';
-const line=(a,b,attrs='')=>'<path d="M'+a+'L'+b+'" '+attrs+'/>';
-const dot=(p,r,fill,attrs='')=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" '+attrs+'/>';
-const group=(p,s)=>'<g transform="translate('+p+')">'+s+'</g>';
-const local=(p,v)=>[p[0]-v.p[0],p[1]-v.p[1]];
-function wings(b,v){
-  return v.hex.map(id=>{
-    const c=b.cells[id],h=hex(c),i=c.corners.indexOf(v);
-    const at=k=>h[(i+k+6)%6];
-    return [mid(at(0),at(1)),at(1),mid(at(1),at(2)),c.p,mid(at(-1),at(0))].map(p=>local(p,v));
+const colors=['#00776d','#b64220'],inks=['#154742','#77331d'];
+const names=['Hats','Turtles'];
+const poly=(p,attrs)=>'<polygon points="'+p.join(' ')+'" '+attrs+'/>';
+const dot=([x,y],r,fill,attrs='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+attrs+'/>';
+const line=(a,b,c,w)=>'<path d="M'+a+'L'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+const bounds=(pts,pad)=>{
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x=Math.min(...xs)-pad,y=Math.min(...ys)-pad;
+  return [x,y,Math.max(...xs)+pad-x,Math.max(...ys)+pad-y];
+};
+const stroke=' stroke-linejoin="round" ';
+const defs='<defs><linearGradient id="H" x2="0.25" y2="1"><stop stop-color="#9cdbce"/><stop offset="1" stop-color="#5eb7ab"/></linearGradient>'+
+  '<linearGradient id="T" x2="0.25" y2="1"><stop stop-color="#ffcea0"/><stop offset="1" stop-color="#ed9965"/></linearGradient></defs>';
+let b,index,mode,selected,stack,seen,side,ended,busy,version=0,mesh=true;
+const current=()=>b.states[stack.at(-1)];
+function core(t,gold){
+  return poly(t.core,stroke+(gold?'fill="#ffdb6c" stroke="#583d19" stroke-width="3.4"':'fill="'+inks[t.side]+'" fill-opacity=".085" stroke="'+inks[t.side]+'" stroke-width="1.6" stroke-opacity=".47"'));
+}
+function gate(p,i){
+  const t=b.tiles[p.ids.find(id=>b.tiles[id].edges.includes(b.gates[i]))];
+  const j=t.edges.indexOf(b.gates[i]);
+  const a=t.p[j],c=t.p[(j+1)%t.p.length],col=colors[i>>1];
+  const mid=[(a[0]+c[0])/2,(a[1]+c[1])/2];
+  const sign=Math.sign(t.p.reduce((s,[x,y],k)=>{const z=t.p[(k+1)%t.p.length];return s+x*z[1]-y*z[0]},0));
+  const d=sign*31/Math.hypot(c[1]-a[1],c[0]-a[0]);
+  const pos=[mid[0]+d*(c[1]-a[1]),mid[1]-d*(c[0]-a[0])];
+  return line(a,c,'#fffaf1',13)+line(a,c,col,8)+line(mid,pos,col,6)+
+    dot(pos,21,col,'stroke="#fffaf1" stroke-width="3"')+
+    '<text x="'+pos[0]+'" y="'+(pos[1]+8)+'" text-anchor="middle" font-size="23" font-weight="750" fill="white">'+(i<2?'H':'T')+'</text>';
+}
+function renderBoard(anim=null){
+  const p=current(),m=anim||selected,svg=$('board');
+  const path=p.paths.find(Boolean);
+  const outline=stroke+'fill="none" stroke="#213544" stroke-width="4"';
+  let faces='',seams='',cores='',shade='',preview='',pins='';
+  for(const id of p.ids){
+    const t=b.tiles[id],active=m&&m.from.includes(id),win=path&&path.includes(id);
+    const fill=win?colors[t.side]:'url(#'+(t.side?'T':'H')+')';
+    shade+=poly(t.p,stroke+'fill="#998970" stroke="#8e816e" stroke-width="4"');
+    faces+=poly(t.p,stroke+'fill="'+fill+'"');
+    if((m&&!active)||(path&&!win))faces+=poly(t.p,'fill="#f8f6ef" opacity=".53"');
+    if((mesh||active)&&!win&&id!==m?.core)cores+=core(t,false);
+    seams+=poly(t.p,outline);
+    if(win)cores+=poly(t.core,'fill="#ffffff" opacity=".25"');
+  }
+  if(m){
+    const [h,t]=m.to.map(id=>b.tiles[id]);
+    for(let j=0;j<h.p.length;j++){
+      if(t.edges.includes(h.edges[j]))preview+=line(h.p[j],h.p[(j+1)%h.p.length],'#183142',3.4).replace('<path ','<path stroke-dasharray="6 5" ');
+    }
+    preview='<g id="rotor">'+core(b.tiles[m.core],true)+'</g>'+preview;
+  }
+  const choices=ended||busy?[]:legal(p,seen);
+  for(const [i,opt] of choices.entries()){
+    const a=opt.pin,chosen=opt===selected;
+    pins+='<g role="button" tabindex="0" data-pin="'+i+'" aria-label="'+(chosen?'Play':'Preview')+' pivot '+(i+1)+'" aria-pressed="'+chosen+'">'+
+      dot(a,chosen?19:15,chosen?'#f9c64f':'#1d3040','class="halo" stroke="#fffaf0" stroke-width="3.4"')+
+      dot(a,chosen?8:5,chosen?'#1b3542':'#f8da8b')+dot(a,26,'transparent')+'</g>';
+  }
+  if(anim)pins=dot(anim.pin,10,'#192f41','stroke="#fff" stroke-width="3"');
+  svg.setAttribute('viewBox',bounds(p.ids.flatMap(i=>b.tiles[i].p),60).join(' '));
+  svg.innerHTML=defs+'<g transform="translate(0 6)" opacity=".68">'+shade+'</g>'+faces+cores+seams+preview+
+    b.gates.map((_,i)=>gate(p,i)).join('')+pins;
+  svg.querySelectorAll('[data-pin]').forEach((el,i)=>{
+    const pick=keyboard=>{
+      if(busy||ended)return;
+      const opt=choices[i];
+      if(selected===opt){play(opt,keyboard);return}
+      selected=opt;render();
+      if(keyboard)$('play').focus({preventScroll:true});
+    };
+    el.onclick=e=>{e.stopPropagation();pick(false)};
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(true)}};
   });
 }
-function outline(b,v){
-  const parts=wings(b,v), loop=parts.shift();
-  while(parts.length){
-    const i=parts.findIndex(w=>String(w[0])===String(loop.at(-1)));
-    if(i<0)throw Error('Open Trefoil');
-    loop.push(...parts.splice(i,1)[0].slice(1));
+function sample(){
+  const m=b.states[0].moves[0];
+  for(const [i,id] of [...m.from,m.core].entries()){
+    const svg=$(['hatIcon','turtleIcon','logo'][i]),t=b.tiles[id],p=i===2?t.core:t.p;
+    svg.setAttribute('viewBox',bounds(p,6).join(' '));
+    svg.innerHTML=poly(p,'fill="'+(colors[i]||'#23384a')+'"')+(i<2?poly(t.core,'fill="#ffffff" opacity=".2"'):'');
   }
-  return loop.slice(0,-1);
-}
-function piece(b,v){
-  const path=outline(b,v), w=wings(b,v);
-  let s=poly(path,'fill="#182a38" stroke="#122330" stroke-width="3" stroke-linejoin="round"');
-  for(const [i,t] of w.entries()){
-    s+=poly([[0,0],...t],'fill="'+['#2d4355','#24394d','#203447'][i]+'"');
-    s+=line([0,0],t[2],'stroke="#ecce8c" stroke-width="0.9"');
-    s+=dot(t[2],1.6,'#edcc86');
-  }
-  for(const t of w)s+=dot(t[0],3.4,'#ecc680','stroke="#172a38" stroke-width="1.6"');
-  return s+dot([0,0],7,'#162938','stroke="#d7ad63" stroke-width="1.6"')+dot([0,0],3.6,'#f5d797');
-}
-const defs='<defs><linearGradient id="ivory" x2=".35" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#eee3ca"/></linearGradient>'+
-  '<filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-opacity=".32"/></filter></defs>';
-function diagram(){
-  const b=board(5),v=b.start,e=v.edges[0],p=mid(v.p,e.to.p);
-  $('logo').innerHTML=piece(b,v);
-  $('sample').setAttribute('viewBox',[p[0]-106,p[1]-84,212,168].join(' '));
-  $('sample').innerHTML=[...v.hex,e.target].map(id=>poly(hex(b.cells[id]),'stroke="#bdb29c" fill="'+(id===e.target?'#9ed6c5':'#f6edd8')+'"')).join('')+
-    group(v.p,'<g opacity=".32">'+piece(b,v)+'</g>')+group(e.to.p,piece(b,e.to))+
-    dot(p,5,'#f9d483','stroke="#152435" stroke-width="2"');
-}
-let b,marks,pos,side,moves,historyList,won,busy,epoch=0,ai,mesh=true,swapped=false;
-function drawBoard(){
-  const svg=$('board'),end=b.cells.at(-1).p;
-  svg.setAttribute('viewBox',[-55,-56,end[0]+110,end[1]+118].join(' '));
-  let rails='',faces='',seams='',base='';
-  for(const c of b.cells){
-    const h=hex(c),owner=marks[c.id],edge=b.n-1;
-    const border=[c.q===edge?1:0,c.r===edge?2:0,c.r===edge?2:c.q===0?1:0,
-      c.q===0?1:0,c.r===0?2:0,c.r===0?2:c.q===edge?1:0];
-    for(let i=0;i<6;i++){
-      const x=h[i],y=h[(i+1)%6];
-      if(border[i])rails+=line(x,y,'stroke="'+color[border[i]]+'" stroke-width="20" stroke-linecap="round"');
-      if(mesh)seams+=line(c.p,mid(x,y),'stroke="'+(owner?'#ffffff':'#9e8c6e')+'" stroke-width=".8" opacity="'+(owner?'.17':'.31')+'"');
-    }
-    base+=poly(h,'fill="#b9a889" stroke="#ac9876" stroke-width="3"');
-    faces+=poly(h,'stroke="#b7aa90" stroke-width="1.6" fill="'+(owner?color[owner]:'url(#ivory)')+'"');
-    if(owner){
-      const symbol=owner===1?'M-12 0H12M-6-6-12 0-6 6M6-6 12 0 6 6':'M0-12V12M-6-6 0-12 6-6M-6 6 0 12 6 6';
-      faces+=group(c.p,'<path d="'+symbol+'" fill="none" stroke="#fff" opacity=".82" stroke-linejoin="round" stroke-width="2.4"/>');
-    }
-  }
-  let targets='',pins='';
-  if(!busy&&!won)for(const m of moves){
-    const c=b.cells[m.target],ink=color[side],n=m.route.length;
-    pins+=poly(hex(c),'fill="'+ink+'" opacity=".13"')+dot(c.p,15,'#fffdf2','stroke="'+ink+'" stroke-width="2.5"')+dot(c.p,9,ink);
-    targets+=poly(hex(c),'tabindex="0" role="button" data-id="'+m.target+'" aria-label="Claim '+c.name+' in '+n+' half-turn'+(n===1?'':'s')+'"');
-  }
-  let win='';
-  if(won){
-    const chain=won.map(id=>b.cells[id].p);
-    win='<polyline points="'+chain.join(' ')+'" fill="none" stroke="#fff2b1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
-      chain.map(p=>dot(p,7,'#fff2b1','stroke="'+color[side]+'" stroke-width="2"')).join('');
-  }
-  svg.innerHTML=defs+'<g transform="translate(0 5)" opacity=".45">'+rails+base+'</g>'+rails+faces+seams+
-    '<g id="preview"></g><g class="pins">'+pins+'</g><g id="pawn" filter="url(#shadow)" opacity="'+(won?.35:1)+'">'+group(pos.p,piece(b,pos))+'</g>'+win+'<g id="targets">'+targets+'</g>';
-  for(const el of $('targets').children){
-    const move=moves.find(m=>m.target===Number(el.dataset.id));
-    el.onpointerenter=el.onfocus=()=>preview(move);
-    el.onpointerleave=el.onblur=()=>preview(null);
-    el.onclick=()=>play(move);
-    el.onkeydown=e=>{
-      if(e.key==='Enter'||e.key===' '){e.preventDefault();play(move,true)}
-    };
-  }
-}
-function legend(){
-  $('legend').textContent=won?'Winning chain':busy?(ai&&side===2?'Computer is moving…':'Turning…'):
-    moves[0].route.length>3?'Nearest fresh hexagons are open':'Choose a ring to claim a hexagon';
-}
-function preview(m){
-  if(busy||won)return;
-  if(!m){$('preview').innerHTML='';legend();return}
-  const n=m.route.length;
-  $('legend').textContent=b.cells[m.target].name+' · '+n+' half-turn'+(n===1?'':'s')+(n>3?' · escape':'');
-  $('preview').innerHTML=group(m.to.p,poly(outline(b,m.to),'stroke="#21374b" fill="#21374b" fill-opacity=".2" stroke-width="2" stroke-dasharray="5 3"'))+
-    '<polyline points="'+[pos.p,...m.route.map(e=>e.to.p)].join(' ')+'" fill="none" stroke="#243e52" stroke-width="3" stroke-dasharray="4 4"/>';
+  const [x,y,w,h]=bounds(m.from.flatMap(id=>b.tiles[id].p),9);
+  $('sample').setAttribute('viewBox',[x,y,w*2+90,h].join(' '));
+  const fixed=b.tiles[m.from.find(i=>i!==m.core)].core;
+  const pair=ids=>ids.map(id=>poly(b.tiles[id].p,stroke+'stroke="#23384a" stroke-width="4" fill="'+(b.tiles[id].side?'#f2ad76':'#85ccbf')+'"')).join('')+
+    poly(fixed,'fill="#243849" opacity=".17"');
+  const gold=core(b.tiles[m.core],true),pin=dot(m.pin,9,'#213544','stroke="white" stroke-width="2"');
+  $('sample').innerHTML=pair(m.from)+gold+pin+'<g transform="translate('+(w+90)+' 0)">'+pair(m.to)+
+    '<g transform="rotate(180 '+m.pin.join(' ')+')">'+gold+'</g>'+pin+'</g>'+
+    '<path transform="translate('+(x+w+45)+' '+(y+h/2)+')" d="M-28 0H28M10-18 28 0 10 18" fill="none" stroke="#213544" stroke-width="6"/>';
 }
 function render(){
-  document.documentElement.style.setProperty('--active',side===1?'var(--teal)':'var(--clay)');
-  $('name1').textContent=ai?'You · Teal':(swapped?'P2':'P1')+' · Teal';
-  $('name2').textContent=ai?'Computer · Clay':(swapped?'P1':'P2')+' · Clay';
-  $('swap').hidden=ai||swapped||busy||historyList.length!==1;
-  for(let s=1;s<=2;s++)$('score'+s).textContent=marks.filter(m=>m===s).length;
-  $('step').textContent=won?'Game over':(ai?'':'P'+(swapped?3-side:side)+' · ')+'Turn '+(historyList.length+1);
-  $('turn').textContent=won?(ai?(side===1?'You win!':'Computer wins'):names[side]+' wins!'):
-    ai?(side===1?'Your turn':'Computer’s turn'):names[side]+' to move';
-  $('hint').textContent=won?names[side]+' connected both edges in '+historyList.length+' turns.':
-    side===1?'Link the two teal edges with a chain of touching hexagons.':'Link the two clay edges with a chain of touching hexagons.';
-  $('undo').disabled=!historyList.length&&!busy;
+  const p=current(),solo=mode==='solo',ai=mode==='ai',n=stack.length-1;
+  const player=ended?ended.side:side;
+  document.documentElement.style.setProperty('--active',colors[player]);
+  $('step').textContent=(ended?'Finished · ':'')+(ended||solo?n+' turn'+(n===1?'':'s'):'Turn '+(n+1));
+  $('turn').textContent=ended?(solo?(player===0?'Solved!':'Try again'):names[player]+' win!'):
+    solo?'Link the Hats':ai?(side?'Computer’s turn':'Your turn'):names[side]+' to move';
+  $('hint').textContent=ended?(ended.trapped?(solo?'No new tiling is available. Undo to try another route.':'No unused tiling is available. The last move wins.'):
+    names[player]+' joined both marks.'+(solo&&player===0?(n===b.states[0].dist[0]?' Shortest solution!':' Best possible is '+b.states[0].dist[0]+'.'):''))
+    :solo?'Reach both H marks in '+b.states[0].dist[0]+' turns. Keep the Turtles apart.':
+    side?'Join both T marks with edge-sharing Turtles.':'Join both H marks with edge-sharing Hats.';
+  $('score1').textContent=solo?'Goal':ai?'You':'P1';
+  $('score2').textContent=solo?'Avoid':ai?'Computer':'P2';
+  $('play').disabled=!selected||busy||!!ended;
+  $('play').textContent=ended?'Game over':busy?'Turning…':selected?'Turn this Trefoil':'Choose a dark pin';
+  $('legend').textContent=ended?(ended.trapped?'No new tilings remain':'Winning chain in deep '+(player?'orange':'teal')):
+    busy?'Regrouping the two tiles…':selected?'Gold turns around the pin. Dashes show the new seam.':'Tap a dark pin to preview a Hat–Turtle exchange';
+  $('undo').disabled=stack.length===1&&!busy;
   $('mesh').disabled=busy;
-  $('new').textContent=won?'Play again':'New game';
-  drawBoard();legend();
+  $('new').textContent=ended?'Play again':'New game';
+  renderBoard();
 }
 function reset(){
-  epoch++;ai=$('mode').value==='ai';b=board(Number($('size').value));
-  marks=Array(b.cells.length).fill(0);pos=b.start;historyList=[];side=1;
-  won=null;busy=false;swapped=false;moves=options(pos,marks);render();
+  version++;
+  mode=$('mode').value;index=+$('size').value;
+  b=makeBoard(catalog.boards[index]);
+  stack=[0];seen=new Set(stack);side=0;ended=null;selected=null;busy=false;
+  sample();render();
 }
-function animate(from,to,token,speed){
-  const pivot=mid(from.p,to.p),start=performance.now(),pawn=$('pawn');
-  pawn.innerHTML=group(from.p,piece(b,from));
-  return new Promise(resolve=>{
-    function tick(t){
-      if(token!==epoch)return resolve();
-      const f=Math.min(1,Math.max(0,(t-start)/speed));
-      pawn.setAttribute('transform','rotate('+(180*f*f*(3-2*f))+' '+pivot.join(' ')+')');
-      if(f<1)requestAnimationFrame(tick);else resolve();
-    }
-    requestAnimationFrame(tick);
-  });
-}
-async function play(m,keyboard=false,computer=false){
-  if(won||(!computer&&busy))return;
-  const token=epoch;
-  busy=true;render();
+async function play(m,keyboard=false){
+  const token=version;
+  busy=true;selected=null;render();renderBoard(m);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const speed=Math.max(100,Math.min(380,920/m.route.length));
-  $('preview').innerHTML=dot(b.cells[m.target].p,14,color[side]);
-  let at=pos;
-  for(const edge of m.route){
-    if(!reduce)await animate(at,edge.to,token,speed);
-    if(epoch!==token)return;
-    at=edge.to;
+  if(!reduce){
+    const rotor=$('rotor');
+    await new Promise(resolve=>{
+      const start=performance.now();
+      function tick(t){
+        if(token!==version)return resolve();
+        const f=Math.max(0,Math.min(1,(t-start)/650));
+        rotor.setAttribute('transform','rotate('+(180*f*f*(3-2*f))+' '+m.pin.join(' ')+')');
+        if(f<1)requestAnimationFrame(tick);else resolve();
+      }
+      requestAnimationFrame(tick);
+    });
   }
-  historyList.push({pos,target:m.target,side});
-  pos=m.to; marks[m.target]=side;
-  won=connection(b,marks,side);
-  if(!won)side=3-side;
-  moves=won?[]:options(pos,marks);
-  busy=!won&&ai&&side===2;render();
+  if(token!==version)return;
+  stack.push(m.dest);seen.add(m.dest);
+  const p=current();
+  if(p.winner>=0)ended={side:p.winner};
+  else if(!legal(p,seen).length)ended={side:mode==='solo'?1:side,trapped:true};
+  if(!ended&&mode!=='solo')side=1-side;
+  busy=!ended&&mode==='ai'&&side===1;render();
   if(busy){
-    await new Promise(r=>setTimeout(r,420));
-    if(epoch===token)play(choose(b,marks,pos,side),keyboard,true);
+    await new Promise(resolve=>setTimeout(resolve,500));
+    if(token===version)play(choose(b,p,seen,side),keyboard);
   }else if(keyboard){
-    (won?$('new'):$('targets').firstElementChild)?.focus({preventScroll:true});
+    (ended?$('new'):$('board').querySelector('[data-pin]'))?.focus({preventScroll:true});
   }
 }
-$('swap').onclick=()=>{swapped=true;render()};
+$('play').onclick=e=>{if(selected&&!busy)play(selected,e.detail===0)};
+function deselect(){if(selected&&!busy){selected=null;render()}}
+$('board').onclick=deselect;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))deselect()});
 $('undo').onclick=()=>{
-  epoch++;
-  if(!busy&&swapped&&historyList.length===1){swapped=false;render();return}
-  if(!(busy&&side===1))do{
-    const move=historyList.pop();
-    if(!move)break;
-    side=move.side;pos=move.pos;marks[move.target]=0;
-  }while(ai&&side!==1);
-  won=null;busy=false;moves=options(pos,marks);render();
+  version++;
+  if(!(busy&&side===0)&&stack.length>1){
+    stack.pop();
+    if(mode==='ai'&&stack.length%2===0)stack.pop();
+  }
+  seen=new Set(stack);side=mode==='local'?(stack.length-1)%2:0;
+  ended=null;busy=false;selected=null;render();
 };
 function requestReset(){
-  if(won||(!historyList.length&&!busy))reset();
+  if(ended||(stack.length===1&&!busy))reset();
   else $('confirm').showModal();
 }
-$('confirm').onclose=()=>{
-  $('size').value=b.n;$('mode').value=ai?'ai':'local';
-};
+$('confirm').onclose=()=>{$('size').value=index;$('mode').value=mode};
 $('new').onclick=$('size').onchange=$('mode').onchange=requestReset;
 $('cancel').onclick=()=>$('confirm').close();
 $('restart').onclick=()=>{reset();$('confirm').close()};
 $('help').onclick=()=>$('rules').showModal();
 $('mesh').onclick=()=>{
-  mesh=!mesh;$('mesh').textContent=mesh?'Hide kite lines':'Show kite lines';
-  $('mesh').setAttribute('aria-pressed',String(mesh));drawBoard();
+  mesh=!mesh;$('mesh').textContent=mesh?'Hide Trefoils':'Show Trefoils';
+  $('mesh').setAttribute('aria-pressed',String(mesh));renderBoard();
 };
-diagram();reset();
+reset();
 </script>
 </body>
 </html>
