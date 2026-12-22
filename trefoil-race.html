@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trefoil Race · Hats and Turtles</title>
+<style>
+:root{--ink:#1e3540;--paper:#f8f6ef;--mute:#55686b;--line:#d1d4ca;--teal:#007669;--red:#c14622;--active:var(--teal)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+.wrap{width:min(94%,1260px);margin:auto}
+h1,h2,p,h3{margin:0}
+h1,h2,h3{font:normal 44px/1.06 Georgia,serif;letter-spacing:-.047em}
+h1{display:flex;gap:12px;align-items:center;font-size:clamp(34px,3.9vw,58px)}
+header,footer,.row,.actions,.player{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:20px 0 17px;border-bottom:1px solid var(--line)}
+#logo{height:1em;width:1.08em}
+button,select{font:600 14px system-ui;color:inherit;cursor:pointer;border:1px solid #c6cbc1;border-radius:10px;padding:11px 14px;background:transparent}
+button:disabled{opacity:.38;cursor:default}
+button:hover:not(:disabled),select:hover{background:#e4e9df}
+button:focus-visible,select:focus-visible{outline:3px solid #619aa2;outline-offset:3px}
+#help{border-radius:24px;display:flex;align-items:center;gap:7px}
+#help span{border:1.5px solid;border-radius:50%;line-height:15px;width:18px;height:18px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,28vw,375px);gap:4vw;align-items:center;padding:16px 3% 20px 0}
+#table{min-width:0}
+#field{width:100%;height:min(74vh,810px);min-height:500px;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#field [role=button]{cursor:pointer;outline:none}
+#field [role=button]:is(:hover,:focus-visible) .rim{stroke:#fcbe3a;stroke-width:4}
+#field [role=button]:hover .tileHit{fill:#ffffff;fill-opacity:.32}
+#field [role=button]:focus-visible .rim{stroke:#1f4aff}
+.legend{display:flex;justify-content:center;align-items:center;gap:10px;min-height:30px;margin-top:6px;font-size:14px;color:var(--mute);text-align:center}
+#turn{font-size:clamp(35px,3vw,46px);margin:8px 0 9px;color:var(--active)}
+#hint{font-size:15px;min-height:3.1em;color:#41595e}
+#step{font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.players{margin:15px 0 18px;border-block:1px solid var(--line)}
+.player{padding:11px 0;gap:12px;color:var(--teal)}
+.player+.player{border-top:1px solid var(--line);color:var(--red)}
+.player svg{width:40px;height:42px}
+.player div{flex:1}
+.player span{display:block;color:var(--mute);font-size:13px}
+.player strong{font-weight:600;font-size:13px;color:var(--mute)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:10px}
+label{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--mute)}
+select{color:var(--ink);width:100%;min-width:0;padding:10px 4px}
+#course{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:20px}
+#course select{width:auto;flex:1}
+.actions{margin-top:15px}
+.actions button{flex:1;min-width:0;padding-inline:6px}
+button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button.primary:hover:not(:disabled){background:#335563}
+button.flat{border:none;padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+button[hidden]{display:none}
+#extras{margin-top:4px;min-height:30px}
+footer{border-top:1px solid var(--line);padding:13px 0 19px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+dialog{width:min(92%,490px);border-radius:18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:24px;box-shadow:0 20px 80px #19282e40}
+dialog::backdrop{background:#17273070}
+dialog h3{font-size:34px}
+dialog p{margin:14px 0;font-size:15px}
+#example{width:100%;height:105px;display:block}
+#rules .primary{width:100%}
+@media(max-width:900px){
+ .wrap{max-width:690px}
+ main{display:flex;flex-direction:column;gap:10px;padding:16px 0}
+ aside{display:contents}
+ #status{order:1;display:grid;grid-template-columns:1fr auto;width:100%;align-items:center}
+ #step{grid-column:2;grid-row:1}
+ #turn{grid-column:1;grid-row:1;margin:0;font-size:32px}
+ #hint{grid-column:1/-1;margin-top:5px;min-height:0;font-size:14px}
+ #table{order:2;width:100%}
+ #field{height:auto;aspect-ratio:1.03;min-height:0;max-height:62vh}
+ #options{order:3;width:100%}
+ .players{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px}
+ .player{flex:1;gap:6px}
+ .player+.player{border:0}
+ .player svg{width:30px;height:32px}
+ .player b{font-size:14px}
+ .player span,.player strong{font-size:12px}
+ .legend{font-size:13px;margin-top:0}
+ #extras{margin-top:0;min-height:0}
+ header{padding:14px 0}
+}
+@media(max-width:520px){
+ h1{font-size:clamp(25px,7.2vw,33px);gap:6px}
+ #help{font-size:12px;padding:6px 9px}
+ #turn{font-size:26px}
+ #step{font-size:10px}
+ #hint{font-size:13px}
+ #field{aspect-ratio:.94}
+ .player strong{display:none}
+ footer{font-size:12px}
+ dialog{padding:17px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1><svg id="logo" aria-hidden="true"></svg>Trefoil Race</h1><button id="help"><span>?</span>How to play</button></header>
+<main>
+ <section id="table" aria-label="Race board">
+   <svg id="field" viewBox="-345 -365 690 730" role="group" aria-label="Trefoils racing across a tiled hexagonal board"></svg>
+   <div class="legend" id="legend"></div>
+ </section>
+ <aside>
+   <div id="status" role="status" aria-live="polite" aria-atomic="true"><small id="step"></small><h2 id="turn"></h2><p id="hint"></p></div>
+   <div id="options">
+     <div id="extras" class="row"><button class="flat" id="fit">Change entry</button><button class="flat" id="lines" aria-pressed="true">Hide lines</button></div>
+     <div class="players">
+      <div class="player"><svg id="icon0" aria-hidden="true"></svg><div><b id="name0"></b><span id="goal0"></span></div><strong id="info0"></strong></div>
+      <div class="player"><svg id="icon1" aria-hidden="true"></svg><div><b id="name1"></b><span id="goal1"></span></div><strong id="info1"></strong></div>
+     </div>
+     <div class="controls">
+       <label id="course">Board<select id="size"><option value="0">18 Hats</option><option value="1">18 Turtles</option><option value="2">27 Turtles</option><option value="3">71 Turtles</option></select></label>
+       <label>Opponent<select id="mode"><option value="ai">Computer</option><option value="expert">Expert</option><option value="local">Pass &amp; play</option></select></label>
+       <label>Rules<select id="variant"><option value="line">Alignment</option><option value="one">One step</option></select></label>
+     </div>
+     <div class="actions"><button id="undo">Undo</button><button class="primary" id="new">New race</button></div>
+   </div>
+ </aside>
+</main>
+<footer><span id="caption"></span><a href="trefoil-crossing.html">Hat–Turtle Crossing</a></footer>
+</div>
+<dialog id="rules">
+ <div class="row"><h3>How to play</h3><button onclick="this.closest('dialog').close()">Close</button></div>
+ <p><b>Place your Trefoil.</b> Pick an end of the board. Your opponent starts at the other end. Where two shapes fit, use Change entry before placing. Teal races first.</p>
+ <svg id="example" role="img" aria-label="One tile and one Trefoil before and after an exchange"></svg>
+ <p><b>Race to a matching flag.</b> Tap a highlighted tile. Your Trefoil takes its spare kites, and the newly exposed Trefoil becomes your piece. The tiling stays complete. You can’t backtrack.</p>
+ <p><b>Alignment.</b> Choose a numbered landing one or two steps ahead. Stop on a line through your opponent to play again. Gold landings earn the bonus. Passing through a line doesn’t count.</p>
+ <p><b>One step.</b> Move one tile at a time without bonuses. In both variants, reaching your flag wins. Getting stuck short of a flag loses.</p>
+ <button class="primary" onclick="this.closest('dialog').close()">Play</button>
+</dialog>
+<dialog id="confirm"><h3>Start a new race?</h3><p>This clears the current race.</p><div class="actions"><button id="keep">Keep playing</button><button class="primary" id="restart">Start fresh</button></div></dialog>
+<script>
+'use strict';
+const data={"frames":[[[0,0],[1,0],[1,1],[3,0],[4,1],[3,2],[3,3],[1,4],[0,6],[-1,6],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[-1,-5],[0,-6],[1,-5],[3,-6],[3,-5],[4,-5],[3,-3],[1,-2],[1,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[6,-1],[6,0],[4,1],[3,3],[2,3],[1,4],[0,3],[1,1],[0,1]],[[0,0],[0,-1],[1,-2],[0,-3],[1,-5],[2,-5],[3,-6],[4,-5],[6,-6],[6,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[-1,1],[-2,1],[-3,3],[-5,4],[-5,3],[-6,3],[-5,1],[-6,0],[-5,-1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,6],[-6,6],[-5,4],[-6,3],[-5,2],[-5,1],[-3,0],[-2,1],[-1,0]],[[0,0],[-1,0],[-1,-1],[-3,0],[-4,-1],[-3,-2],[-3,-3],[-1,-4],[0,-6],[1,-6],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[1,3],[1,4],[1,5],[0,6],[-1,5],[-3,6],[-3,5],[-4,5],[-3,3],[-1,2],[-1,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-6,1],[-6,0],[-4,-1],[-3,-3],[-2,-3],[-1,-4],[0,-3],[-1,-1],[0,-1]],[[0,0],[0,1],[-1,2],[0,3],[-1,5],[-2,5],[-3,6],[-4,5],[-6,6],[-6,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[1,-1],[2,-1],[3,-3],[5,-4],[5,-3],[6,-3],[5,-1],[6,0],[5,1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-6],[6,-6],[5,-4],[6,-3],[5,-2],[5,-1],[3,0],[2,-1],[1,0]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,4],[-4,2],[-5,2],[-5,1],[-3,0],[-2,-2],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-2,4],[-3,3],[-5,4],[-5,3],[-4,2],[-5,1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-2,1],[-3,0],[-2,-1],[-2,-2],[0,-3],[1,-5],[2,-5],[2,-4],[4,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[4,1],[2,2],[2,3],[1,4],[0,3],[-2,4],[-2,3],[-3,3],[-2,1]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[1,-5],[2,-4],[3,-5],[4,-5],[3,-3],[4,-2],[3,-1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-2],[4,-2],[3,0],[4,1],[3,2],[2,2],[1,4],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-4],[4,-2],[5,-2],[5,-1],[3,0],[2,2],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[2,-4],[3,-3],[5,-4],[5,-3],[4,-2],[5,-1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[2,-1],[3,0],[2,1],[2,2],[0,3],[-1,5],[-2,5],[-2,4],[-4,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-4,-1],[-2,-2],[-2,-3],[-1,-4],[0,-3],[2,-4],[2,-3],[3,-3],[2,-1]],[[0,0],[1,1],[0,3],[1,3],[1,4],[-1,5],[-2,4],[-3,5],[-4,5],[-3,3],[-4,2],[-3,1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,2],[-4,2],[-3,0],[-4,-1],[-3,-2],[-2,-2],[-1,-4],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,0],[1,1],[-1,2],[-2,1],[-3,2],[-4,2],[-3,0],[-1,-1],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-1,2],[-3,3],[-4,2],[-3,1],[-2,1],[-1,-1],[1,-2],[1,-1]],[[0,0],[-1,0],[-1,-1],[1,-2],[2,-1],[3,-2],[4,-2],[3,0],[1,1],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[1,-2],[3,-3],[4,-2],[3,-1],[2,-1],[1,1],[-1,2],[-1,1]]],"boards":[{"origin":[67,81],"r":9,"rot":0,"tiles":[[0,65,74],[0,69,72],[0,71,80],[0,75,72],[1,59,83],[3,56,89],[3,66,75],[3,68,83],[4,71,83],[5,65,86],[6,59,92],[6,63,84],[6,65,92],[6,69,90],[9,66,81],[9,78,75],[10,63,81],[11,69,78]],"tracks":[[{"nodes":[{"core":[24,61,76],"prev":-1},{"core":[26,59,80],"prev":0,"remove":4,"put":[7,61,73]},{"core":[25,63,81],"prev":1,"remove":11,"put":[2,58,79]},{"core":[27,57,87],"prev":2,"remove":5,"put":[9,64,79]},{"core":[25,59,89],"prev":3,"remove":10,"put":[0,57,84]},{"core":[26,61,88],"prev":4,"remove":9,"put":[10,55,91]},{"core":[25,65,83],"prev":5,"remove":14,"put":[1,61,91]},{"core":[25,65,89],"prev":5,"remove":12,"put":[2,60,87]},{"core":[27,67,85],"prev":6,"remove":8,"put":[10,61,85]},{"core":[25,69,87],"prev":8,"remove":13,"put":[0,67,82]}],"wins":[7,9]}],[{"nodes":[{"core":[25,73,85],"prev":-1},{"core":[27,71,83],"prev":0,"remove":2,"put":[6,73,88]},{"core":[25,77,77],"prev":1,"remove":15,"put":[3,70,85]},{"core":[27,75,75],"prev":2,"remove":3,"put":[6,77,80]},{"core":[24,73,76],"prev":3,"remove":17,"put":[4,79,73]},{"core":[27,69,75],"prev":4,"remove":1,"put":[8,74,77]},{"core":[27,69,81],"prev":4,"remove":7,"put":[7,73,73]},{"core":[25,67,79],"prev":6,"remove":16,"put":[4,73,79]},{"core":[27,65,77],"prev":7,"remove":0,"put":[6,67,82]}],"wins":[8]},{"nodes":[{"core":[24,75,84],"prev":-1},{"core":[27,71,83],"prev":0,"remove":2,"put":[8,76,85]},{"core":[25,77,77],"prev":1,"remove":15,"put":[3,70,85]},{"core":[27,75,75],"prev":2,"remove":3,"put":[6,77,80]},{"core":[24,73,76],"prev":3,"remove":17,"put":[4,79,73]},{"core":[27,69,75],"prev":4,"remove":1,"put":[8,74,77]},{"core":[27,69,81],"prev":4,"remove":7,"put":[7,73,73]},{"core":[25,67,79],"prev":6,"remove":16,"put":[4,73,79]},{"core":[27,65,77],"prev":7,"remove":0,"put":[6,67,82]}],"wins":[8]}]]},{"origin":[69,163],"r":11,"rot":0,"tiles":[[12,63,168],[12,71,152],[12,77,158],[15,70,163],[16,65,161],[16,69,159],[16,75,165],[16,77,155],[17,73,154],[18,63,168],[18,77,158],[19,57,165],[21,70,163],[22,63,171],[22,65,161],[22,71,167],[22,75,165],[23,67,172]],"tracks":[[{"nodes":[{"core":[27,55,163],"prev":-1},{"core":[25,61,163],"prev":0,"remove":11,"put":[13,59,161]},{"core":[24,65,164],"prev":1,"remove":14,"put":[20,62,161]},{"core":[26,59,170],"prev":2,"remove":0,"put":[18,61,166]},{"core":[24,63,174],"prev":3,"remove":13,"put":[16,59,173]},{"core":[25,67,169],"prev":4,"remove":17,"put":[21,64,175]},{"core":[24,67,166],"prev":5,"remove":9,"put":[19,63,171]},{"core":[24,71,170],"prev":5,"remove":15,"put":[20,68,167]},{"core":[26,71,164],"prev":6,"remove":3,"put":[21,68,167]},{"core":[24,75,168],"prev":8,"remove":16,"put":[16,71,167]}],"wins":[7,9]},{"nodes":[{"core":[24,61,160],"prev":-1},{"core":[25,61,163],"prev":0,"remove":11,"put":[18,57,162]},{"core":[24,65,164],"prev":1,"remove":14,"put":[20,62,161]},{"core":[26,59,170],"prev":2,"remove":0,"put":[18,61,166]},{"core":[24,63,174],"prev":3,"remove":13,"put":[16,59,173]},{"core":[25,67,169],"prev":4,"remove":17,"put":[21,64,175]},{"core":[24,67,166],"prev":5,"remove":9,"put":[19,63,171]},{"core":[24,71,170],"prev":5,"remove":15,"put":[20,68,167]},{"core":[26,71,164],"prev":6,"remove":3,"put":[21,68,167]},{"core":[24,75,168],"prev":8,"remove":16,"put":[16,71,167]}],"wins":[7,9]}],[{"nodes":[{"core":[27,79,163],"prev":-1},{"core":[26,75,162],"prev":0,"remove":6,"put":[14,78,165]},{"core":[24,81,156],"prev":1,"remove":10,"put":[12,79,160]},{"core":[26,77,152],"prev":2,"remove":7,"put":[22,81,153]},{"core":[27,73,157],"prev":3,"remove":8,"put":[15,76,151]},{"core":[26,69,156],"prev":4,"remove":5,"put":[14,72,159]},{"core":[26,73,160],"prev":4,"remove":2,"put":[13,77,155]},{"core":[24,69,162],"prev":6,"remove":12,"put":[15,72,159]},{"core":[26,65,158],"prev":7,"remove":4,"put":[22,69,159]}],"wins":[8]},{"nodes":[{"core":[24,79,166],"prev":-1},{"core":[26,75,162],"prev":0,"remove":6,"put":[22,79,163]},{"core":[24,81,156],"prev":1,"remove":10,"put":[12,79,160]},{"core":[26,77,152],"prev":2,"remove":7,"put":[22,81,153]},{"core":[27,73,157],"prev":3,"remove":8,"put":[15,76,151]},{"core":[26,69,156],"prev":4,"remove":5,"put":[14,72,159]},{"core":[26,73,160],"prev":4,"remove":2,"put":[13,77,155]},{"core":[24,69,162],"prev":6,"remove":12,"put":[15,72,159]},{"core":[26,65,158],"prev":7,"remove":4,"put":[22,69,159]}],"wins":[8]}]]},{"origin":[64,132],"r":12,"rot":0,"tiles":[[12,57,138],[12,65,122],[12,71,128],[13,55,133],[15,50,137],[15,54,129],[15,56,125],[15,64,133],[16,59,131],[16,63,129],[16,69,135],[16,71,125],[16,75,123],[17,67,124],[18,57,138],[18,63,144],[18,65,122],[18,71,128],[19,73,133],[21,64,133],[21,74,137],[21,78,129],[22,57,141],[22,59,131],[22,65,137],[22,69,135],[23,61,142]],"tracks":[[{"nodes":[{"core":[27,47,143],"prev":-1},{"core":[26,51,138],"prev":0,"remove":4,"put":[17,47,140]},{"core":[27,51,135],"prev":1,"remove":3,"put":[12,55,136]},{"core":[26,55,130],"prev":2,"remove":5,"put":[17,51,132]},{"core":[24,59,134],"prev":3,"remove":23,"put":[16,55,133]},{"core":[26,53,140],"prev":4,"remove":0,"put":[18,55,136]},{"core":[24,57,144],"prev":5,"remove":22,"put":[16,53,143]},{"core":[25,61,139],"prev":6,"remove":26,"put":[21,58,145]},{"core":[24,61,136],"prev":7,"remove":14,"put":[19,57,141]},{"core":[24,65,140],"prev":7,"remove":24,"put":[20,62,137]},{"core":[26,65,134],"prev":8,"remove":7,"put":[21,62,137]},{"core":[24,69,138],"prev":10,"remove":25,"put":[16,65,137]}],"wins":[9,11]},{"nodes":[{"core":[24,47,140],"prev":-1},{"core":[26,51,138],"prev":0,"remove":4,"put":[21,48,141]},{"core":[27,51,135],"prev":1,"remove":3,"put":[12,55,136]},{"core":[26,55,130],"prev":2,"remove":5,"put":[17,51,132]},{"core":[24,59,134],"prev":3,"remove":23,"put":[16,55,133]},{"core":[26,53,140],"prev":4,"remove":0,"put":[18,55,136]},{"core":[24,57,144],"prev":5,"remove":22,"put":[16,53,143]},{"core":[25,61,139],"prev":6,"remove":26,"put":[21,58,145]},{"core":[24,61,136],"prev":7,"remove":14,"put":[19,57,141]},{"core":[24,65,140],"prev":7,"remove":24,"put":[20,62,137]},{"core":[26,65,134],"prev":8,"remove":7,"put":[21,62,137]},{"core":[24,69,138],"prev":10,"remove":25,"put":[16,65,137]}],"wins":[9,11]}],[{"nodes":[{"core":[26,81,126],"prev":-1},{"core":[24,77,128],"prev":0,"remove":21,"put":[15,80,125]},{"core":[25,77,131],"prev":1,"remove":18,"put":[18,73,130]},{"core":[24,73,136],"prev":2,"remove":20,"put":[23,77,134]},{"core":[26,69,132],"prev":3,"remove":10,"put":[22,73,133]},{"core":[24,75,126],"prev":4,"remove":17,"put":[12,73,130]},{"core":[26,71,122],"prev":5,"remove":11,"put":[22,75,123]},{"core":[27,67,127],"prev":6,"remove":13,"put":[15,70,121]},{"core":[26,63,126],"prev":7,"remove":9,"put":[14,66,129]},{"core":[26,67,130],"prev":7,"remove":2,"put":[13,71,125]},{"core":[24,69,120],"prev":8,"remove":16,"put":[12,67,124]},{"core":[24,63,132],"prev":9,"remove":19,"put":[15,66,129]},{"core":[26,59,128],"prev":11,"remove":8,"put":[22,63,129]}],"wins":[10]},{"nodes":[{"core":[25,81,123],"prev":-1},{"core":[24,77,128],"prev":0,"remove":21,"put":[23,81,126]},{"core":[25,77,131],"prev":1,"remove":18,"put":[18,73,130]},{"core":[24,73,136],"prev":2,"remove":20,"put":[23,77,134]},{"core":[26,69,132],"prev":3,"remove":10,"put":[22,73,133]},{"core":[24,75,126],"prev":4,"remove":17,"put":[12,73,130]},{"core":[26,71,122],"prev":5,"remove":11,"put":[22,75,123]},{"core":[27,67,127],"prev":6,"remove":13,"put":[15,70,121]},{"core":[26,63,126],"prev":7,"remove":9,"put":[14,66,129]},{"core":[26,67,130],"prev":7,"remove":2,"put":[13,71,125]},{"core":[24,69,120],"prev":8,"remove":16,"put":[12,67,124]},{"core":[24,63,132],"prev":9,"remove":19,"put":[15,66,129]},{"core":[26,59,128],"prev":11,"remove":8,"put":[22,63,129]}],"wins":[10]}]]},{"origin":[178,68],"r":36,"rot":1,"tiles":[[12,165,72],[12,173,56],[12,173,80],[12,175,58],[12,179,62],[12,181,64],[12,185,50],[12,187,70],[13,171,75],[13,193,73],[13,199,61],[14,174,63],[15,158,77],[15,164,83],[15,166,79],[15,170,71],[15,172,67],[15,178,55],[15,180,75],[15,188,59],[15,188,77],[15,192,69],[15,194,65],[15,198,57],[16,163,79],[16,167,65],[16,175,73],[16,179,71],[16,183,57],[16,185,77],[16,187,67],[16,191,65],[17,169,52],[17,181,46],[17,183,66],[18,151,82],[18,155,86],[18,157,88],[18,163,94],[18,165,72],[18,173,80],[18,179,86],[18,181,64],[18,185,50],[18,187,52],[18,187,70],[18,191,56],[18,193,58],[19,159,69],[20,192,51],[21,158,77],[21,160,73],[21,164,65],[21,166,61],[21,172,67],[21,172,91],[21,178,55],[21,180,75],[21,188,59],[21,194,47],[22,163,79],[22,165,87],[22,167,65],[22,169,85],[22,173,83],[22,175,73],[22,181,79],[22,183,57],[22,185,77],[22,199,49],[23,177,84]],"tracks":[[{"nodes":[{"core":[26,185,44],"prev":-1},{"core":[27,181,49],"prev":0,"remove":33,"put":[15,184,43]},{"core":[26,181,52],"prev":1,"remove":6,"put":[13,185,47]},{"core":[24,177,54],"prev":2,"remove":56,"put":[15,180,51]},{"core":[26,171,60],"prev":3,"remove":3,"put":[18,173,56]},{"core":[27,175,61],"prev":4,"remove":11,"put":[16,171,63]},{"core":[26,175,64],"prev":5,"remove":4,"put":[13,179,59]},{"core":[26,179,56],"prev":5,"remove":17,"put":[17,175,58]},{"core":[24,171,66],"prev":6,"remove":54,"put":[15,174,63]},{"core":[24,183,60],"prev":7,"remove":67,"put":[16,179,59]},{"core":[26,167,62],"prev":8,"remove":25,"put":[22,171,63]},{"core":[26,177,66],"prev":9,"remove":5,"put":[18,179,62]},{"core":[24,163,64],"prev":10,"remove":52,"put":[15,166,61]},{"core":[25,163,67],"prev":12,"remove":48,"put":[18,159,66]},{"core":[24,159,72],"prev":13,"remove":51,"put":[23,163,70]},{"core":[24,167,68],"prev":13,"remove":62,"put":[20,164,65]},{"core":[26,161,74],"prev":15,"remove":0,"put":[18,163,70]},{"core":[24,157,76],"prev":16,"remove":50,"put":[15,160,73]}],"wins":[17]},{"nodes":[{"core":[25,185,41],"prev":-1},{"core":[27,181,49],"prev":0,"remove":33,"put":[23,185,44]},{"core":[26,181,52],"prev":1,"remove":6,"put":[13,185,47]},{"core":[24,177,54],"prev":2,"remove":56,"put":[15,180,51]},{"core":[26,171,60],"prev":3,"remove":3,"put":[18,173,56]},{"core":[27,175,61],"prev":4,"remove":11,"put":[16,171,63]},{"core":[26,175,64],"prev":5,"remove":4,"put":[13,179,59]},{"core":[26,179,56],"prev":5,"remove":17,"put":[17,175,58]},{"core":[24,171,66],"prev":6,"remove":54,"put":[15,174,63]},{"core":[24,183,60],"prev":7,"remove":67,"put":[16,179,59]},{"core":[26,167,62],"prev":8,"remove":25,"put":[22,171,63]},{"core":[26,177,66],"prev":9,"remove":5,"put":[18,179,62]},{"core":[24,163,64],"prev":10,"remove":52,"put":[15,166,61]},{"core":[25,163,67],"prev":12,"remove":48,"put":[18,159,66]},{"core":[24,159,72],"prev":13,"remove":51,"put":[23,163,70]},{"core":[24,167,68],"prev":13,"remove":62,"put":[20,164,65]},{"core":[26,161,74],"prev":15,"remove":0,"put":[18,163,70]},{"core":[24,157,76],"prev":16,"remove":50,"put":[15,160,73]}],"wins":[17]}],[{"nodes":[{"core":[26,149,86],"prev":-1},{"core":[24,155,80],"prev":0,"remove":35,"put":[12,153,84]},{"core":[26,159,78],"prev":1,"remove":12,"put":[21,156,81]},{"core":[24,163,82],"prev":2,"remove":60,"put":[16,159,81]},{"core":[26,167,80],"prev":3,"remove":14,"put":[21,164,83]},{"core":[27,167,77],"prev":4,"remove":8,"put":[12,171,78]},{"core":[26,163,76],"prev":5,"remove":24,"put":[14,166,79]},{"core":[26,171,72],"prev":5,"remove":15,"put":[17,167,74]},{"core":[24,169,70],"prev":6,"remove":39,"put":[12,167,74]},{"core":[24,175,76],"prev":7,"remove":65,"put":[16,171,75]},{"core":[26,173,68],"prev":8,"remove":16,"put":[21,170,71]},{"core":[26,169,82],"prev":9,"remove":2,"put":[18,171,78]},{"core":[24,173,86],"prev":11,"remove":64,"put":[16,169,85]},{"core":[25,177,81],"prev":12,"remove":70,"put":[21,174,87]},{"core":[24,177,78],"prev":13,"remove":40,"put":[19,173,83]},{"core":[24,181,82],"prev":13,"remove":66,"put":[20,178,79]},{"core":[26,181,76],"prev":14,"remove":18,"put":[21,178,79]},{"core":[24,185,80],"prev":16,"remove":68,"put":[16,181,79]},{"core":[26,189,78],"prev":17,"remove":20,"put":[21,186,81]},{"core":[27,189,75],"prev":18,"remove":9,"put":[12,193,76]},{"core":[26,185,74],"prev":19,"remove":29,"put":[14,188,77]},{"core":[26,193,70],"prev":19,"remove":21,"put":[17,189,72]},{"core":[24,191,68],"prev":20,"remove":45,"put":[12,189,72]},{"core":[26,187,64],"prev":22,"remove":30,"put":[22,191,65]},{"core":[26,195,66],"prev":22,"remove":22,"put":[21,192,69]},{"core":[27,183,69],"prev":23,"remove":34,"put":[15,186,63]},{"core":[27,195,63],"prev":24,"remove":10,"put":[12,199,64]},{"core":[26,179,68],"prev":25,"remove":27,"put":[14,182,71]},{"core":[26,183,72],"prev":25,"remove":7,"put":[13,187,67]},{"core":[26,191,62],"prev":26,"remove":31,"put":[14,194,65]},{"core":[26,199,58],"prev":26,"remove":23,"put":[17,195,60]},{"core":[24,185,62],"prev":27,"remove":42,"put":[12,183,66]},{"core":[24,179,74],"prev":28,"remove":57,"put":[15,182,71]},{"core":[24,197,56],"prev":29,"remove":47,"put":[12,195,60]},{"core":[26,189,60],"prev":31,"remove":19,"put":[21,186,63]},{"core":[26,175,70],"prev":32,"remove":26,"put":[22,179,71]},{"core":[24,195,54],"prev":34,"remove":46,"put":[12,193,58]},{"core":[25,191,53],"prev":36,"remove":49,"put":[22,195,51]},{"core":[24,187,58],"prev":37,"remove":58,"put":[23,191,56]},{"core":[24,191,50],"prev":37,"remove":44,"put":[19,187,55]},{"core":[26,183,54],"prev":38,"remove":28,"put":[22,187,55]},{"core":[24,189,48],"prev":40,"remove":43,"put":[12,187,52]}],"wins":[30,33,39,41]}]]}]};
+function vertices([i,x,y]){
+  return data.frames[i].map(([dx,dy])=>[x+dx,y+dy]);
+}
+function center(pose){
+  const v=vertices(pose);
+  return [0,1].map(i=>v.reduce((n,p)=>n+p[i],0)/v.length);
+}
+function aligned(a,b){
+  const [x,y]=center(a),[u,v]=center(b);
+  return x===u || y===v || x+y===u+v;
+}
+function prepare(board){
+  for(const options of board.tracks)for(const track of options){
+    for(const [id,n] of track.nodes.entries()){
+      n.next=[];n.win=track.wins.includes(id);n.id=id;
+      if(n.prev>=0)track.nodes[n.prev].next.push(id);
+    }
+    for(const n of track.nodes.slice().reverse()){
+      n.distance=n.win?0:1+Math.min(...n.next.map(i=>track.nodes[i].distance));
+    }
+  }
+  return board;
+}
+data.boards.forEach(prepare);
+// Player order is independent of the two sides of the hexagon.
+function steps(tracks,positions,player,variant){
+  const tr=tracks[player],a=tr.nodes[positions[player]];
+  const enemy=tracks[1-player].nodes[positions[1-player]];
+  const paths=a.next.map(j=>[j]);
+  if(variant==='line')for(const j of a.next)for(const k of tr.nodes[j].next)paths.push([j,k]);
+  return paths.map(path=>{
+    const node=tr.nodes[path.at(-1)],dead=!node.win&&!node.next.length;
+    const extra=variant==='line'&&!node.win&&!dead&&aligned(node.core,enemy.core);
+    return {path,node,extra,dead,player};
+  });
+}
+function advance(pos,move){
+  const next=pos.slice();next[move.player]=move.node.id;
+  return next;
+}
+// Evaluate the full, acyclic race for expert play. A shorter lookahead
+// gives the ordinary computer an estimate from the remaining distances.
+function evaluate(tracks,positions,side,variant,depth=Infinity,cache=new Map()){
+  const key=[...positions,side,depth].join();
+  if(cache.has(key))return cache.get(key);
+  if(depth===0){
+    const d=tracks.map((t,i)=>Math.min(50,t.nodes[positions[i]].distance));
+    return {score:d[1-side]-d[side]+0.5};
+  }
+  const ranked=steps(tracks,positions,side,variant).map(move=>{
+    let score;
+    if(move.node.win)score=1000;
+    else if(move.dead)score=-1000;
+    else{
+      const nextSide=move.extra?side:1-side;
+      score=(move.extra?1:-1)*evaluate(tracks,advance(positions,move),nextSide,variant,depth-1,cache).score;
+      if(Math.abs(score)>500)score-=Math.sign(score);
+    }
+    return {score,move};
+  }).sort((a,b)=>b.score-a.score);
+  const result={score:ranked[0].score,ranked};
+  cache.set(key,result);
+  return result;
+}
+const $=id=>document.getElementById(id);
+const ink='#1e3540',paper='#fffcf1',gold='#ffcf58';
+const colors=['#00796c','#c74520'];
+const names=['Teal','Orange'];
+const line=(a,b,style)=>'<path d="M'+a+'L'+b+'" '+style+'/>';
+const polygon=(p,style)=>'<polygon points="'+p.join(' ')+'" stroke-linejoin="round" '+style+'/>';
+const circle=([x,y],r,fill,style='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+style+'/>';
+const textAt=([x,y],s,f,fill)=>'<text x="'+x+'" y="'+(y+.34*f)+'" text-anchor="middle" font-size="'+f+'" font-weight="750" fill="'+fill+'">'+s+'</text>';
+const group=(p,s)=>'<g transform="translate('+p+')">'+s+'</g>';
+const mix=(a,b,t=.5)=>a.map((x,i)=>x*(1-t)+b[i]*t);
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const hex=r=>Array.from({length:6},(_,i)=>[r*Math.sin(i*Math.PI/3),r*Math.cos(i*Math.PI/3)]);
+const lineStyle=(c,w)=>'fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"';
+function layout(b){
+  const [u,v]=b.origin;
+  function project([a,c]){
+    const x=a-u,y=c-v;
+    return b.rot?[(y-x)/2,(x+y)*Math.sqrt(3)/2]:[(x+y)*Math.sqrt(3)/2,(x-y)/2];
+  }
+  const points=b.tiles.concat(b.tracks.flat().map(t=>t.nodes[0].core)).flatMap(vertices).map(project);
+  const radius=Math.max(...points.map(([x,y])=>Math.max(Math.abs(x),.5*Math.abs(x)+.8660254*Math.abs(y))));
+  const scale=281/radius;
+  const pt=p=>project(p).map(x=>+(x*scale).toFixed(4));
+  return {pt,scale,poly:t=>vertices(t).map(pt),at:t=>pt(center(t))};
+}
+let board,layoutNow,game,settings,historyStack,epoch=0,busy=false,showLines=true;
+function track(s){
+  const entry=game.entries[s];
+  return board.tracks[entry.end][entry.choice];
+}
+function activeTracks(){return [track(0),track(1)]}
+function endOwner(side){return game.entries.findIndex(e=>e.end===side)}
+function option(end){return board.tracks[end][game.fits[end]]}
+function placed(s){return track(s).nodes[game.pos[s]]}
+function stops(){return steps(activeTracks(),game.pos,game.player,settings.variant)}
+function currentTiles(){
+  const tiles=board.tiles.slice();
+  for(let s=0;s<game.entries.length;s++){
+    let n=placed(s);
+    while(n.prev>=0){tiles[n.remove]=n.put;n=track(s).nodes[n.prev]}
+  }
+  return tiles;
+}
+const defs='<defs><linearGradient id="bone" x1="0" x2=".45" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#f0e1c2"/></linearGradient>'+
+  '<linearGradient id="base" x2=".25" y2="1"><stop stop-color="#395866"/><stop offset="1" stop-color="#213846"/></linearGradient>'+
+  '<filter id="shade" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-opacity=".35"/></filter>'+
+  '<clipPath id="clip">'+polygon(hex(343),'')+'</clipPath></defs>';
+function arrow(p,right,r){
+  return group(p,'<g transform="scale('+(right?r:-r)+' '+r+')"><path d="M-9 0H9M1-8 9 0 1 8" '+lineStyle(paper,3.7)+' stroke-linejoin="round"/></g>');
+}
+function racer(t,s,right,empty=false){
+  const a=layoutNow.at(t),r=Math.min(1.3,layoutNow.scale/17);
+  const shell=polygon(layoutNow.poly(t),'class="rim" fill="'+colors[s]+'" stroke="'+paper+'" stroke-width="3"'+(empty?' fill-opacity=".5" stroke-dasharray="5 4"':''));
+  return shell+(empty?circle(a,13,colors[s],'stroke="#fff" stroke-width="1.6"')+textAt(a,'+',20,paper):arrow(a,right,r));
+}
+function gate(n,s){
+  const P=layoutNow.poly(n.core),a=layoutNow.at(n.core);
+  // Draw the flag on an exposed edge of the destination core.
+  const boundary=board.rim;
+  const v=vertices(n.core);
+  let best,score=-Infinity;
+  for(let i=0;i<v.length;i++){
+    const j=(i+1)%v.length;
+    if(!boundary.has(edge(v[i],v[j])))continue;
+    const q=mix(P[i],P[j]),rank=dist(q,[0,0])+Math.abs(q[0])*.4;
+    if(rank>score){score=rank;best=[P[i],P[j],q]}
+  }
+  const [u,v2,q]=best,dir=mix(a,q,1+15/dist(a,q));
+  const flag='<path d="M-5 8V-8L7-4-5 1" fill="'+paper+'" stroke="'+paper+'" stroke-width="2" stroke-linejoin="round"/>';
+  return line(u,v2,lineStyle(colors[s],7))+line(q,dir,lineStyle(colors[s],3))+
+    circle(dir,13,colors[s],'stroke="#fffef6" stroke-width="2"')+group(dir,flag);
+}
+function edge(a,b){return [a.join(),b.join()].sort().join('|')}
+function rim(b){
+  const edges=new Set();
+  for(const t of b.tiles){
+    const v=vertices(t);
+    for(let i=0;i<v.length;i++){const e=edge(v[i],v[(i+1)%v.length]);if(!edges.delete(e))edges.add(e)}
+  }
+  return edges;
+}
+function rays(pose,s){
+  const a=layoutNow.at(pose);
+  return '<g clip-path="url(#clip)">'+[[1,0],[0,1],[1,-1]].map(([x,y])=>{
+    const [u,v]=center(pose),b=layoutNow.pt([u+x,v+y]);
+    return line(mix(a,b,-100),mix(a,b,100),lineStyle(colors[s],2.4)+' stroke-dasharray="6 7" opacity=".76"');
+  }).join('')+'</g>';
+}
+function button(key,label,html){
+  return '<g tabindex="0" role="button" data-action="'+key+'" aria-label="'+label+'">'+html+'</g>';
+}
+function landing(m,i){
+  const at=layoutNow.at(m.node.core),s=m.player;
+  const rad=board.tiles.length>30?13:17;
+  const badge=circle(at,rad,m.extra?gold:colors[s],'class="rim" stroke="'+paper+'" stroke-width="3"')+
+    textAt(at,m.path.length,rad*1.15,m.extra?ink:paper)+circle(at,rad+8,'transparent');
+  const tile=polygon(layoutNow.poly(board.tiles[m.node.remove]),'class="tileHit" fill="transparent"');
+  return button('step'+i,m.path.length+' step'+(m.path.length>1?'s':'')+(m.extra?', extra turn':m.node.win?', finish':m.dead?', dead end':''),tile+badge);
+}
+function draw(anim=null){
+  const {poly,at}=layoutNow,s=game.player,phase=game.entries.length;
+  const live=phase===2&&!game.result&&!busy;
+  const options=live?stops():[];
+  let area=defs+polygon(hex(353).map(([x,y])=>[x,y+6]),'fill="#182c37"')+
+    polygon(hex(354),'fill="url(#base)" stroke="#142c38" stroke-width="3"')+
+    polygon(hex(343),lineStyle('#d7ba78',1.4));
+  for(const p of hex(333))area+=circle(p,3,'#e9cc91');
+  const tiles=currentTiles();
+  const ready=new Set(options.map(m=>m.node.remove));
+  area+='<g filter="url(#shade)">'+tiles.map((t,i)=>polygon(poly(t),'stroke="#223745" stroke-width="'+(tiles.length>30?1.9:2.9)+'" fill="'+(ready.has(i)?s?'#ffc4a1':'#afe2cf':'url(#bone)')+'"')).join('')+'</g>';
+  if(live&&settings.variant==='line'&&showLines)area+=rays(placed(1-s).core,1-s);
+  let flags='',pieces='',targets='';
+  for(let j=0;j<phase;j++){
+    const right=!game.entries[j].end;
+    for(const id of track(j).wins)flags+=gate(track(j).nodes[id],j);
+    pieces+=racer(placed(j).core,j,right);
+  }
+  if(!phase){
+    for(const end of [0,1])for(const id of option(end).wins)flags+=gate(option(end).nodes[id],0);
+  }
+  if(phase<2&&!busy)for(const end of [0,1])if(endOwner(end)<0){
+    const t=option(end).nodes[0].core;
+    targets+=button('port'+end,'Place at the '+(end?'right':'left')+' entrance',racer(t,phase,!end,true));
+  }
+  if(live){
+    for(const m of options){
+      const n=m.node;
+      const p=at(track(s).nodes[n.prev].core);
+      area+=line(p,at(n.core),lineStyle(ink,2.5)+' stroke-dasharray="3 6" opacity=".7"');
+    }
+    targets+=options.map(landing).join('');
+  }
+  if(anim){
+    const a=at(placed(s).core),b=at(anim.core);
+    area+=polygon(poly(tiles[anim.remove]),'fill="'+colors[s]+'" opacity=".23"');
+    targets+=line(a,b,lineStyle(colors[s],4))+'<circle id="bead" cx="'+a[0]+'" cy="'+a[1]+'" r="9" fill="'+colors[s]+'" stroke="white" stroke-width="3"/>';
+  }
+  $('field').innerHTML=area+flags+pieces+targets;
+  $('field').querySelectorAll('[data-action]').forEach(el=>{
+    const key=el.dataset.action;
+    function activate(){
+      if(busy||game.result)return;
+      if(key.startsWith('port'))place(+key.slice(4));
+      else play(options[+key.slice(4)]);
+    }
+    el.onclick=activate;
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();keyboardMove=true;activate()}};
+  });
+}
+function icons(){
+  const v=layoutNow.poly(option(0).nodes[0].core),a=layoutNow.at(option(0).nodes[0].core);
+  const p=v.map(([x,y])=>[(x-a[0])/layoutNow.scale,(y-a[1])/layoutNow.scale]);
+  for(const [id,col]of [['logo',ink],['icon0',colors[0]],['icon1',colors[1]]]){
+    $(id).setAttribute('viewBox','-3.2 -3.2 6.4 6.4');
+    $(id).innerHTML=polygon(p,'fill="'+col+'"')+circle([0,0],.39,'#f9d079');
+  }
+  const [root,n]=option(0).nodes;
+  const a0=board.tiles[n.remove];
+  const [x,y,w,h]=[0,1].flatMap(i=>{
+    const z=[...layoutNow.poly(root.core),...layoutNow.poly(a0)].map(p=>p[i]);
+    return [Math.min(...z)-6,Math.max(...z)-Math.min(...z)+12];
+  });
+  const pair=(t,c)=>polygon(layoutNow.poly(t),'fill="#f0e1c2" stroke="#253543" stroke-width="3"')+polygon(layoutNow.poly(c),'fill="#00796c" stroke="#253543" stroke-width="3"');
+  $('example').setAttribute('viewBox',[x,w,2*y+70,h].join(' '));
+  $('example').innerHTML=pair(a0,root.core)+group([y+70,0],pair(n.put,n.core))+
+    group([x+y+35,w+h/2],'<path d="M-18 0H18M4-14 18 0 4 14" '+lineStyle(ink,4)+'/>');
+}
+function render(){
+  const {entries,pos,result}=game,phase=entries.length,ai=settings.mode!=='local';
+  const s=result?result.winner:phase<2?phase:game.player;
+  const lineMode=settings.variant==='line';
+  document.documentElement.style.setProperty('--active',colors[s]);
+  $('step').textContent=result?'Race over':phase<2?'Place your pieces':(game.extra?'In line · ':'')+'Turn '+(game.moves+1);
+  $('turn').textContent=result?(ai?(s?'Computer wins':'You win!'):names[s]+' wins!'):
+    phase<2?(ai&&phase?'Computer places':!phase?'Choose an end':'Place Orange'):
+    ai?(s?'Computer’s turn':game.extra?'Go again!':'Your turn'):names[s]+(game.extra?' goes again':' to move');
+  $('hint').textContent=result?(result.dead?names[1-s]+' reached a dead end.':names[s]+' reached the far flag in '+result.turns+' turns.'):
+    phase===0?'Tap a Trefoil on either edge. Race to a flag at the opposite end.':
+    phase===1?'Start at the other end of the board.':lineMode?'Move one or two steps. Stop on a line through your rival to go again.':'Take one step toward your flag. Choose a route at each fork.';
+  $('legend').textContent=result?'Race finished':phase<2?'The outlined Trefoils show where a piece fits.':busy?'Exchanging tiles…':
+    lineMode?'Tap a number to move. Gold gives another turn.':'Tap a marked tile to enter it.';
+  $('lines').hidden=!lineMode||phase<2||!!result;
+  $('lines').textContent=showLines?'Hide lines':'Show lines';
+  $('lines').setAttribute('aria-pressed',String(showLines));
+  $('fit').hidden=phase>=2||busy||!board.tracks.some((a,i)=>endOwner(i)<0&&a.length>1);
+  for(const j of [0,1]){
+    $('name'+j).textContent=names[j]+(ai?(j?' · CPU':' · You'):'');
+    $('goal'+j).textContent=entries[j]?(entries[j].end?'Race left':'Race right'):j?'Opposite end':'First to place';
+    $('info'+j).textContent=!entries[j]?'':result&&s===j?'Winner':game.hops[j]+' step'+(game.hops[j]===1?'':'s');
+  }
+  $('caption').textContent=$('size').selectedOptions[0].textContent+' · '+(lineMode?'Alignment':'One step');
+  $('undo').disabled=!historyStack.length;
+  $('new').textContent=result?'Race again':'New race';
+  draw();
+}
+function snapshot(){historyStack.push(structuredClone(game))}
+function human(){return settings.mode==='local'||(game.entries.length<2?game.entries.length:game.player)===0}
+function place(end){
+  if(human())snapshot();
+  game.entries.push({end,choice:game.fits[end]});
+  respond();
+}
+function computer(){
+  if(game.entries.length===1){
+    const end=1-game.entries[0].end;
+    const opts=board.tracks[end];
+    const scores=opts.map(t=>evaluate([track(0),t],[0,0],0,settings.variant,settings.mode==='expert'?Infinity:3).score);
+    game.fits[end]=scores.indexOf(Math.min(...scores));
+    place(end);return;
+  }
+  const {ranked}=evaluate(activeTracks(),game.pos,game.player,settings.variant,settings.mode==='expert'?Infinity:3);
+  play(ranked[0].move);
+}
+let keyboardMove=false;
+function respond(){
+  const token=epoch;
+  busy=!game.result&&!human();render();
+  if(busy)setTimeout(()=>{if(epoch===token)computer()},530);
+  else if(keyboardMove){
+    keyboardMove=false;
+    (game.result?$('new'):$('field').querySelector('[data-action]'))?.focus({preventScroll:true});
+  }
+}
+async function play(move){
+  if(human())snapshot();
+  const token=epoch,s=game.player;
+  busy=true;render();
+  for(const id of move.path){
+    const next=track(s).nodes[id];
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      draw(next);
+      const a=layoutNow.at(placed(s).core),b=layoutNow.at(next.core),bead=$('bead');
+      await new Promise(done=>{
+        const start=performance.now();
+        function tick(time){
+          if(token!==epoch)return done();
+          const t=Math.max(0,Math.min(1,(time-start)/340));
+          const p=mix(a,b,t*t*(3-2*t));
+          bead.setAttribute('cx',p[0]);bead.setAttribute('cy',p[1]);
+          if(t<1)requestAnimationFrame(tick);else done();
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+    if(token!==epoch)return;
+    game.pos[s]=id;game.hops[s]++;draw();
+  }
+  game.moves++;
+  game.extra=move.extra;
+  if(move.node.win||move.dead)game.result={winner:move.dead?1-s:s,dead:move.dead,turns:game.moves};
+  else if(!move.extra)game.player=1-s;
+  respond();
+}
+function reset(){
+  epoch++;busy=false;keyboardMove=false;historyStack=[];
+  settings=Object.fromEntries(['mode','size','variant'].map(k=>[k,$(k).value]));
+  board=data.boards[settings.size];
+  board.rim=rim(board);
+  game={entries:[],fits:[0,0],player:0,pos:[0,0],hops:[0,0],moves:0,extra:false,result:null};
+  layoutNow=layout(board);icons();render();
+}
+$('undo').onclick=()=>{
+  if(!historyStack.length)return;
+  epoch++;busy=false;game=historyStack.pop();render();
+};
+$('fit').onclick=()=>{
+  for(const [i,opts]of board.tracks.entries())if(endOwner(i)<0)game.fits[i]=(game.fits[i]+1)%opts.length;
+  icons();render();
+};
+$('lines').onclick=()=>{showLines=!showLines;render()};
+$('help').onclick=()=>$('rules').showModal();
+function requestReset(){
+  if(game.result||!game.entries.length)reset();
+  else $('confirm').showModal();
+}
+$('new').onclick=requestReset;
+for(const k of ['size','mode','variant'])$(k).onchange=requestReset;
+$('confirm').onclose=()=>{for(const [k,v]of Object.entries(settings))$(k).value=v};
+$('keep').onclick=()=>$('confirm').close();
+$('restart').onclick=()=>{reset();$('confirm').close()};
+reset();
+</script>
+</body>
+</html>
