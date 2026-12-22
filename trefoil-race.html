@@ -91,6 +91,20 @@ dialog p{margin:14px 0;font-size:15px}
  footer{font-size:12px}
  dialog{padding:17px}
 }
+#closeup{display:flex;align-items:center;gap:12px;padding:4px 12px;background:#edeade;border-radius:14px;margin:9px 0}
+#detail{width:58%;height:116px;display:block}
+#closeup b{display:block;font-size:16px}
+#closeup small{display:block;font-size:11px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+#closeup button,#extras button{font-size:13px}
+#extras{justify-content:flex-start;flex-wrap:wrap;gap:4px 16px}
+#extras button[aria-pressed=true]{color:var(--teal)}
+.players{margin:9px 0}
+.player{padding:7px 0}
+@media(max-width:900px){
+ #closeup{margin:0 0 6px;justify-content:center}
+ #detail{height:100px;width:52%}
+ #field{max-height:58vh;aspect-ratio:1}
+}
 </style>
 </head>
 <body>
@@ -104,15 +118,18 @@ dialog p{margin:14px 0;font-size:15px}
  <aside>
    <div id="status" role="status" aria-live="polite" aria-atomic="true"><small id="step"></small><h2 id="turn"></h2><p id="hint"></p></div>
    <div id="options">
-     <div id="extras" class="row"><button class="flat" id="fit">Change entry</button><button class="flat" id="lines" aria-pressed="true">Hide lines</button></div>
+     <div id="closeup"><svg id="detail" role="img" aria-label="Close-up of the Trefoil and tile exchange"></svg>
+       <div><small id="detailLabel">Example</small><b id="motion"></b><button id="replay" class="flat">Play in slow motion</button></div>
+     </div>
+     <div id="extras" class="row"><button class="flat" id="fit">Change entry</button><button class="flat" id="lines" aria-pressed="true">Hide lines</button><button class="flat" id="routes" aria-pressed="false">Show paths</button><button class="flat" id="puzzle">Try a block</button><button class="flat" id="zoom" aria-pressed="false">Zoom in</button></div>
      <div class="players">
       <div class="player"><svg id="icon0" aria-hidden="true"></svg><div><b id="name0"></b><span id="goal0"></span></div><strong id="info0"></strong></div>
       <div class="player"><svg id="icon1" aria-hidden="true"></svg><div><b id="name1"></b><span id="goal1"></span></div><strong id="info1"></strong></div>
      </div>
      <div class="controls">
-       <label id="course">Board<select id="size"><option value="0">18 Hats</option><option value="1">18 Turtles</option><option value="2">27 Turtles</option><option value="3">71 Turtles</option></select></label>
+       <label id="course">Board<select id="size"><option value="4" selected>117 Hats</option><option value="5">128 Turtles</option><option value="0">18 Hats</option><option value="1">18 Turtles</option><option value="2">27 Turtles</option><option value="3">71 Turtles</option></select></label>
        <label>Opponent<select id="mode"><option value="ai">Computer</option><option value="expert">Expert</option><option value="local">Pass &amp; play</option></select></label>
-       <label>Rules<select id="variant"><option value="line">Alignment</option><option value="one">One step</option></select></label>
+       <label>Rules<select id="variant"><option value="block" selected>Blockade</option><option value="line">Alignment</option><option value="one">One step</option></select></label>
      </div>
      <div class="actions"><button id="undo">Undo</button><button class="primary" id="new">New race</button></div>
    </div>
@@ -124,15 +141,17 @@ dialog p{margin:14px 0;font-size:15px}
  <div class="row"><h3>How to play</h3><button onclick="this.closest('dialog').close()">Close</button></div>
  <p><b>Place your Trefoil.</b> Pick an end of the board. Your opponent starts at the other end. Where two shapes fit, use Change entry before placing. Teal races first.</p>
  <svg id="example" role="img" aria-label="One tile and one Trefoil before and after an exchange"></svg>
- <p><b>Race to a matching flag.</b> Tap a highlighted tile. Your Trefoil takes its spare kites, and the newly exposed Trefoil becomes your piece. The tiling stays complete. You can’t backtrack.</p>
+ <p><b>Race to a matching flag.</b> Tap a number to move that many steps. At each step the Trefoil and its neighboring tile flip or turn together. You can’t backtrack.</p>
+ <p><b>Blockade.</b> Take one or two steps. Your Trefoil holds down every tile it shares an edge with. Your rival cannot flip or turn a held tile, even on the first step of a double move. Leave them no exit to win. A corner touch is safe.</p>
+ <p><b>Show paths</b> reveals future routes, including dead ends. A dead end loses unless your move wins first. <b>Try a block</b> starts at a fork on the 117-Hat board.</p>
  <p><b>Alignment.</b> Choose a numbered landing one or two steps ahead. Stop on a line through your opponent to play again. Gold landings earn the bonus. Passing through a line doesn’t count.</p>
- <p><b>One step.</b> Move one tile at a time without bonuses. In both variants, reaching your flag wins. Getting stuck short of a flag loses.</p>
+ <p><b>One step.</b> Move one tile at a time. Only Blockade lets you hold tiles.</p>
  <button class="primary" onclick="this.closest('dialog').close()">Play</button>
 </dialog>
 <dialog id="confirm"><h3>Start a new race?</h3><p>This clears the current race.</p><div class="actions"><button id="keep">Keep playing</button><button class="primary" id="restart">Start fresh</button></div></dialog>
 <script>
 'use strict';
-const data={"frames":[[[0,0],[1,0],[1,1],[3,0],[4,1],[3,2],[3,3],[1,4],[0,6],[-1,6],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[-1,-5],[0,-6],[1,-5],[3,-6],[3,-5],[4,-5],[3,-3],[1,-2],[1,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[6,-1],[6,0],[4,1],[3,3],[2,3],[1,4],[0,3],[1,1],[0,1]],[[0,0],[0,-1],[1,-2],[0,-3],[1,-5],[2,-5],[3,-6],[4,-5],[6,-6],[6,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[-1,1],[-2,1],[-3,3],[-5,4],[-5,3],[-6,3],[-5,1],[-6,0],[-5,-1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,6],[-6,6],[-5,4],[-6,3],[-5,2],[-5,1],[-3,0],[-2,1],[-1,0]],[[0,0],[-1,0],[-1,-1],[-3,0],[-4,-1],[-3,-2],[-3,-3],[-1,-4],[0,-6],[1,-6],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[1,3],[1,4],[1,5],[0,6],[-1,5],[-3,6],[-3,5],[-4,5],[-3,3],[-1,2],[-1,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-6,1],[-6,0],[-4,-1],[-3,-3],[-2,-3],[-1,-4],[0,-3],[-1,-1],[0,-1]],[[0,0],[0,1],[-1,2],[0,3],[-1,5],[-2,5],[-3,6],[-4,5],[-6,6],[-6,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[1,-1],[2,-1],[3,-3],[5,-4],[5,-3],[6,-3],[5,-1],[6,0],[5,1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-6],[6,-6],[5,-4],[6,-3],[5,-2],[5,-1],[3,0],[2,-1],[1,0]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,4],[-4,2],[-5,2],[-5,1],[-3,0],[-2,-2],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-2,4],[-3,3],[-5,4],[-5,3],[-4,2],[-5,1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-2,1],[-3,0],[-2,-1],[-2,-2],[0,-3],[1,-5],[2,-5],[2,-4],[4,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[4,1],[2,2],[2,3],[1,4],[0,3],[-2,4],[-2,3],[-3,3],[-2,1]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[1,-5],[2,-4],[3,-5],[4,-5],[3,-3],[4,-2],[3,-1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-2],[4,-2],[3,0],[4,1],[3,2],[2,2],[1,4],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-4],[4,-2],[5,-2],[5,-1],[3,0],[2,2],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[2,-4],[3,-3],[5,-4],[5,-3],[4,-2],[5,-1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[2,-1],[3,0],[2,1],[2,2],[0,3],[-1,5],[-2,5],[-2,4],[-4,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-4,-1],[-2,-2],[-2,-3],[-1,-4],[0,-3],[2,-4],[2,-3],[3,-3],[2,-1]],[[0,0],[1,1],[0,3],[1,3],[1,4],[-1,5],[-2,4],[-3,5],[-4,5],[-3,3],[-4,2],[-3,1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,2],[-4,2],[-3,0],[-4,-1],[-3,-2],[-2,-2],[-1,-4],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,0],[1,1],[-1,2],[-2,1],[-3,2],[-4,2],[-3,0],[-1,-1],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-1,2],[-3,3],[-4,2],[-3,1],[-2,1],[-1,-1],[1,-2],[1,-1]],[[0,0],[-1,0],[-1,-1],[1,-2],[2,-1],[3,-2],[4,-2],[3,0],[1,1],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[1,-2],[3,-3],[4,-2],[3,-1],[2,-1],[1,1],[-1,2],[-1,1]]],"boards":[{"origin":[67,81],"r":9,"rot":0,"tiles":[[0,65,74],[0,69,72],[0,71,80],[0,75,72],[1,59,83],[3,56,89],[3,66,75],[3,68,83],[4,71,83],[5,65,86],[6,59,92],[6,63,84],[6,65,92],[6,69,90],[9,66,81],[9,78,75],[10,63,81],[11,69,78]],"tracks":[[{"nodes":[{"core":[24,61,76],"prev":-1},{"core":[26,59,80],"prev":0,"remove":4,"put":[7,61,73]},{"core":[25,63,81],"prev":1,"remove":11,"put":[2,58,79]},{"core":[27,57,87],"prev":2,"remove":5,"put":[9,64,79]},{"core":[25,59,89],"prev":3,"remove":10,"put":[0,57,84]},{"core":[26,61,88],"prev":4,"remove":9,"put":[10,55,91]},{"core":[25,65,83],"prev":5,"remove":14,"put":[1,61,91]},{"core":[25,65,89],"prev":5,"remove":12,"put":[2,60,87]},{"core":[27,67,85],"prev":6,"remove":8,"put":[10,61,85]},{"core":[25,69,87],"prev":8,"remove":13,"put":[0,67,82]}],"wins":[7,9]}],[{"nodes":[{"core":[25,73,85],"prev":-1},{"core":[27,71,83],"prev":0,"remove":2,"put":[6,73,88]},{"core":[25,77,77],"prev":1,"remove":15,"put":[3,70,85]},{"core":[27,75,75],"prev":2,"remove":3,"put":[6,77,80]},{"core":[24,73,76],"prev":3,"remove":17,"put":[4,79,73]},{"core":[27,69,75],"prev":4,"remove":1,"put":[8,74,77]},{"core":[27,69,81],"prev":4,"remove":7,"put":[7,73,73]},{"core":[25,67,79],"prev":6,"remove":16,"put":[4,73,79]},{"core":[27,65,77],"prev":7,"remove":0,"put":[6,67,82]}],"wins":[8]},{"nodes":[{"core":[24,75,84],"prev":-1},{"core":[27,71,83],"prev":0,"remove":2,"put":[8,76,85]},{"core":[25,77,77],"prev":1,"remove":15,"put":[3,70,85]},{"core":[27,75,75],"prev":2,"remove":3,"put":[6,77,80]},{"core":[24,73,76],"prev":3,"remove":17,"put":[4,79,73]},{"core":[27,69,75],"prev":4,"remove":1,"put":[8,74,77]},{"core":[27,69,81],"prev":4,"remove":7,"put":[7,73,73]},{"core":[25,67,79],"prev":6,"remove":16,"put":[4,73,79]},{"core":[27,65,77],"prev":7,"remove":0,"put":[6,67,82]}],"wins":[8]}]]},{"origin":[69,163],"r":11,"rot":0,"tiles":[[12,63,168],[12,71,152],[12,77,158],[15,70,163],[16,65,161],[16,69,159],[16,75,165],[16,77,155],[17,73,154],[18,63,168],[18,77,158],[19,57,165],[21,70,163],[22,63,171],[22,65,161],[22,71,167],[22,75,165],[23,67,172]],"tracks":[[{"nodes":[{"core":[27,55,163],"prev":-1},{"core":[25,61,163],"prev":0,"remove":11,"put":[13,59,161]},{"core":[24,65,164],"prev":1,"remove":14,"put":[20,62,161]},{"core":[26,59,170],"prev":2,"remove":0,"put":[18,61,166]},{"core":[24,63,174],"prev":3,"remove":13,"put":[16,59,173]},{"core":[25,67,169],"prev":4,"remove":17,"put":[21,64,175]},{"core":[24,67,166],"prev":5,"remove":9,"put":[19,63,171]},{"core":[24,71,170],"prev":5,"remove":15,"put":[20,68,167]},{"core":[26,71,164],"prev":6,"remove":3,"put":[21,68,167]},{"core":[24,75,168],"prev":8,"remove":16,"put":[16,71,167]}],"wins":[7,9]},{"nodes":[{"core":[24,61,160],"prev":-1},{"core":[25,61,163],"prev":0,"remove":11,"put":[18,57,162]},{"core":[24,65,164],"prev":1,"remove":14,"put":[20,62,161]},{"core":[26,59,170],"prev":2,"remove":0,"put":[18,61,166]},{"core":[24,63,174],"prev":3,"remove":13,"put":[16,59,173]},{"core":[25,67,169],"prev":4,"remove":17,"put":[21,64,175]},{"core":[24,67,166],"prev":5,"remove":9,"put":[19,63,171]},{"core":[24,71,170],"prev":5,"remove":15,"put":[20,68,167]},{"core":[26,71,164],"prev":6,"remove":3,"put":[21,68,167]},{"core":[24,75,168],"prev":8,"remove":16,"put":[16,71,167]}],"wins":[7,9]}],[{"nodes":[{"core":[27,79,163],"prev":-1},{"core":[26,75,162],"prev":0,"remove":6,"put":[14,78,165]},{"core":[24,81,156],"prev":1,"remove":10,"put":[12,79,160]},{"core":[26,77,152],"prev":2,"remove":7,"put":[22,81,153]},{"core":[27,73,157],"prev":3,"remove":8,"put":[15,76,151]},{"core":[26,69,156],"prev":4,"remove":5,"put":[14,72,159]},{"core":[26,73,160],"prev":4,"remove":2,"put":[13,77,155]},{"core":[24,69,162],"prev":6,"remove":12,"put":[15,72,159]},{"core":[26,65,158],"prev":7,"remove":4,"put":[22,69,159]}],"wins":[8]},{"nodes":[{"core":[24,79,166],"prev":-1},{"core":[26,75,162],"prev":0,"remove":6,"put":[22,79,163]},{"core":[24,81,156],"prev":1,"remove":10,"put":[12,79,160]},{"core":[26,77,152],"prev":2,"remove":7,"put":[22,81,153]},{"core":[27,73,157],"prev":3,"remove":8,"put":[15,76,151]},{"core":[26,69,156],"prev":4,"remove":5,"put":[14,72,159]},{"core":[26,73,160],"prev":4,"remove":2,"put":[13,77,155]},{"core":[24,69,162],"prev":6,"remove":12,"put":[15,72,159]},{"core":[26,65,158],"prev":7,"remove":4,"put":[22,69,159]}],"wins":[8]}]]},{"origin":[64,132],"r":12,"rot":0,"tiles":[[12,57,138],[12,65,122],[12,71,128],[13,55,133],[15,50,137],[15,54,129],[15,56,125],[15,64,133],[16,59,131],[16,63,129],[16,69,135],[16,71,125],[16,75,123],[17,67,124],[18,57,138],[18,63,144],[18,65,122],[18,71,128],[19,73,133],[21,64,133],[21,74,137],[21,78,129],[22,57,141],[22,59,131],[22,65,137],[22,69,135],[23,61,142]],"tracks":[[{"nodes":[{"core":[27,47,143],"prev":-1},{"core":[26,51,138],"prev":0,"remove":4,"put":[17,47,140]},{"core":[27,51,135],"prev":1,"remove":3,"put":[12,55,136]},{"core":[26,55,130],"prev":2,"remove":5,"put":[17,51,132]},{"core":[24,59,134],"prev":3,"remove":23,"put":[16,55,133]},{"core":[26,53,140],"prev":4,"remove":0,"put":[18,55,136]},{"core":[24,57,144],"prev":5,"remove":22,"put":[16,53,143]},{"core":[25,61,139],"prev":6,"remove":26,"put":[21,58,145]},{"core":[24,61,136],"prev":7,"remove":14,"put":[19,57,141]},{"core":[24,65,140],"prev":7,"remove":24,"put":[20,62,137]},{"core":[26,65,134],"prev":8,"remove":7,"put":[21,62,137]},{"core":[24,69,138],"prev":10,"remove":25,"put":[16,65,137]}],"wins":[9,11]},{"nodes":[{"core":[24,47,140],"prev":-1},{"core":[26,51,138],"prev":0,"remove":4,"put":[21,48,141]},{"core":[27,51,135],"prev":1,"remove":3,"put":[12,55,136]},{"core":[26,55,130],"prev":2,"remove":5,"put":[17,51,132]},{"core":[24,59,134],"prev":3,"remove":23,"put":[16,55,133]},{"core":[26,53,140],"prev":4,"remove":0,"put":[18,55,136]},{"core":[24,57,144],"prev":5,"remove":22,"put":[16,53,143]},{"core":[25,61,139],"prev":6,"remove":26,"put":[21,58,145]},{"core":[24,61,136],"prev":7,"remove":14,"put":[19,57,141]},{"core":[24,65,140],"prev":7,"remove":24,"put":[20,62,137]},{"core":[26,65,134],"prev":8,"remove":7,"put":[21,62,137]},{"core":[24,69,138],"prev":10,"remove":25,"put":[16,65,137]}],"wins":[9,11]}],[{"nodes":[{"core":[26,81,126],"prev":-1},{"core":[24,77,128],"prev":0,"remove":21,"put":[15,80,125]},{"core":[25,77,131],"prev":1,"remove":18,"put":[18,73,130]},{"core":[24,73,136],"prev":2,"remove":20,"put":[23,77,134]},{"core":[26,69,132],"prev":3,"remove":10,"put":[22,73,133]},{"core":[24,75,126],"prev":4,"remove":17,"put":[12,73,130]},{"core":[26,71,122],"prev":5,"remove":11,"put":[22,75,123]},{"core":[27,67,127],"prev":6,"remove":13,"put":[15,70,121]},{"core":[26,63,126],"prev":7,"remove":9,"put":[14,66,129]},{"core":[26,67,130],"prev":7,"remove":2,"put":[13,71,125]},{"core":[24,69,120],"prev":8,"remove":16,"put":[12,67,124]},{"core":[24,63,132],"prev":9,"remove":19,"put":[15,66,129]},{"core":[26,59,128],"prev":11,"remove":8,"put":[22,63,129]}],"wins":[10]},{"nodes":[{"core":[25,81,123],"prev":-1},{"core":[24,77,128],"prev":0,"remove":21,"put":[23,81,126]},{"core":[25,77,131],"prev":1,"remove":18,"put":[18,73,130]},{"core":[24,73,136],"prev":2,"remove":20,"put":[23,77,134]},{"core":[26,69,132],"prev":3,"remove":10,"put":[22,73,133]},{"core":[24,75,126],"prev":4,"remove":17,"put":[12,73,130]},{"core":[26,71,122],"prev":5,"remove":11,"put":[22,75,123]},{"core":[27,67,127],"prev":6,"remove":13,"put":[15,70,121]},{"core":[26,63,126],"prev":7,"remove":9,"put":[14,66,129]},{"core":[26,67,130],"prev":7,"remove":2,"put":[13,71,125]},{"core":[24,69,120],"prev":8,"remove":16,"put":[12,67,124]},{"core":[24,63,132],"prev":9,"remove":19,"put":[15,66,129]},{"core":[26,59,128],"prev":11,"remove":8,"put":[22,63,129]}],"wins":[10]}]]},{"origin":[178,68],"r":36,"rot":1,"tiles":[[12,165,72],[12,173,56],[12,173,80],[12,175,58],[12,179,62],[12,181,64],[12,185,50],[12,187,70],[13,171,75],[13,193,73],[13,199,61],[14,174,63],[15,158,77],[15,164,83],[15,166,79],[15,170,71],[15,172,67],[15,178,55],[15,180,75],[15,188,59],[15,188,77],[15,192,69],[15,194,65],[15,198,57],[16,163,79],[16,167,65],[16,175,73],[16,179,71],[16,183,57],[16,185,77],[16,187,67],[16,191,65],[17,169,52],[17,181,46],[17,183,66],[18,151,82],[18,155,86],[18,157,88],[18,163,94],[18,165,72],[18,173,80],[18,179,86],[18,181,64],[18,185,50],[18,187,52],[18,187,70],[18,191,56],[18,193,58],[19,159,69],[20,192,51],[21,158,77],[21,160,73],[21,164,65],[21,166,61],[21,172,67],[21,172,91],[21,178,55],[21,180,75],[21,188,59],[21,194,47],[22,163,79],[22,165,87],[22,167,65],[22,169,85],[22,173,83],[22,175,73],[22,181,79],[22,183,57],[22,185,77],[22,199,49],[23,177,84]],"tracks":[[{"nodes":[{"core":[26,185,44],"prev":-1},{"core":[27,181,49],"prev":0,"remove":33,"put":[15,184,43]},{"core":[26,181,52],"prev":1,"remove":6,"put":[13,185,47]},{"core":[24,177,54],"prev":2,"remove":56,"put":[15,180,51]},{"core":[26,171,60],"prev":3,"remove":3,"put":[18,173,56]},{"core":[27,175,61],"prev":4,"remove":11,"put":[16,171,63]},{"core":[26,175,64],"prev":5,"remove":4,"put":[13,179,59]},{"core":[26,179,56],"prev":5,"remove":17,"put":[17,175,58]},{"core":[24,171,66],"prev":6,"remove":54,"put":[15,174,63]},{"core":[24,183,60],"prev":7,"remove":67,"put":[16,179,59]},{"core":[26,167,62],"prev":8,"remove":25,"put":[22,171,63]},{"core":[26,177,66],"prev":9,"remove":5,"put":[18,179,62]},{"core":[24,163,64],"prev":10,"remove":52,"put":[15,166,61]},{"core":[25,163,67],"prev":12,"remove":48,"put":[18,159,66]},{"core":[24,159,72],"prev":13,"remove":51,"put":[23,163,70]},{"core":[24,167,68],"prev":13,"remove":62,"put":[20,164,65]},{"core":[26,161,74],"prev":15,"remove":0,"put":[18,163,70]},{"core":[24,157,76],"prev":16,"remove":50,"put":[15,160,73]}],"wins":[17]},{"nodes":[{"core":[25,185,41],"prev":-1},{"core":[27,181,49],"prev":0,"remove":33,"put":[23,185,44]},{"core":[26,181,52],"prev":1,"remove":6,"put":[13,185,47]},{"core":[24,177,54],"prev":2,"remove":56,"put":[15,180,51]},{"core":[26,171,60],"prev":3,"remove":3,"put":[18,173,56]},{"core":[27,175,61],"prev":4,"remove":11,"put":[16,171,63]},{"core":[26,175,64],"prev":5,"remove":4,"put":[13,179,59]},{"core":[26,179,56],"prev":5,"remove":17,"put":[17,175,58]},{"core":[24,171,66],"prev":6,"remove":54,"put":[15,174,63]},{"core":[24,183,60],"prev":7,"remove":67,"put":[16,179,59]},{"core":[26,167,62],"prev":8,"remove":25,"put":[22,171,63]},{"core":[26,177,66],"prev":9,"remove":5,"put":[18,179,62]},{"core":[24,163,64],"prev":10,"remove":52,"put":[15,166,61]},{"core":[25,163,67],"prev":12,"remove":48,"put":[18,159,66]},{"core":[24,159,72],"prev":13,"remove":51,"put":[23,163,70]},{"core":[24,167,68],"prev":13,"remove":62,"put":[20,164,65]},{"core":[26,161,74],"prev":15,"remove":0,"put":[18,163,70]},{"core":[24,157,76],"prev":16,"remove":50,"put":[15,160,73]}],"wins":[17]}],[{"nodes":[{"core":[26,149,86],"prev":-1},{"core":[24,155,80],"prev":0,"remove":35,"put":[12,153,84]},{"core":[26,159,78],"prev":1,"remove":12,"put":[21,156,81]},{"core":[24,163,82],"prev":2,"remove":60,"put":[16,159,81]},{"core":[26,167,80],"prev":3,"remove":14,"put":[21,164,83]},{"core":[27,167,77],"prev":4,"remove":8,"put":[12,171,78]},{"core":[26,163,76],"prev":5,"remove":24,"put":[14,166,79]},{"core":[26,171,72],"prev":5,"remove":15,"put":[17,167,74]},{"core":[24,169,70],"prev":6,"remove":39,"put":[12,167,74]},{"core":[24,175,76],"prev":7,"remove":65,"put":[16,171,75]},{"core":[26,173,68],"prev":8,"remove":16,"put":[21,170,71]},{"core":[26,169,82],"prev":9,"remove":2,"put":[18,171,78]},{"core":[24,173,86],"prev":11,"remove":64,"put":[16,169,85]},{"core":[25,177,81],"prev":12,"remove":70,"put":[21,174,87]},{"core":[24,177,78],"prev":13,"remove":40,"put":[19,173,83]},{"core":[24,181,82],"prev":13,"remove":66,"put":[20,178,79]},{"core":[26,181,76],"prev":14,"remove":18,"put":[21,178,79]},{"core":[24,185,80],"prev":16,"remove":68,"put":[16,181,79]},{"core":[26,189,78],"prev":17,"remove":20,"put":[21,186,81]},{"core":[27,189,75],"prev":18,"remove":9,"put":[12,193,76]},{"core":[26,185,74],"prev":19,"remove":29,"put":[14,188,77]},{"core":[26,193,70],"prev":19,"remove":21,"put":[17,189,72]},{"core":[24,191,68],"prev":20,"remove":45,"put":[12,189,72]},{"core":[26,187,64],"prev":22,"remove":30,"put":[22,191,65]},{"core":[26,195,66],"prev":22,"remove":22,"put":[21,192,69]},{"core":[27,183,69],"prev":23,"remove":34,"put":[15,186,63]},{"core":[27,195,63],"prev":24,"remove":10,"put":[12,199,64]},{"core":[26,179,68],"prev":25,"remove":27,"put":[14,182,71]},{"core":[26,183,72],"prev":25,"remove":7,"put":[13,187,67]},{"core":[26,191,62],"prev":26,"remove":31,"put":[14,194,65]},{"core":[26,199,58],"prev":26,"remove":23,"put":[17,195,60]},{"core":[24,185,62],"prev":27,"remove":42,"put":[12,183,66]},{"core":[24,179,74],"prev":28,"remove":57,"put":[15,182,71]},{"core":[24,197,56],"prev":29,"remove":47,"put":[12,195,60]},{"core":[26,189,60],"prev":31,"remove":19,"put":[21,186,63]},{"core":[26,175,70],"prev":32,"remove":26,"put":[22,179,71]},{"core":[24,195,54],"prev":34,"remove":46,"put":[12,193,58]},{"core":[25,191,53],"prev":36,"remove":49,"put":[22,195,51]},{"core":[24,187,58],"prev":37,"remove":58,"put":[23,191,56]},{"core":[24,191,50],"prev":37,"remove":44,"put":[19,187,55]},{"core":[26,183,54],"prev":38,"remove":28,"put":[22,187,55]},{"core":[24,189,48],"prev":40,"remove":43,"put":[12,187,52]}],"wins":[30,33,39,41]}]]}]};
+const data={"frames":[[[0,0],[1,0],[1,1],[3,0],[4,1],[3,2],[3,3],[1,4],[0,6],[-1,6],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[-1,-5],[0,-6],[1,-5],[3,-6],[3,-5],[4,-5],[3,-3],[1,-2],[1,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[6,-1],[6,0],[4,1],[3,3],[2,3],[1,4],[0,3],[1,1],[0,1]],[[0,0],[0,-1],[1,-2],[0,-3],[1,-5],[2,-5],[3,-6],[4,-5],[6,-6],[6,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[-1,1],[-2,1],[-3,3],[-5,4],[-5,3],[-6,3],[-5,1],[-6,0],[-5,-1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,6],[-6,6],[-5,4],[-6,3],[-5,2],[-5,1],[-3,0],[-2,1],[-1,0]],[[0,0],[-1,0],[-1,-1],[-3,0],[-4,-1],[-3,-2],[-3,-3],[-1,-4],[0,-6],[1,-6],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[1,3],[1,4],[1,5],[0,6],[-1,5],[-3,6],[-3,5],[-4,5],[-3,3],[-1,2],[-1,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-6,1],[-6,0],[-4,-1],[-3,-3],[-2,-3],[-1,-4],[0,-3],[-1,-1],[0,-1]],[[0,0],[0,1],[-1,2],[0,3],[-1,5],[-2,5],[-3,6],[-4,5],[-6,6],[-6,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[1,-1],[2,-1],[3,-3],[5,-4],[5,-3],[6,-3],[5,-1],[6,0],[5,1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-6],[6,-6],[5,-4],[6,-3],[5,-2],[5,-1],[3,0],[2,-1],[1,0]],[[0,0],[-1,2],[-3,3],[-3,4],[-4,5],[-5,4],[-4,2],[-5,2],[-5,1],[-3,0],[-2,-2],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-2,4],[-3,3],[-5,4],[-5,3],[-4,2],[-5,1],[-4,-1],[-3,-1],[-3,0],[-1,-1]],[[0,0],[-2,1],[-3,0],[-2,-1],[-2,-2],[0,-3],[1,-5],[2,-5],[2,-4],[4,-5],[5,-4],[4,-3],[3,-3],[2,-1]],[[0,0],[2,-1],[3,0],[4,-1],[5,-1],[4,1],[2,2],[2,3],[1,4],[0,3],[-2,4],[-2,3],[-3,3],[-2,1]],[[0,0],[-1,-1],[0,-3],[-1,-3],[-1,-4],[1,-5],[2,-4],[3,-5],[4,-5],[3,-3],[4,-2],[3,-1],[3,0],[1,1]],[[0,0],[1,-2],[3,-3],[3,-2],[4,-2],[3,0],[4,1],[3,2],[2,2],[1,4],[-1,5],[-1,4],[0,3],[-1,2]],[[0,0],[1,-2],[3,-3],[3,-4],[4,-5],[5,-4],[4,-2],[5,-2],[5,-1],[3,0],[2,2],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[2,-4],[3,-3],[5,-4],[5,-3],[4,-2],[5,-1],[4,1],[3,1],[3,0],[1,1]],[[0,0],[2,-1],[3,0],[2,1],[2,2],[0,3],[-1,5],[-2,5],[-2,4],[-4,5],[-5,4],[-4,3],[-3,3],[-2,1]],[[0,0],[-2,1],[-3,0],[-4,1],[-5,1],[-4,-1],[-2,-2],[-2,-3],[-1,-4],[0,-3],[2,-4],[2,-3],[3,-3],[2,-1]],[[0,0],[1,1],[0,3],[1,3],[1,4],[-1,5],[-2,4],[-3,5],[-4,5],[-3,3],[-4,2],[-3,1],[-3,0],[-1,-1]],[[0,0],[-1,2],[-3,3],[-3,2],[-4,2],[-3,0],[-4,-1],[-3,-2],[-2,-2],[-1,-4],[1,-5],[1,-4],[0,-3],[1,-2]],[[0,0],[1,0],[1,1],[-1,2],[-2,1],[-3,2],[-4,2],[-3,0],[-1,-1],[-1,-2],[0,-3],[1,-2]],[[0,0],[1,1],[0,3],[-1,3],[-1,2],[-3,3],[-4,2],[-3,1],[-2,1],[-1,-1],[1,-2],[1,-1]],[[0,0],[-1,0],[-1,-1],[1,-2],[2,-1],[3,-2],[4,-2],[3,0],[1,1],[1,2],[0,3],[-1,2]],[[0,0],[-1,-1],[0,-3],[1,-3],[1,-2],[3,-3],[4,-2],[3,-1],[2,-1],[1,1],[-1,2],[-1,1]]],"boards":[{"origin":[67,81],"r":9,"rot":0,"tiles":[[0,65,74],[0,69,72],[0,71,80],[0,75,72],[1,59,83],[3,56,89],[3,66,75],[3,68,83],[4,71,83],[5,65,86],[6,59,92],[6,63,84],[6,65,92],[6,69,90],[9,66,81],[9,78,75],[10,63,81],[11,69,78]],"tracks":[[{"nodes":[{"core":[24,61,76],"prev":-1},{"core":[26,59,80],"prev":0,"remove":4,"put":[7,61,73],"motion":"turn"},{"core":[25,63,81],"prev":1,"remove":11,"put":[2,58,79],"motion":"flip"},{"core":[27,57,87],"prev":2,"remove":5,"put":[9,64,79],"motion":"turn"},{"core":[25,59,89],"prev":3,"remove":10,"put":[0,57,84],"motion":"turn"},{"core":[26,61,88],"prev":4,"remove":9,"put":[10,55,91],"motion":"flip"},{"core":[25,65,83],"prev":5,"remove":14,"put":[1,61,91],"motion":"flip"},{"core":[25,65,89],"prev":5,"remove":12,"put":[2,60,87],"motion":"flip"},{"core":[27,67,85],"prev":6,"remove":8,"put":[10,61,85],"motion":"turn"},{"core":[25,69,87],"prev":8,"remove":13,"put":[0,67,82],"motion":"turn"}],"wins":[7,9]}],[{"nodes":[{"core":[25,73,85],"prev":-1},{"core":[27,71,83],"prev":0,"remove":2,"put":[6,73,88],"motion":"turn"},{"core":[25,77,77],"prev":1,"remove":15,"put":[3,70,85],"motion":"turn"},{"core":[27,75,75],"prev":2,"remove":3,"put":[6,77,80],"motion":"turn"},{"core":[24,73,76],"prev":3,"remove":17,"put":[4,79,73],"motion":"flip"},{"core":[27,69,75],"prev":4,"remove":1,"put":[8,74,77],"motion":"flip"},{"core":[27,69,81],"prev":4,"remove":7,"put":[7,73,73],"motion":"flip"},{"core":[25,67,79],"prev":6,"remove":16,"put":[4,73,79],"motion":"turn"},{"core":[27,65,77],"prev":7,"remove":0,"put":[6,67,82],"motion":"turn"}],"wins":[8]},{"nodes":[{"core":[24,75,84],"prev":-1},{"core":[27,71,83],"prev":0,"remove":2,"put":[8,76,85],"motion":"flip"},{"core":[25,77,77],"prev":1,"remove":15,"put":[3,70,85],"motion":"turn"},{"core":[27,75,75],"prev":2,"remove":3,"put":[6,77,80],"motion":"turn"},{"core":[24,73,76],"prev":3,"remove":17,"put":[4,79,73],"motion":"flip"},{"core":[27,69,75],"prev":4,"remove":1,"put":[8,74,77],"motion":"flip"},{"core":[27,69,81],"prev":4,"remove":7,"put":[7,73,73],"motion":"flip"},{"core":[25,67,79],"prev":6,"remove":16,"put":[4,73,79],"motion":"turn"},{"core":[27,65,77],"prev":7,"remove":0,"put":[6,67,82],"motion":"turn"}],"wins":[8]}]]},{"origin":[69,163],"r":11,"rot":0,"tiles":[[12,63,168],[12,71,152],[12,77,158],[15,70,163],[16,65,161],[16,69,159],[16,75,165],[16,77,155],[17,73,154],[18,63,168],[18,77,158],[19,57,165],[21,70,163],[22,63,171],[22,65,161],[22,71,167],[22,75,165],[23,67,172]],"tracks":[[{"nodes":[{"core":[27,55,163],"prev":-1},{"core":[25,61,163],"prev":0,"remove":11,"put":[13,59,161],"motion":"turn"},{"core":[24,65,164],"prev":1,"remove":14,"put":[20,62,161],"motion":"flip"},{"core":[26,59,170],"prev":2,"remove":0,"put":[18,61,166],"motion":"turn"},{"core":[24,63,174],"prev":3,"remove":13,"put":[16,59,173],"motion":"turn"},{"core":[25,67,169],"prev":4,"remove":17,"put":[21,64,175],"motion":"flip"},{"core":[24,67,166],"prev":5,"remove":9,"put":[19,63,171],"motion":"flip"},{"core":[24,71,170],"prev":5,"remove":15,"put":[20,68,167],"motion":"flip"},{"core":[26,71,164],"prev":6,"remove":3,"put":[21,68,167],"motion":"turn"},{"core":[24,75,168],"prev":8,"remove":16,"put":[16,71,167],"motion":"turn"}],"wins":[7,9]},{"nodes":[{"core":[24,61,160],"prev":-1},{"core":[25,61,163],"prev":0,"remove":11,"put":[18,57,162],"motion":"flip"},{"core":[24,65,164],"prev":1,"remove":14,"put":[20,62,161],"motion":"flip"},{"core":[26,59,170],"prev":2,"remove":0,"put":[18,61,166],"motion":"turn"},{"core":[24,63,174],"prev":3,"remove":13,"put":[16,59,173],"motion":"turn"},{"core":[25,67,169],"prev":4,"remove":17,"put":[21,64,175],"motion":"flip"},{"core":[24,67,166],"prev":5,"remove":9,"put":[19,63,171],"motion":"flip"},{"core":[24,71,170],"prev":5,"remove":15,"put":[20,68,167],"motion":"flip"},{"core":[26,71,164],"prev":6,"remove":3,"put":[21,68,167],"motion":"turn"},{"core":[24,75,168],"prev":8,"remove":16,"put":[16,71,167],"motion":"turn"}],"wins":[7,9]}],[{"nodes":[{"core":[27,79,163],"prev":-1},{"core":[26,75,162],"prev":0,"remove":6,"put":[14,78,165],"motion":"flip"},{"core":[24,81,156],"prev":1,"remove":10,"put":[12,79,160],"motion":"turn"},{"core":[26,77,152],"prev":2,"remove":7,"put":[22,81,153],"motion":"turn"},{"core":[27,73,157],"prev":3,"remove":8,"put":[15,76,151],"motion":"flip"},{"core":[26,69,156],"prev":4,"remove":5,"put":[14,72,159],"motion":"flip"},{"core":[26,73,160],"prev":4,"remove":2,"put":[13,77,155],"motion":"flip"},{"core":[24,69,162],"prev":6,"remove":12,"put":[15,72,159],"motion":"turn"},{"core":[26,65,158],"prev":7,"remove":4,"put":[22,69,159],"motion":"turn"}],"wins":[8]},{"nodes":[{"core":[24,79,166],"prev":-1},{"core":[26,75,162],"prev":0,"remove":6,"put":[22,79,163],"motion":"turn"},{"core":[24,81,156],"prev":1,"remove":10,"put":[12,79,160],"motion":"turn"},{"core":[26,77,152],"prev":2,"remove":7,"put":[22,81,153],"motion":"turn"},{"core":[27,73,157],"prev":3,"remove":8,"put":[15,76,151],"motion":"flip"},{"core":[26,69,156],"prev":4,"remove":5,"put":[14,72,159],"motion":"flip"},{"core":[26,73,160],"prev":4,"remove":2,"put":[13,77,155],"motion":"flip"},{"core":[24,69,162],"prev":6,"remove":12,"put":[15,72,159],"motion":"turn"},{"core":[26,65,158],"prev":7,"remove":4,"put":[22,69,159],"motion":"turn"}],"wins":[8]}]]},{"origin":[64,132],"r":12,"rot":0,"tiles":[[12,57,138],[12,65,122],[12,71,128],[13,55,133],[15,50,137],[15,54,129],[15,56,125],[15,64,133],[16,59,131],[16,63,129],[16,69,135],[16,71,125],[16,75,123],[17,67,124],[18,57,138],[18,63,144],[18,65,122],[18,71,128],[19,73,133],[21,64,133],[21,74,137],[21,78,129],[22,57,141],[22,59,131],[22,65,137],[22,69,135],[23,61,142]],"tracks":[[{"nodes":[{"core":[27,47,143],"prev":-1},{"core":[26,51,138],"prev":0,"remove":4,"put":[17,47,140],"motion":"flip"},{"core":[27,51,135],"prev":1,"remove":3,"put":[12,55,136],"motion":"flip"},{"core":[26,55,130],"prev":2,"remove":5,"put":[17,51,132],"motion":"flip"},{"core":[24,59,134],"prev":3,"remove":23,"put":[16,55,133],"motion":"turn"},{"core":[26,53,140],"prev":4,"remove":0,"put":[18,55,136],"motion":"turn"},{"core":[24,57,144],"prev":5,"remove":22,"put":[16,53,143],"motion":"turn"},{"core":[25,61,139],"prev":6,"remove":26,"put":[21,58,145],"motion":"flip"},{"core":[24,61,136],"prev":7,"remove":14,"put":[19,57,141],"motion":"flip"},{"core":[24,65,140],"prev":7,"remove":24,"put":[20,62,137],"motion":"flip"},{"core":[26,65,134],"prev":8,"remove":7,"put":[21,62,137],"motion":"turn"},{"core":[24,69,138],"prev":10,"remove":25,"put":[16,65,137],"motion":"turn"}],"wins":[9,11]},{"nodes":[{"core":[24,47,140],"prev":-1},{"core":[26,51,138],"prev":0,"remove":4,"put":[21,48,141],"motion":"turn"},{"core":[27,51,135],"prev":1,"remove":3,"put":[12,55,136],"motion":"flip"},{"core":[26,55,130],"prev":2,"remove":5,"put":[17,51,132],"motion":"flip"},{"core":[24,59,134],"prev":3,"remove":23,"put":[16,55,133],"motion":"turn"},{"core":[26,53,140],"prev":4,"remove":0,"put":[18,55,136],"motion":"turn"},{"core":[24,57,144],"prev":5,"remove":22,"put":[16,53,143],"motion":"turn"},{"core":[25,61,139],"prev":6,"remove":26,"put":[21,58,145],"motion":"flip"},{"core":[24,61,136],"prev":7,"remove":14,"put":[19,57,141],"motion":"flip"},{"core":[24,65,140],"prev":7,"remove":24,"put":[20,62,137],"motion":"flip"},{"core":[26,65,134],"prev":8,"remove":7,"put":[21,62,137],"motion":"turn"},{"core":[24,69,138],"prev":10,"remove":25,"put":[16,65,137],"motion":"turn"}],"wins":[9,11]}],[{"nodes":[{"core":[26,81,126],"prev":-1},{"core":[24,77,128],"prev":0,"remove":21,"put":[15,80,125],"motion":"turn"},{"core":[25,77,131],"prev":1,"remove":18,"put":[18,73,130],"motion":"flip"},{"core":[24,73,136],"prev":2,"remove":20,"put":[23,77,134],"motion":"flip"},{"core":[26,69,132],"prev":3,"remove":10,"put":[22,73,133],"motion":"turn"},{"core":[24,75,126],"prev":4,"remove":17,"put":[12,73,130],"motion":"turn"},{"core":[26,71,122],"prev":5,"remove":11,"put":[22,75,123],"motion":"turn"},{"core":[27,67,127],"prev":6,"remove":13,"put":[15,70,121],"motion":"flip"},{"core":[26,63,126],"prev":7,"remove":9,"put":[14,66,129],"motion":"flip"},{"core":[26,67,130],"prev":7,"remove":2,"put":[13,71,125],"motion":"flip"},{"core":[24,69,120],"prev":8,"remove":16,"put":[12,67,124],"motion":"turn"},{"core":[24,63,132],"prev":9,"remove":19,"put":[15,66,129],"motion":"turn"},{"core":[26,59,128],"prev":11,"remove":8,"put":[22,63,129],"motion":"turn"}],"wins":[10]},{"nodes":[{"core":[25,81,123],"prev":-1},{"core":[24,77,128],"prev":0,"remove":21,"put":[23,81,126],"motion":"flip"},{"core":[25,77,131],"prev":1,"remove":18,"put":[18,73,130],"motion":"flip"},{"core":[24,73,136],"prev":2,"remove":20,"put":[23,77,134],"motion":"flip"},{"core":[26,69,132],"prev":3,"remove":10,"put":[22,73,133],"motion":"turn"},{"core":[24,75,126],"prev":4,"remove":17,"put":[12,73,130],"motion":"turn"},{"core":[26,71,122],"prev":5,"remove":11,"put":[22,75,123],"motion":"turn"},{"core":[27,67,127],"prev":6,"remove":13,"put":[15,70,121],"motion":"flip"},{"core":[26,63,126],"prev":7,"remove":9,"put":[14,66,129],"motion":"flip"},{"core":[26,67,130],"prev":7,"remove":2,"put":[13,71,125],"motion":"flip"},{"core":[24,69,120],"prev":8,"remove":16,"put":[12,67,124],"motion":"turn"},{"core":[24,63,132],"prev":9,"remove":19,"put":[15,66,129],"motion":"turn"},{"core":[26,59,128],"prev":11,"remove":8,"put":[22,63,129],"motion":"turn"}],"wins":[10]}]]},{"origin":[178,68],"r":36,"rot":1,"tiles":[[12,165,72],[12,173,56],[12,173,80],[12,175,58],[12,179,62],[12,181,64],[12,185,50],[12,187,70],[13,171,75],[13,193,73],[13,199,61],[14,174,63],[15,158,77],[15,164,83],[15,166,79],[15,170,71],[15,172,67],[15,178,55],[15,180,75],[15,188,59],[15,188,77],[15,192,69],[15,194,65],[15,198,57],[16,163,79],[16,167,65],[16,175,73],[16,179,71],[16,183,57],[16,185,77],[16,187,67],[16,191,65],[17,169,52],[17,181,46],[17,183,66],[18,151,82],[18,155,86],[18,157,88],[18,163,94],[18,165,72],[18,173,80],[18,179,86],[18,181,64],[18,185,50],[18,187,52],[18,187,70],[18,191,56],[18,193,58],[19,159,69],[20,192,51],[21,158,77],[21,160,73],[21,164,65],[21,166,61],[21,172,67],[21,172,91],[21,178,55],[21,180,75],[21,188,59],[21,194,47],[22,163,79],[22,165,87],[22,167,65],[22,169,85],[22,173,83],[22,175,73],[22,181,79],[22,183,57],[22,185,77],[22,199,49],[23,177,84]],"tracks":[[{"nodes":[{"core":[26,185,44],"prev":-1},{"core":[27,181,49],"prev":0,"remove":33,"put":[15,184,43],"motion":"flip"},{"core":[26,181,52],"prev":1,"remove":6,"put":[13,185,47],"motion":"flip"},{"core":[24,177,54],"prev":2,"remove":56,"put":[15,180,51],"motion":"turn"},{"core":[26,171,60],"prev":3,"remove":3,"put":[18,173,56],"motion":"turn"},{"core":[27,175,61],"prev":4,"remove":11,"put":[16,171,63],"motion":"flip"},{"core":[26,175,64],"prev":5,"remove":4,"put":[13,179,59],"motion":"flip"},{"core":[26,179,56],"prev":5,"remove":17,"put":[17,175,58],"motion":"flip"},{"core":[24,171,66],"prev":6,"remove":54,"put":[15,174,63],"motion":"turn"},{"core":[24,183,60],"prev":7,"remove":67,"put":[16,179,59],"motion":"turn"},{"core":[26,167,62],"prev":8,"remove":25,"put":[22,171,63],"motion":"turn"},{"core":[26,177,66],"prev":9,"remove":5,"put":[18,179,62],"motion":"turn"},{"core":[24,163,64],"prev":10,"remove":52,"put":[15,166,61],"motion":"turn"},{"core":[25,163,67],"prev":12,"remove":48,"put":[18,159,66],"motion":"flip"},{"core":[24,159,72],"prev":13,"remove":51,"put":[23,163,70],"motion":"flip"},{"core":[24,167,68],"prev":13,"remove":62,"put":[20,164,65],"motion":"flip"},{"core":[26,161,74],"prev":15,"remove":0,"put":[18,163,70],"motion":"turn"},{"core":[24,157,76],"prev":16,"remove":50,"put":[15,160,73],"motion":"turn"}],"wins":[17]},{"nodes":[{"core":[25,185,41],"prev":-1},{"core":[27,181,49],"prev":0,"remove":33,"put":[23,185,44],"motion":"turn"},{"core":[26,181,52],"prev":1,"remove":6,"put":[13,185,47],"motion":"flip"},{"core":[24,177,54],"prev":2,"remove":56,"put":[15,180,51],"motion":"turn"},{"core":[26,171,60],"prev":3,"remove":3,"put":[18,173,56],"motion":"turn"},{"core":[27,175,61],"prev":4,"remove":11,"put":[16,171,63],"motion":"flip"},{"core":[26,175,64],"prev":5,"remove":4,"put":[13,179,59],"motion":"flip"},{"core":[26,179,56],"prev":5,"remove":17,"put":[17,175,58],"motion":"flip"},{"core":[24,171,66],"prev":6,"remove":54,"put":[15,174,63],"motion":"turn"},{"core":[24,183,60],"prev":7,"remove":67,"put":[16,179,59],"motion":"turn"},{"core":[26,167,62],"prev":8,"remove":25,"put":[22,171,63],"motion":"turn"},{"core":[26,177,66],"prev":9,"remove":5,"put":[18,179,62],"motion":"turn"},{"core":[24,163,64],"prev":10,"remove":52,"put":[15,166,61],"motion":"turn"},{"core":[25,163,67],"prev":12,"remove":48,"put":[18,159,66],"motion":"flip"},{"core":[24,159,72],"prev":13,"remove":51,"put":[23,163,70],"motion":"flip"},{"core":[24,167,68],"prev":13,"remove":62,"put":[20,164,65],"motion":"flip"},{"core":[26,161,74],"prev":15,"remove":0,"put":[18,163,70],"motion":"turn"},{"core":[24,157,76],"prev":16,"remove":50,"put":[15,160,73],"motion":"turn"}],"wins":[17]}],[{"nodes":[{"core":[26,149,86],"prev":-1},{"core":[24,155,80],"prev":0,"remove":35,"put":[12,153,84],"motion":"turn"},{"core":[26,159,78],"prev":1,"remove":12,"put":[21,156,81],"motion":"turn"},{"core":[24,163,82],"prev":2,"remove":60,"put":[16,159,81],"motion":"turn"},{"core":[26,167,80],"prev":3,"remove":14,"put":[21,164,83],"motion":"turn"},{"core":[27,167,77],"prev":4,"remove":8,"put":[12,171,78],"motion":"flip"},{"core":[26,163,76],"prev":5,"remove":24,"put":[14,166,79],"motion":"flip"},{"core":[26,171,72],"prev":5,"remove":15,"put":[17,167,74],"motion":"flip"},{"core":[24,169,70],"prev":6,"remove":39,"put":[12,167,74],"motion":"turn"},{"core":[24,175,76],"prev":7,"remove":65,"put":[16,171,75],"motion":"turn"},{"core":[26,173,68],"prev":8,"remove":16,"put":[21,170,71],"motion":"turn"},{"core":[26,169,82],"prev":9,"remove":2,"put":[18,171,78],"motion":"turn"},{"core":[24,173,86],"prev":11,"remove":64,"put":[16,169,85],"motion":"turn"},{"core":[25,177,81],"prev":12,"remove":70,"put":[21,174,87],"motion":"flip"},{"core":[24,177,78],"prev":13,"remove":40,"put":[19,173,83],"motion":"flip"},{"core":[24,181,82],"prev":13,"remove":66,"put":[20,178,79],"motion":"flip"},{"core":[26,181,76],"prev":14,"remove":18,"put":[21,178,79],"motion":"turn"},{"core":[24,185,80],"prev":16,"remove":68,"put":[16,181,79],"motion":"turn"},{"core":[26,189,78],"prev":17,"remove":20,"put":[21,186,81],"motion":"turn"},{"core":[27,189,75],"prev":18,"remove":9,"put":[12,193,76],"motion":"flip"},{"core":[26,185,74],"prev":19,"remove":29,"put":[14,188,77],"motion":"flip"},{"core":[26,193,70],"prev":19,"remove":21,"put":[17,189,72],"motion":"flip"},{"core":[24,191,68],"prev":20,"remove":45,"put":[12,189,72],"motion":"turn"},{"core":[26,187,64],"prev":22,"remove":30,"put":[22,191,65],"motion":"turn"},{"core":[26,195,66],"prev":22,"remove":22,"put":[21,192,69],"motion":"turn"},{"core":[27,183,69],"prev":23,"remove":34,"put":[15,186,63],"motion":"flip"},{"core":[27,195,63],"prev":24,"remove":10,"put":[12,199,64],"motion":"flip"},{"core":[26,179,68],"prev":25,"remove":27,"put":[14,182,71],"motion":"flip"},{"core":[26,183,72],"prev":25,"remove":7,"put":[13,187,67],"motion":"flip"},{"core":[26,191,62],"prev":26,"remove":31,"put":[14,194,65],"motion":"flip"},{"core":[26,199,58],"prev":26,"remove":23,"put":[17,195,60],"motion":"flip"},{"core":[24,185,62],"prev":27,"remove":42,"put":[12,183,66],"motion":"turn"},{"core":[24,179,74],"prev":28,"remove":57,"put":[15,182,71],"motion":"turn"},{"core":[24,197,56],"prev":29,"remove":47,"put":[12,195,60],"motion":"turn"},{"core":[26,189,60],"prev":31,"remove":19,"put":[21,186,63],"motion":"turn"},{"core":[26,175,70],"prev":32,"remove":26,"put":[22,179,71],"motion":"turn"},{"core":[24,195,54],"prev":34,"remove":46,"put":[12,193,58],"motion":"turn"},{"core":[25,191,53],"prev":36,"remove":49,"put":[22,195,51],"motion":"flip"},{"core":[24,187,58],"prev":37,"remove":58,"put":[23,191,56],"motion":"flip"},{"core":[24,191,50],"prev":37,"remove":44,"put":[19,187,55],"motion":"flip"},{"core":[26,183,54],"prev":38,"remove":28,"put":[22,187,55],"motion":"turn"},{"core":[24,189,48],"prev":40,"remove":43,"put":[12,187,52],"motion":"turn"}],"wins":[30,33,39,41]}]]},{"origin":[123,28],"r":25,"rot":0,"tiles":[[0,107,32],[0,111,12],[0,115,10],[0,117,18],[0,121,10],[0,121,28],[0,125,8],[0,127,16],[0,127,46],[0,129,6],[0,131,26],[0,135,6],[0,135,24],[0,137,32],[0,139,4],[0,141,12],[0,141,24],[0,145,4],[0,145,22],[1,97,31],[1,121,25],[2,110,35],[2,144,15],[3,96,39],[3,96,45],[3,98,47],[3,100,55],[3,102,27],[3,104,35],[3,110,53],[3,114,21],[3,118,31],[3,122,41],[3,124,7],[3,124,49],[3,126,9],[3,128,17],[3,130,19],[3,130,25],[3,132,27],[3,134,35],[3,138,15],[4,107,35],[4,113,41],[4,117,21],[4,121,31],[4,123,39],[4,125,35],[4,127,7],[4,131,29],[4,133,25],[4,137,35],[4,141,3],[4,141,15],[4,147,21],[5,107,44],[5,111,24],[5,117,42],[5,131,38],[6,101,32],[6,101,50],[6,105,30],[6,105,42],[6,107,50],[6,111,30],[6,111,48],[6,115,28],[6,117,48],[6,119,38],[6,121,46],[6,125,26],[6,125,44],[6,129,36],[6,131,44],[6,135,42],[6,139,22],[7,125,29],[8,102,39],[8,136,19],[9,108,39],[9,112,19],[9,114,27],[9,116,29],[9,116,35],[9,118,37],[9,122,5],[9,124,13],[9,128,23],[9,132,33],[9,134,41],[9,136,1],[9,142,19],[9,144,27],[9,148,7],[9,150,9],[9,150,15],[10,95,53],[10,99,33],[10,105,39],[10,105,51],[10,109,19],[10,113,29],[10,115,25],[10,119,5],[10,119,47],[10,121,19],[10,123,15],[10,125,23],[10,129,33],[10,133,13],[10,139,19],[10,141,33],[10,143,29],[11,115,16],[11,129,12],[11,135,30],[11,139,10]],"tracks":[[{"nodes":[{"core":[25,109,19],"prev":-1},{"core":[27,103,25],"prev":0,"remove":27,"put":[9,110,17],"motion":"turn"},{"core":[25,105,27],"prev":1,"remove":61,"put":[0,103,22],"motion":"turn"},{"core":[26,107,26],"prev":2,"remove":56,"put":[10,101,29],"motion":"flip"},{"core":[25,111,21],"prev":3,"remove":80,"put":[1,107,29],"motion":"flip"},{"core":[25,111,27],"prev":3,"remove":64,"put":[2,106,25],"motion":"flip"},{"core":[27,113,23],"prev":4,"remove":44,"put":[10,107,23],"motion":"turn"},{"core":[27,105,33],"prev":5,"remove":28,"put":[9,112,25],"motion":"turn"},{"core":[25,115,25],"prev":6,"remove":66,"put":[0,113,20],"motion":"turn"},{"core":[25,103,31],"prev":7,"remove":97,"put":[4,109,31],"motion":"turn"},{"core":[27,97,37],"prev":9,"remove":23,"put":[9,104,29],"motion":"turn"},{"core":[24,101,38],"prev":10,"remove":77,"put":[0,97,34],"motion":"flip"},{"core":[27,97,43],"prev":11,"remove":24,"put":[7,101,35],"motion":"flip"},{"core":[27,103,37],"prev":11,"remove":42,"put":[11,97,40],"motion":"flip"},{"core":[25,105,39],"prev":13,"remove":62,"put":[0,103,34],"motion":"turn"},{"core":[27,99,45],"prev":14,"remove":25,"put":[9,106,37],"motion":"turn"},{"core":[25,101,47],"prev":15,"remove":60,"put":[0,99,42],"motion":"turn"},{"core":[26,103,46],"prev":16,"remove":55,"put":[10,97,49],"motion":"flip"},{"core":[25,107,41],"prev":17,"remove":79,"put":[1,103,49],"motion":"flip"},{"core":[25,107,47],"prev":17,"remove":63,"put":[2,102,45],"motion":"flip"},{"core":[27,109,43],"prev":18,"remove":43,"put":[10,103,43],"motion":"turn"},{"core":[27,101,53],"prev":19,"remove":26,"put":[9,108,45],"motion":"turn"},{"core":[25,111,45],"prev":20,"remove":65,"put":[0,109,40],"motion":"turn"},{"core":[25,115,37],"prev":20,"remove":83,"put":[3,108,45],"motion":"turn"},{"core":[25,99,51],"prev":21,"remove":96,"put":[4,105,51],"motion":"turn"},{"core":[26,113,44],"prev":22,"remove":57,"put":[10,107,47],"motion":"flip"},{"core":[26,111,36],"prev":23,"remove":21,"put":[6,115,40],"motion":"flip"},{"core":[25,117,39],"prev":25,"remove":84,"put":[1,113,47],"motion":"flip"},{"core":[25,117,45],"prev":25,"remove":67,"put":[2,112,43],"motion":"flip"},{"core":[25,109,37],"prev":26,"remove":98,"put":[5,115,34],"motion":"flip"},{"core":[25,115,31],"prev":26,"remove":82,"put":[1,111,39],"motion":"flip"},{"core":[27,119,41],"prev":27,"remove":46,"put":[10,113,41],"motion":"turn"},{"core":[27,111,51],"prev":28,"remove":29,"put":[9,118,43],"motion":"turn"},{"core":[27,107,35],"prev":29,"remove":0,"put":[6,109,40],"motion":"turn"},{"core":[27,117,33],"prev":30,"remove":45,"put":[10,111,33],"motion":"turn"},{"core":[25,121,43],"prev":31,"remove":69,"put":[0,119,38],"motion":"turn"},{"core":[25,109,49],"prev":32,"remove":99,"put":[4,115,49],"motion":"turn"},{"core":[25,113,29],"prev":33,"remove":81,"put":[3,106,37],"motion":"turn"},{"core":[25,119,35],"prev":34,"remove":68,"put":[0,117,30],"motion":"turn"},{"core":[27,121,37],"prev":38,"remove":47,"put":[10,115,37],"motion":"turn"},{"core":[24,125,32],"prev":39,"remove":76,"put":[3,120,39],"motion":"flip"},{"core":[27,121,31],"prev":40,"remove":5,"put":[8,126,33],"motion":"flip"},{"core":[27,127,31],"prev":40,"remove":49,"put":[11,121,34],"motion":"flip"},{"core":[25,127,25],"prev":41,"remove":87,"put":[3,120,33],"motion":"turn"},{"core":[25,129,33],"prev":42,"remove":72,"put":[0,127,28],"motion":"turn"},{"core":[27,129,27],"prev":43,"remove":50,"put":[10,123,27],"motion":"turn"},{"core":[27,123,39],"prev":44,"remove":32,"put":[9,130,31],"motion":"turn"},{"core":[25,125,41],"prev":46,"remove":71,"put":[0,123,36],"motion":"turn"},{"core":[26,127,40],"prev":47,"remove":58,"put":[10,121,43],"motion":"flip"},{"core":[25,131,35],"prev":48,"remove":88,"put":[1,127,43],"motion":"flip"},{"core":[25,131,41],"prev":48,"remove":73,"put":[2,126,39],"motion":"flip"},{"core":[27,133,37],"prev":49,"remove":51,"put":[10,127,37],"motion":"turn"},{"core":[27,125,47],"prev":50,"remove":34,"put":[9,132,39],"motion":"turn"},{"core":[25,135,39],"prev":51,"remove":74,"put":[0,133,34],"motion":"turn"}],"wins":[52,53]}],[{"nodes":[{"core":[25,139,37],"prev":-1},{"core":[27,137,35],"prev":0,"remove":13,"put":[6,139,40],"motion":"turn"},{"core":[25,143,29],"prev":1,"remove":92,"put":[3,136,37],"motion":"turn"},{"core":[27,141,27],"prev":2,"remove":16,"put":[6,143,32],"motion":"turn"},{"core":[24,139,28],"prev":3,"remove":115,"put":[4,145,25],"motion":"flip"},{"core":[27,135,27],"prev":4,"remove":12,"put":[8,140,29],"motion":"flip"},{"core":[27,135,33],"prev":4,"remove":40,"put":[7,139,25],"motion":"flip"},{"core":[25,141,21],"prev":5,"remove":91,"put":[3,134,29],"motion":"turn"},{"core":[25,133,31],"prev":6,"remove":108,"put":[4,139,31],"motion":"turn"},{"core":[27,143,23],"prev":7,"remove":54,"put":[10,137,23],"motion":"turn"},{"core":[27,131,29],"prev":8,"remove":10,"put":[6,133,34],"motion":"turn"},{"core":[25,149,17],"prev":9,"remove":95,"put":[3,142,25],"motion":"turn"},{"core":[26,145,16],"prev":11,"remove":22,"put":[6,149,20],"motion":"flip"},{"core":[25,143,17],"prev":12,"remove":110,"put":[5,149,14],"motion":"flip"},{"core":[25,149,11],"prev":12,"remove":94,"put":[1,145,19],"motion":"flip"},{"core":[27,141,15],"prev":13,"remove":15,"put":[6,143,20],"motion":"turn"},{"core":[25,147,9],"prev":15,"remove":93,"put":[3,140,17],"motion":"turn"},{"core":[27,145,7],"prev":16,"remove":17,"put":[6,147,12],"motion":"turn"},{"core":[24,143,8],"prev":17,"remove":116,"put":[4,149,5],"motion":"flip"},{"core":[27,139,7],"prev":18,"remove":14,"put":[8,144,9],"motion":"flip"},{"core":[27,139,13],"prev":18,"remove":41,"put":[7,143,5],"motion":"flip"},{"core":[25,137,11],"prev":20,"remove":109,"put":[4,143,11],"motion":"turn"},{"core":[27,131,17],"prev":21,"remove":37,"put":[9,138,9],"motion":"turn"},{"core":[27,135,9],"prev":21,"remove":11,"put":[6,137,14],"motion":"turn"},{"core":[24,135,18],"prev":22,"remove":78,"put":[0,131,14],"motion":"flip"},{"core":[24,133,10],"prev":23,"remove":114,"put":[4,139,7],"motion":"flip"},{"core":[27,131,23],"prev":24,"remove":38,"put":[7,135,15],"motion":"flip"},{"core":[27,137,17],"prev":24,"remove":53,"put":[11,131,20],"motion":"flip"},{"core":[27,129,9],"prev":25,"remove":9,"put":[8,134,11],"motion":"flip"},{"core":[27,129,15],"prev":25,"remove":36,"put":[7,133,7],"motion":"flip"},{"core":[25,129,21],"prev":26,"remove":107,"put":[4,135,21],"motion":"turn"},{"core":[25,139,19],"prev":27,"remove":75,"put":[0,137,14],"motion":"turn"},{"core":[25,135,3],"prev":28,"remove":90,"put":[3,128,11],"motion":"turn"},{"core":[25,127,13],"prev":29,"remove":106,"put":[4,133,13],"motion":"turn"},{"core":[27,127,19],"prev":30,"remove":7,"put":[6,129,24],"motion":"turn"},{"core":[27,133,25],"prev":31,"remove":39,"put":[9,140,17],"motion":"turn"},{"core":[27,137,5],"prev":32,"remove":52,"put":[10,131,5],"motion":"turn"},{"core":[27,125,11],"prev":33,"remove":6,"put":[6,127,16],"motion":"turn"},{"core":[25,125,17],"prev":34,"remove":105,"put":[4,131,17],"motion":"turn"},{"core":[26,121,22],"prev":38,"remove":20,"put":[9,126,15],"motion":"flip"},{"core":[25,119,23],"prev":39,"remove":102,"put":[5,125,20],"motion":"flip"},{"core":[25,125,23],"prev":39,"remove":70,"put":[2,120,21],"motion":"flip"},{"core":[27,117,21],"prev":40,"remove":3,"put":[6,119,26],"motion":"turn"},{"core":[27,119,29],"prev":41,"remove":31,"put":[9,126,21],"motion":"turn"},{"core":[25,123,15],"prev":42,"remove":86,"put":[3,116,23],"motion":"turn"},{"core":[25,117,27],"prev":43,"remove":101,"put":[4,123,27],"motion":"turn"},{"core":[27,121,13],"prev":44,"remove":4,"put":[6,123,18],"motion":"turn"},{"core":[24,119,14],"prev":46,"remove":113,"put":[4,125,11],"motion":"flip"},{"core":[27,115,13],"prev":47,"remove":2,"put":[8,120,15],"motion":"flip"},{"core":[27,115,19],"prev":47,"remove":30,"put":[7,119,11],"motion":"flip"},{"core":[25,113,17],"prev":49,"remove":100,"put":[4,119,17],"motion":"turn"}],"wins":[48,50]}]]},{"origin":[86,165],"r":30,"rot":0,"tiles":[[12,59,182],[12,63,168],[12,63,186],[12,65,188],[12,69,174],[12,71,152],[12,77,158],[12,83,188],[12,85,142],[12,85,166],[12,87,144],[12,93,150],[12,93,174],[12,95,152],[12,99,156],[12,99,180],[12,101,158],[12,105,144],[12,107,164],[13,91,169],[14,58,187],[14,80,143],[14,94,157],[15,56,191],[15,62,179],[15,70,163],[15,72,183],[15,76,193],[15,78,147],[15,78,171],[15,84,135],[15,84,177],[15,86,173],[15,90,165],[15,92,161],[15,94,139],[15,98,149],[15,100,169],[15,108,153],[15,114,141],[16,65,161],[16,67,181],[16,69,159],[16,75,165],[16,77,155],[16,81,153],[16,83,173],[16,85,151],[16,87,159],[16,93,147],[16,95,167],[16,97,145],[16,99,165],[16,103,151],[16,105,141],[16,105,171],[16,107,161],[16,109,139],[16,111,159],[17,73,154],[17,89,146],[17,101,140],[17,103,160],[18,63,168],[18,65,188],[18,69,174],[18,71,152],[18,71,176],[18,75,180],[18,77,158],[18,77,182],[18,85,166],[18,87,144],[18,93,174],[18,99,138],[18,99,180],[18,101,158],[18,105,144],[18,107,146],[18,107,164],[18,111,150],[18,113,152],[19,79,163],[19,109,169],[20,76,175],[20,112,145],[21,58,169],[21,62,179],[21,70,163],[21,72,183],[21,76,193],[21,78,147],[21,78,171],[21,80,167],[21,84,159],[21,86,155],[21,92,161],[21,92,185],[21,94,139],[21,98,149],[21,100,169],[21,108,153],[21,110,173],[21,114,141],[21,116,161],[22,59,173],[22,63,171],[22,65,161],[22,65,191],[22,67,181],[22,71,167],[22,73,187],[22,75,165],[22,77,185],[22,83,173],[22,85,181],[22,87,159],[22,89,137],[22,89,179],[22,93,177],[22,95,167],[22,101,173],[22,103,151],[22,105,171],[23,67,172],[23,69,192],[23,81,186],[23,97,178]],"tracks":[[{"nodes":[{"core":[25,61,163],"prev":-1},{"core":[24,57,168],"prev":0,"remove":86,"put":[23,61,166],"motion":"flip"},{"core":[24,65,164],"prev":0,"remove":107,"put":[20,62,161],"motion":"flip"},{"core":[26,59,170],"prev":2,"remove":1,"put":[18,61,166],"motion":"turn"},{"core":[24,63,174],"prev":3,"remove":106,"put":[16,59,173],"motion":"turn"},{"core":[25,67,169],"prev":4,"remove":124,"put":[21,64,175],"motion":"flip"},{"core":[24,67,166],"prev":5,"remove":63,"put":[19,63,171],"motion":"flip"},{"core":[24,71,170],"prev":5,"remove":110,"put":[20,68,167],"motion":"flip"},{"core":[26,71,164],"prev":6,"remove":25,"put":[21,68,167],"motion":"turn"},{"core":[26,65,176],"prev":7,"remove":4,"put":[18,67,172],"motion":"turn"},{"core":[24,75,168],"prev":8,"remove":112,"put":[16,71,167],"motion":"turn"},{"core":[24,61,178],"prev":9,"remove":87,"put":[15,64,175],"motion":"turn"},{"core":[26,55,184],"prev":11,"remove":0,"put":[18,57,180],"motion":"turn"},{"core":[27,59,185],"prev":12,"remove":20,"put":[16,55,187],"motion":"flip"},{"core":[26,59,188],"prev":13,"remove":2,"put":[13,63,183],"motion":"flip"},{"core":[26,63,180],"prev":13,"remove":24,"put":[17,59,182],"motion":"flip"},{"core":[24,67,184],"prev":15,"remove":109,"put":[16,63,183],"motion":"turn"},{"core":[26,61,190],"prev":16,"remove":3,"put":[18,63,186],"motion":"turn"},{"core":[24,65,194],"prev":17,"remove":108,"put":[16,61,193],"motion":"turn"},{"core":[25,69,189],"prev":18,"remove":125,"put":[21,66,195],"motion":"flip"},{"core":[24,69,186],"prev":19,"remove":64,"put":[19,65,191],"motion":"flip"},{"core":[24,73,190],"prev":19,"remove":111,"put":[20,70,187],"motion":"flip"},{"core":[26,73,184],"prev":20,"remove":26,"put":[21,70,187],"motion":"turn"},{"core":[24,77,188],"prev":22,"remove":113,"put":[16,73,187],"motion":"turn"},{"core":[24,79,178],"prev":22,"remove":68,"put":[12,77,182],"motion":"turn"},{"core":[25,81,183],"prev":23,"remove":126,"put":[21,78,189],"motion":"flip"},{"core":[25,75,177],"prev":24,"remove":84,"put":[22,79,175],"motion":"flip"},{"core":[24,81,180],"prev":25,"remove":70,"put":[19,77,185],"motion":"flip"},{"core":[24,85,184],"prev":25,"remove":115,"put":[20,82,181],"motion":"flip"},{"core":[24,71,182],"prev":26,"remove":89,"put":[23,75,180],"motion":"flip"},{"core":[24,75,174],"prev":26,"remove":67,"put":[19,71,179],"motion":"flip"},{"core":[26,85,178],"prev":27,"remove":31,"put":[21,82,181],"motion":"turn"},{"core":[26,79,190],"prev":28,"remove":7,"put":[18,81,186],"motion":"turn"},{"core":[26,67,178],"prev":29,"remove":41,"put":[22,71,179],"motion":"turn"},{"core":[26,79,172],"prev":30,"remove":29,"put":[21,76,175],"motion":"turn"},{"core":[24,89,182],"prev":31,"remove":118,"put":[16,85,181],"motion":"turn"},{"core":[24,75,192],"prev":32,"remove":90,"put":[15,78,189],"motion":"turn"},{"core":[24,73,172],"prev":33,"remove":65,"put":[12,71,176],"motion":"turn"},{"core":[24,83,176],"prev":34,"remove":114,"put":[16,79,175],"motion":"turn"},{"core":[26,87,174],"prev":38,"remove":32,"put":[21,84,177],"motion":"turn"},{"core":[27,87,171],"prev":39,"remove":19,"put":[12,91,172],"motion":"flip"},{"core":[26,83,170],"prev":40,"remove":46,"put":[14,86,173],"motion":"flip"},{"core":[26,91,166],"prev":40,"remove":33,"put":[17,87,168],"motion":"flip"},{"core":[24,89,164],"prev":41,"remove":71,"put":[12,87,168],"motion":"turn"},{"core":[24,95,170],"prev":42,"remove":120,"put":[16,91,169],"motion":"turn"},{"core":[26,93,162],"prev":43,"remove":34,"put":[21,90,165],"motion":"turn"},{"core":[26,89,176],"prev":44,"remove":12,"put":[18,91,172],"motion":"turn"},{"core":[24,93,180],"prev":46,"remove":119,"put":[16,89,179],"motion":"turn"},{"core":[25,97,175],"prev":47,"remove":127,"put":[21,94,181],"motion":"flip"},{"core":[24,97,172],"prev":48,"remove":73,"put":[19,93,177],"motion":"flip"},{"core":[24,101,176],"prev":48,"remove":121,"put":[20,98,173],"motion":"flip"},{"core":[26,101,170],"prev":49,"remove":37,"put":[21,98,173],"motion":"turn"},{"core":[26,95,182],"prev":50,"remove":15,"put":[18,97,178],"motion":"turn"},{"core":[24,105,174],"prev":51,"remove":123,"put":[16,101,173],"motion":"turn"}],"wins":[52,53]}],[{"nodes":[{"core":[24,113,164],"prev":-1},{"core":[25,113,167],"prev":0,"remove":83,"put":[18,109,166],"motion":"flip"},{"core":[24,109,172],"prev":1,"remove":102,"put":[23,113,170],"motion":"flip"},{"core":[26,105,168],"prev":2,"remove":55,"put":[22,109,169],"motion":"turn"},{"core":[24,111,162],"prev":3,"remove":79,"put":[12,109,166],"motion":"turn"},{"core":[26,107,158],"prev":4,"remove":56,"put":[22,111,159],"motion":"turn"},{"core":[27,103,163],"prev":5,"remove":62,"put":[15,106,157],"motion":"flip"},{"core":[26,99,162],"prev":6,"remove":52,"put":[14,102,165],"motion":"flip"},{"core":[26,103,166],"prev":6,"remove":18,"put":[13,107,161],"motion":"flip"},{"core":[24,105,156],"prev":7,"remove":76,"put":[12,103,160],"motion":"turn"},{"core":[24,99,168],"prev":8,"remove":100,"put":[15,102,165],"motion":"turn"},{"core":[26,109,154],"prev":9,"remove":38,"put":[21,106,157],"motion":"turn"},{"core":[26,95,164],"prev":10,"remove":50,"put":[22,99,165],"motion":"turn"},{"core":[24,115,148],"prev":11,"remove":80,"put":[12,113,152],"motion":"turn"},{"core":[25,111,147],"prev":13,"remove":85,"put":[22,115,145],"motion":"flip"},{"core":[24,107,152],"prev":14,"remove":101,"put":[23,111,150],"motion":"flip"},{"core":[24,111,144],"prev":14,"remove":78,"put":[19,107,149],"motion":"flip"},{"core":[26,103,148],"prev":15,"remove":53,"put":[22,107,149],"motion":"turn"},{"core":[26,115,142],"prev":16,"remove":39,"put":[21,112,145],"motion":"turn"},{"core":[24,109,142],"prev":17,"remove":77,"put":[12,107,146],"motion":"turn"},{"core":[26,105,138],"prev":19,"remove":54,"put":[22,109,139],"motion":"turn"},{"core":[27,101,143],"prev":20,"remove":61,"put":[15,104,137],"motion":"flip"},{"core":[26,97,142],"prev":21,"remove":51,"put":[14,100,145],"motion":"flip"},{"core":[26,101,146],"prev":21,"remove":17,"put":[13,105,141],"motion":"flip"},{"core":[24,103,136],"prev":22,"remove":74,"put":[12,101,140],"motion":"turn"},{"core":[24,97,148],"prev":23,"remove":99,"put":[15,100,145],"motion":"turn"},{"core":[26,91,154],"prev":25,"remove":13,"put":[18,93,150],"motion":"turn"},{"core":[26,93,144],"prev":25,"remove":49,"put":[22,97,145],"motion":"turn"},{"core":[27,95,155],"prev":26,"remove":22,"put":[16,91,157],"motion":"flip"},{"core":[27,89,149],"prev":27,"remove":60,"put":[15,92,143],"motion":"flip"},{"core":[26,95,158],"prev":28,"remove":14,"put":[13,99,153],"motion":"flip"},{"core":[26,99,150],"prev":28,"remove":36,"put":[17,95,152],"motion":"flip"},{"core":[26,85,148],"prev":29,"remove":47,"put":[14,88,151],"motion":"flip"},{"core":[26,89,152],"prev":29,"remove":11,"put":[13,93,147],"motion":"flip"},{"core":[24,91,160],"prev":30,"remove":96,"put":[15,94,157],"motion":"turn"},{"core":[24,103,154],"prev":31,"remove":122,"put":[16,99,153],"motion":"turn"},{"core":[24,91,142],"prev":32,"remove":72,"put":[12,89,146],"motion":"turn"},{"core":[24,85,154],"prev":33,"remove":95,"put":[15,88,151],"motion":"turn"},{"core":[26,87,156],"prev":34,"remove":48,"put":[22,91,157],"motion":"turn"},{"core":[26,97,160],"prev":35,"remove":16,"put":[18,99,156],"motion":"turn"},{"core":[26,95,140],"prev":36,"remove":35,"put":[21,92,143],"motion":"turn"},{"core":[26,81,150],"prev":37,"remove":45,"put":[22,85,151],"motion":"turn"},{"core":[24,83,158],"prev":38,"remove":94,"put":[15,86,155],"motion":"turn"},{"core":[25,83,161],"prev":42,"remove":82,"put":[18,79,160],"motion":"flip"},{"core":[24,79,166],"prev":43,"remove":93,"put":[23,83,164],"motion":"flip"},{"core":[24,87,162],"prev":43,"remove":116,"put":[20,84,159],"motion":"flip"},{"core":[26,75,162],"prev":44,"remove":43,"put":[22,79,163],"motion":"turn"},{"core":[26,81,168],"prev":45,"remove":9,"put":[18,83,164],"motion":"turn"},{"core":[24,81,156],"prev":46,"remove":69,"put":[12,79,160],"motion":"turn"},{"core":[24,77,170],"prev":47,"remove":92,"put":[15,80,167],"motion":"turn"},{"core":[26,77,152],"prev":48,"remove":44,"put":[22,81,153],"motion":"turn"},{"core":[27,73,157],"prev":50,"remove":59,"put":[15,76,151],"motion":"flip"},{"core":[26,69,156],"prev":51,"remove":42,"put":[14,72,159],"motion":"flip"},{"core":[26,73,160],"prev":51,"remove":6,"put":[13,77,155],"motion":"flip"},{"core":[24,75,150],"prev":52,"remove":66,"put":[12,73,154],"motion":"turn"},{"core":[24,69,162],"prev":53,"remove":88,"put":[15,72,159],"motion":"turn"},{"core":[26,65,158],"prev":55,"remove":40,"put":[22,69,159],"motion":"turn"}],"wins":[54,56]}]]}]};
 function vertices([i,x,y]){
   return data.frames[i].map(([dx,dy])=>[x+dx,y+dy]);
 }
@@ -144,10 +163,25 @@ function aligned(a,b){
   const [x,y]=center(a),[u,v]=center(b);
   return x===u || y===v || x+y===u+v;
 }
+function edge(a,b){return [a.join(),b.join()].sort().join('|')}
 function prepare(board){
+  function outline(t){
+    const p=vertices(t);
+    return p.map((v,i)=>edge(v,p[(i+1)%p.length]));
+  }
+  const incident=new Map();
+  board.tiles.forEach((t,i)=>{
+    for(const e of outline(t)){
+      if(!incident.has(e))incident.set(e,[]);
+      incident.get(e).push(i);
+    }
+  });
   for(const options of board.tracks)for(const track of options){
     for(const [id,n] of track.nodes.entries()){
       n.next=[];n.win=track.wins.includes(id);n.id=id;
+      // The two trees have disjoint tile indices. All future targets of
+      // the other player still have their initial outlines.
+      n.guards=new Set(outline(n.core).flatMap(e=>incident.get(e)||[]));
       if(n.prev>=0)track.nodes[n.prev].next.push(id);
     }
     for(const n of track.nodes.slice().reverse()){
@@ -161,12 +195,17 @@ data.boards.forEach(prepare);
 function steps(tracks,positions,player,variant){
   const tr=tracks[player],a=tr.nodes[positions[player]];
   const enemy=tracks[1-player].nodes[positions[1-player]];
-  const paths=a.next.map(j=>[j]);
-  if(variant==='line')for(const j of a.next)for(const k of tr.nodes[j].next)paths.push([j,k]);
+  const open=j=>variant!=='block'||!enemy.guards.has(tr.nodes[j].remove);
+  const first=a.next.filter(open);
+  const paths=first.map(j=>[j]);
+  if(variant!=='one')for(const j of first)for(const k of tr.nodes[j].next.filter(open))paths.push([j,k]);
   return paths.map(path=>{
-    const node=tr.nodes[path.at(-1)],dead=!node.win&&!node.next.length;
+    const node=tr.nodes[path.at(-1)];
+    const trap=variant==='block'&&!node.win&&enemy.next.length>0&&
+      enemy.next.every(j=>node.guards.has(tracks[1-player].nodes[j].remove));
+    const dead=!node.win&&!trap&&!node.next.length;
     const extra=variant==='line'&&!node.win&&!dead&&aligned(node.core,enemy.core);
-    return {path,node,extra,dead,player};
+    return {path,node,extra,dead,trap,player};
   });
 }
 function advance(pos,move){
@@ -184,7 +223,7 @@ function evaluate(tracks,positions,side,variant,depth=Infinity,cache=new Map()){
   }
   const ranked=steps(tracks,positions,side,variant).map(move=>{
     let score;
-    if(move.node.win)score=1000;
+    if(move.node.win||move.trap)score=1000;
     else if(move.dead)score=-1000;
     else{
       const nextSide=move.extra?side:1-side;
@@ -219,7 +258,7 @@ function layout(b){
   const points=b.tiles.concat(b.tracks.flat().map(t=>t.nodes[0].core)).flatMap(vertices).map(project);
   const radius=Math.max(...points.map(([x,y])=>Math.max(Math.abs(x),.5*Math.abs(x)+.8660254*Math.abs(y))));
   const scale=281/radius;
-  const pt=p=>project(p).map(x=>+(x*scale).toFixed(4));
+  const pt=p=>project(p).map(x=>x*scale);
   return {pt,scale,poly:t=>vertices(t).map(pt),at:t=>pt(center(t))};
 }
 let board,layoutNow,game,settings,historyStack,epoch=0,busy=false,showLines=true;
@@ -264,12 +303,20 @@ function gate(n,s){
     const q=mix(P[i],P[j]),rank=dist(q,[0,0])+Math.abs(q[0])*.4;
     if(rank>score){score=rank;best=[P[i],P[j],q]}
   }
-  const [u,v2,q]=best,dir=mix(a,q,1+15/dist(a,q));
+  const [u,v2,q]=best;
+  let dir=mix(a,q,1+15/dist(a,q));
+  if(board.tiles.length>100){
+    // Keep flag badges outside the two sockets, even when a finish
+    // shares a boundary with the opposing starting Trefoil.
+    const start=layoutNow.at(option(q[0]<0?0:1).nodes[0].core);
+    const dx=Math.sign(q[0]);
+    dir=[q[0]+20*dx,q[1]];
+    if(dist(start,dir)<44)dir=[start[0]+47*dx,q[1]];
+  }
   const flag='<path d="M-5 8V-8L7-4-5 1" fill="'+paper+'" stroke="'+paper+'" stroke-width="2" stroke-linejoin="round"/>';
   return line(u,v2,lineStyle(colors[s],7))+line(q,dir,lineStyle(colors[s],3))+
     circle(dir,13,colors[s],'stroke="#fffef6" stroke-width="2"')+group(dir,flag);
 }
-function edge(a,b){return [a.join(),b.join()].sort().join('|')}
 function rim(b){
   const edges=new Set();
   for(const t of b.tiles){
@@ -296,23 +343,164 @@ function landing(m,i){
   const tile=polygon(layoutNow.poly(board.tiles[m.node.remove]),'class="tileHit" fill="transparent"');
   return button('step'+i,m.path.length+' step'+(m.path.length>1?'s':'')+(m.extra?', extra turn':m.node.win?', finish':m.dead?', dead end':''),tile+badge);
 }
+// Two extruded polygons move as a single rigid body. In the local frame
+// e joins the two Trefoil centers, and f is the perpendicular bisector.
+function exchangeMesh(from,node,side){
+  const {at,poly,scale}=layoutNow;
+  const a=at(from),b=at(node.core),o=mix(a,b);
+  const e=b.map((x,i)=>(x-a[i])/dist(a,b)),f=[-e[1],e[0]];
+  const local=p=>[e,f].map(axis=>axis[0]*(p[0]-o[0])+axis[1]*(p[1]-o[1]));
+  const pieces=[board.tiles[node.remove],from].map(t=>poly(t).map(local));
+  const radius=Math.max(...pieces.flat().map(([x,y])=>Math.hypot(x,y)));
+  const flip=node.motion==='flip',half=.15*scale;
+  const reach=Math.max(...pieces.flat().map(p=>Math.abs(p[0])));
+  const dark=['#0a514b','#91351e'][side];
+  const width=scale*.106;
+  function frame(time){
+    const t=time*time*(3-2*time);
+    const angle=Math.PI*t,spin=flip?0:angle;
+    const tilt=flip?angle:.37*Math.sin(angle);
+    const c=Math.cos(spin),s=Math.sin(spin),C=Math.cos(tilt),S=Math.sin(tilt);
+    // Lift clear of the sockets even when the pair is edge-on.
+    const lift=(flip?reach:radius)*S+scale*.74*Math.sin(angle);
+    function rotate([x,y],z){
+      const u=c*x-s*y,v=s*x+c*y;
+      const X=C*u-S*z;
+      return [e[0]*X+f[0]*v,e[1]*X+f[1]*v,S*u+C*z+lift-half];
+    }
+    function project([x,y,z]){
+      const k=radius*7/(radius*7-z);
+      return [o[0]+k*(x-.13*z),o[1]+k*(y-.25*z)];
+    }
+    const faces=[],shadows=[];
+    pieces.forEach((loop,i)=>{
+      const top=loop.map(p=>rotate(p,half)),bottom=loop.map(p=>rotate(p,-half));
+      const tint=i?colors[side]:'#f7e7c4',wall=i?dark:'#b18a55';
+      const add=(pts,color,stroke,w,alpha=1)=>{
+        const xy=pts.map(project);
+        const depth=pts.reduce((d,v)=>d+v[2],0)/pts.length;
+        faces.push([depth,polygon(xy,'fill="'+color+'" stroke="'+stroke+'" stroke-width="'+w+'" opacity="'+alpha+'"')]);
+      };
+      shadows.push(polygon(top.map(([x,y,z])=>[o[0]+x+.2*z,o[1]+y+.58*z]),'fill="#102836" opacity=".25"'));
+      for(let j=0;j<loop.length;j++){
+        const k=(j+1)%loop.length,quad=[top[j],top[k],bottom[k],bottom[j]];
+        add(quad,wall,wall,width*.38);
+        if((j%3)===0)add(quad,ink,ink,width*.12,.18);
+      }
+      // Both caps are opaque. The camera lies above the local top when
+      // its signed distance along the rotated normal is positive.
+      const facing=C*(radius*7-lift+half)-S*radius*7*(.13*e[0]+.25*e[1]);
+      const cap=facing>0?top:bottom;
+      if(Math.abs(facing)>half){
+        const front=polygon(cap.map(project),'fill="'+tint+'" stroke="'+(i?paper:ink)+'" stroke-width="'+width+'"');
+        const inset=polygon(cap.map(p=>project(mix(p,rotate([0,0],facing>0?half:-half),.008))),
+          'fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="'+width*.38+'"');
+        faces.push([Infinity,front+inset]);
+      }
+    });
+    faces.sort((u,v)=>u[0]-v[0]);
+    return shadows.join('')+faces.map(f=>f[1]).join('');
+  }
+  return {frame,o,radius,label:flip?'Flip':'Half-turn'};
+}
+let replayID=0,latest=null,showPaths=false,zoom=false;
+function showDetail(mesh,t,label){
+  const [x,y]=mesh.o,r=mesh.radius;
+  $('detail').setAttribute('viewBox',[x-r*1.42,y-r*1.35,2.84*r,2.52*r].join(' '));
+  $('detail').innerHTML=mesh.frame(t);
+  $('detailLabel').textContent=label;
+  $('motion').textContent=mesh.label;
+}
+function demo(){
+  const t=option(0);
+  latest=exchangeMesh(t.nodes[0].core,t.nodes[1],0);
+  showDetail(latest,0,'Example');
+}
+function slow(){
+  const id=++replayID,start=performance.now(),mesh=latest;
+  function tick(time){
+    if(id!==replayID)return;
+    const t=Math.max(0,Math.min(1,(time-start)/2050));
+    showDetail(mesh,t,t<1?'Slow motion':'Replay');
+    if(t<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function animateStep(node,token){
+  const s=game.player;
+  latest=exchangeMesh(placed(s).core,node,s);
+  replayID++;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    showDetail(latest,1,'Last exchange');return;
+  }
+  draw(node);
+  const mover=$('mover');
+  return new Promise(done=>{
+    const start=performance.now();
+    function tick(time){
+      if(token!==epoch)return done();
+      const t=Math.min(1,Math.max(0,(time-start)/720));
+      mover.innerHTML=latest.frame(t);
+      showDetail(latest,t,t===1?'Last exchange':'Moving');
+      if(t<1)requestAnimationFrame(tick);else done();
+    }
+    requestAnimationFrame(tick);
+  });
+}
 function draw(anim=null){
   const {poly,at}=layoutNow,s=game.player,phase=game.entries.length;
   const live=phase===2&&!game.result&&!busy;
   const options=live?stops():[];
+  if(zoom&&phase===2){
+    // Hold the camera on the starting Trefoil through both steps.
+    if(!busy||$('field').getAttribute('data-zoom')!==String(s)){
+      const [x,y]=at(placed(game.result?.winner??s).core);
+      $('field').setAttribute('viewBox',[x-155,y-164,310,328].join(' '));
+      $('field').setAttribute('data-zoom',s);
+    }
+  }else{
+    $('field').removeAttribute('data-zoom');
+    $('field').setAttribute('viewBox','-345 -365 690 730');
+  }
   let area=defs+polygon(hex(353).map(([x,y])=>[x,y+6]),'fill="#182c37"')+
     polygon(hex(354),'fill="url(#base)" stroke="#142c38" stroke-width="3"')+
     polygon(hex(343),lineStyle('#d7ba78',1.4));
   for(const p of hex(333))area+=circle(p,3,'#e9cc91');
   const tiles=currentTiles();
   const ready=new Set(options.map(m=>m.node.remove));
-  area+='<g filter="url(#shade)">'+tiles.map((t,i)=>polygon(poly(t),'stroke="#223745" stroke-width="'+(tiles.length>30?1.9:2.9)+'" fill="'+(ready.has(i)?s?'#ffc4a1':'#afe2cf':'url(#bone)')+'"')).join('')+'</g>';
+  area+='<g filter="url(#shade)">'+tiles.map((t,i)=>i===anim?.remove?'':polygon(poly(t),'stroke="#223745" stroke-width="'+(tiles.length>30?1.9:2.9)+'" fill="'+(ready.has(i)?s?'#ffc4a1':'#afe2cf':'url(#bone)')+'"')).join('')+'</g>';
+  if(showPaths&&!anim){
+    for(const end of [0,1]){
+      const owner=endOwner(end),tr=option(end),color=owner<0?'#415b67':colors[owner];
+      const q=[owner<0?tr.nodes[0]:placed(owner)];
+      for(const v of q){
+        for(const id of v.next){
+          const n=tr.nodes[id];q.push(n);
+          area+=line(at(v.core),at(n.core),lineStyle(color,2.6)+' opacity=".62"');
+        }
+        if(!v.next.length&&!v.win)area+=circle(at(v.core),3.6,color);
+      }
+    }
+  }
+  if(phase===2&&settings.variant==='block'&&!anim){
+    for(const j of [0,1]){
+      const t=track(1-j),q=[placed(1-j)];
+      for(const v of q)for(const id of v.next){
+        const n=t.nodes[id];q.push(n);
+        if(!placed(j).guards.has(n.remove))continue;
+        const c=colors[j];
+        area+=polygon(poly(tiles[n.remove]),'stroke="'+c+'" stroke-width="2.8" fill="'+c+'" fill-opacity=".24"');
+        area+=group(at(n.core),circle([0,0],10,c,'stroke="white" stroke-width="1.5"')+
+          '<path d="M-4 0H4V5H-4Z M-3 0V-3a3 3 0 0 1 6 0V0" stroke="white" stroke-width="1.7" fill="none"/>');
+      }
+    }
+  }
   if(live&&settings.variant==='line'&&showLines)area+=rays(placed(1-s).core,1-s);
   let flags='',pieces='',targets='';
   for(let j=0;j<phase;j++){
     const right=!game.entries[j].end;
     for(const id of track(j).wins)flags+=gate(track(j).nodes[id],j);
-    pieces+=racer(placed(j).core,j,right);
+    if(!anim||s!==j)pieces+=racer(placed(j).core,j,right);
   }
   if(!phase){
     for(const end of [0,1])for(const id of option(end).wins)flags+=gate(option(end).nodes[id],0);
@@ -329,11 +517,7 @@ function draw(anim=null){
     }
     targets+=options.map(landing).join('');
   }
-  if(anim){
-    const a=at(placed(s).core),b=at(anim.core);
-    area+=polygon(poly(tiles[anim.remove]),'fill="'+colors[s]+'" opacity=".23"');
-    targets+=line(a,b,lineStyle(colors[s],4))+'<circle id="bead" cx="'+a[0]+'" cy="'+a[1]+'" r="9" fill="'+colors[s]+'" stroke="white" stroke-width="3"/>';
-  }
+  if(anim)targets+='<g id="mover" pointer-events="none"></g>';
   $('field').innerHTML=area+flags+pieces+targets;
   $('field').querySelectorAll('[data-action]').forEach(el=>{
     const key=el.dataset.action;
@@ -368,16 +552,25 @@ function render(){
   const {entries,pos,result}=game,phase=entries.length,ai=settings.mode!=='local';
   const s=result?result.winner:phase<2?phase:game.player;
   const lineMode=settings.variant==='line';
+  const blocking=settings.variant==='block';
   document.documentElement.style.setProperty('--active',colors[s]);
   $('step').textContent=result?'Race over':phase<2?'Place your pieces':(game.extra?'In line · ':'')+'Turn '+(game.moves+1);
   $('turn').textContent=result?(ai?(s?'Computer wins':'You win!'):names[s]+' wins!'):
     phase<2?(ai&&phase?'Computer places':!phase?'Choose an end':'Place Orange'):
     ai?(s?'Computer’s turn':game.extra?'Go again!':'Your turn'):names[s]+(game.extra?' goes again':' to move');
-  $('hint').textContent=result?(result.dead?names[1-s]+' reached a dead end.':names[s]+' reached the far flag in '+result.turns+' turns.'):
+  $('hint').textContent=result?(result.trap?names[s]+' blocked every exit for '+names[1-s]+'.':result.dead?names[1-s]+' reached a dead end.':names[s]+' reached the far flag in '+result.turns+' turns.'):
     phase===0?'Tap a Trefoil on either edge. Race to a flag at the opposite end.':
-    phase===1?'Start at the other end of the board.':lineMode?'Move one or two steps. Stop on a line through your rival to go again.':'Take one step toward your flag. Choose a route at each fork.';
+    phase===1?'Start at the other end of the board.':game.puzzle&&game.moves===24?'Which landing blocks Orange’s only exit? Try a move or turn on the paths.':
+    blocking?'Move one or two steps. Tiles sharing an edge with your rival are locked.':
+    lineMode?'Move one or two steps. Stop on a line through your rival to go again.':'Take one step toward your flag. Choose a route at each fork.';
   $('legend').textContent=result?'Race finished':phase<2?'The outlined Trefoils show where a piece fits.':busy?'Exchanging tiles…':
-    lineMode?'Tap a number to move. Gold gives another turn.':'Tap a marked tile to enter it.';
+    blocking?'Reach your flag or block every exit.':lineMode?'Tap a number to move. Gold gives another turn.':'Tap a marked tile to enter it.';
+  $('routes').disabled=$('puzzle').disabled=$('replay').disabled=$('zoom').disabled=busy;
+  $('zoom').hidden=phase<2;
+  $('zoom').textContent=zoom?'Full board':'Zoom in';
+  $('zoom').setAttribute('aria-pressed',String(zoom));
+  $('routes').textContent=showPaths?'Hide paths':'Show paths';
+  $('routes').setAttribute('aria-pressed',String(showPaths));
   $('lines').hidden=!lineMode||phase<2||!!result;
   $('lines').textContent=showLines?'Hide lines':'Show lines';
   $('lines').setAttribute('aria-pressed',String(showLines));
@@ -387,7 +580,7 @@ function render(){
     $('goal'+j).textContent=entries[j]?(entries[j].end?'Race left':'Race right'):j?'Opposite end':'First to place';
     $('info'+j).textContent=!entries[j]?'':result&&s===j?'Winner':game.hops[j]+' step'+(game.hops[j]===1?'':'s');
   }
-  $('caption').textContent=$('size').selectedOptions[0].textContent+' · '+(lineMode?'Alignment':'One step');
+  $('caption').textContent=$('size').selectedOptions[0].textContent+' · '+$('variant').selectedOptions[0].textContent;
   $('undo').disabled=!historyStack.length;
   $('new').textContent=result?'Race again':'New race';
   draw();
@@ -426,27 +619,13 @@ async function play(move){
   busy=true;render();
   for(const id of move.path){
     const next=track(s).nodes[id];
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      draw(next);
-      const a=layoutNow.at(placed(s).core),b=layoutNow.at(next.core),bead=$('bead');
-      await new Promise(done=>{
-        const start=performance.now();
-        function tick(time){
-          if(token!==epoch)return done();
-          const t=Math.max(0,Math.min(1,(time-start)/340));
-          const p=mix(a,b,t*t*(3-2*t));
-          bead.setAttribute('cx',p[0]);bead.setAttribute('cy',p[1]);
-          if(t<1)requestAnimationFrame(tick);else done();
-        }
-        requestAnimationFrame(tick);
-      });
-    }
+    await animateStep(next,token);
     if(token!==epoch)return;
     game.pos[s]=id;game.hops[s]++;draw();
   }
   game.moves++;
   game.extra=move.extra;
-  if(move.node.win||move.dead)game.result={winner:move.dead?1-s:s,dead:move.dead,turns:game.moves};
+  if(move.node.win||move.dead||move.trap)game.result={winner:move.dead?1-s:s,dead:move.dead,trap:move.trap,turns:game.moves};
   else if(!move.extra)game.player=1-s;
   respond();
 }
@@ -456,28 +635,48 @@ function reset(){
   board=data.boards[settings.size];
   board.rim=rim(board);
   game={entries:[],fits:[0,0],player:0,pos:[0,0],hops:[0,0],moves:0,extra:false,result:null};
-  layoutNow=layout(board);icons();render();
+  replayID++;zoom=false;layoutNow=layout(board);icons();demo();render();
 }
 $('undo').onclick=()=>{
   if(!historyStack.length)return;
-  epoch++;busy=false;game=historyStack.pop();render();
+  epoch++;replayID++;busy=false;game=historyStack.pop();demo();render();
 };
 $('fit').onclick=()=>{
   for(const [i,opts]of board.tracks.entries())if(endOwner(i)<0)game.fits[i]=(game.fits[i]+1)%opts.length;
-  icons();render();
+  icons();demo();render();
 };
 $('lines').onclick=()=>{showLines=!showLines;render()};
+$('routes').onclick=()=>{showPaths=!showPaths;render()};
+$('zoom').onclick=()=>{zoom=!zoom;render()};
+$('replay').onclick=slow;
 $('help').onclick=()=>$('rules').showModal();
-function requestReset(){
-  if(game.result||!game.entries.length)reset();
+function startBlock(){
+  $('size').value='4';$('variant').value='block';
+  reset();
+  game.entries=[{end:0,choice:0},{end:1,choice:0}];
+  game.pos=activeTracks().map((tr,i)=>tr.nodes.findIndex(n=>n.core.join()===(i?'27,131,23':'24,125,32')));
+  game.hops=[22,19];game.moves=24;game.puzzle=true;
+  showPaths=true;zoom=true;
+  const first=track(0).nodes[placed(0).next[0]];
+  latest=exchangeMesh(placed(0).core,first,0);
+  showDetail(latest,0,'Example');
+  render();
+}
+let pendingReset=reset;
+function requestReset(event){
+  pendingReset=event.target===$('puzzle')?startBlock:reset;
+  if(game.result||!game.entries.length)pendingReset();
   else $('confirm').showModal();
 }
-$('new').onclick=requestReset;
+$('new').onclick=$('puzzle').onclick=requestReset;
 for(const k of ['size','mode','variant'])$(k).onchange=requestReset;
 $('confirm').onclose=()=>{for(const [k,v]of Object.entries(settings))$(k).value=v};
 $('keep').onclick=()=>$('confirm').close();
-$('restart').onclick=()=>{reset();$('confirm').close()};
-reset();
+$('restart').onclick=()=>{pendingReset();$('confirm').close()};
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#block'&&!game.puzzle)$('puzzle').click();
+});
+if(location.hash==='#block')startBlock();else reset();
 </script>
 </body>
 </html>
