@@ -1,7 +1,9 @@
+import {marks,profile,arrow,outline,inside,drawMarks,explanations,initialMode} from './pythagorean-marks.js';
 import {examples,colors,fourGrid,J,mul,plus} from './pythagorean-grid.js';
 const $=id=>document.getElementById(id);
 const query=new URL(location.href);
 let id=Object.hasOwn(examples,query.searchParams.get('tiling'))?query.searchParams.get('tiling'):'pyth-345';
+let mode=initialMode('arrows');
 let grid,strip,selected,d=0,omit=0,overlay,zoom=1,timer,flight=0;
 const names={'time-a':'Thin rhombus','time-b':'Wide rhombus','time-c':'Square'};
 const math=s=>'\\('+s+'\\)';
@@ -31,6 +33,34 @@ function setStrip(t){
 function stop(){
   clearInterval(timer);timer=null;$('play').textContent='Play strip';
 }
+function modeInfo(){
+  document.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mark===mode)));
+  $('edgeNote').textContent=explanations[mode];
+  $('stripHelp').textContent=mode==='plain'?'Select a tile or step along the strip. Each black segment is a separate round trip.':
+    'Select a tile or step along the strip. The red edge passes its label to the next tile. Compare the two sides below.';
+  $('openAtlas').href=$('atlas').href='./atlas.html?tiling='+id+'&marks='+mode;
+}
+function outgoing(t){return marks(t).sides.find(e=>e.out&&e.d===d)}
+function seam(){
+  const neighbor=strip[strip.indexOf(selected)+1];
+  $('seam').hidden=mode==='plain'||!neighbor;
+  if($('seam').hidden)return;
+  const out=outgoing(selected),incoming=marks(neighbor).sides.find(e=>!e.out&&e.d===d);
+  if(out.key!==incoming.key||out.state!==incoming.state){
+    $('seam').hidden=true;return;
+  }
+  update($('leaving'),math(out.state));update($('entering'),math(incoming.state));
+  // Rotate the two copies together so the positive wall direction points right.
+  $('comparison').innerHTML=[incoming,out].map((edge,k)=>{
+    const normalized={...edge,p:[10,0],q:[250,0]};
+    const y=k?55:23,limit=k?77:1;
+    const line=pts=>pts.map(([x,v])=>x+','+(y-v)).join(' L');
+    const path=line(mode==='notches'?profile(normalized):[normalized.p,normalized.q]);
+    const head=mode==='arrows'?'<path d="M'+line(arrow(normalized,.045))+'" stroke="#a42c16" fill="none" stroke-width="3"/>':'';
+    return '<path d="M10,'+limit+' L'+path+' L250,'+limit+' Z" fill="'+colors[k?selected.kind:neighbor.kind]+'" stroke="#536761"/>'+
+      '<path d="M'+path+'" stroke="#a42c16" fill="none" stroke-width="2.5"/>'+head;
+  }).join('');
+}
 function showStep(){
   const {start,end,max,change}=state(selected);
   $('stepName').textContent=names[selected.kind]+(change===0?' · skip':'');
@@ -38,7 +68,7 @@ function showStep(){
   update($('range'),'Allowed labels '+math('0\\ldots '+max));
   $('prev').disabled=selected===strip[0];$('next').disabled=selected===strip.at(-1);
   if($('next').disabled)stop();
-  drawPatch();
+  seam();drawPatch();
 }
 function advance(n){
   const t=strip[strip.indexOf(selected)+n];
@@ -53,10 +83,10 @@ function stage(canvas,origin,scale){
   const {width:w,height:h}=canvas.getBoundingClientRect(),dpi=Math.min(2,devicePixelRatio||1);
   canvas.width=Math.round(w*dpi);canvas.height=Math.round(h*dpi);
   const ctx=canvas.getContext('2d');
-  ctx.setTransform(dpi,0,0,dpi,0,0);
+  ctx.setTransform(dpi,0,0,dpi,0,0);ctx.lineJoin='round';
   const to=([x,y])=>[w/2+(x-origin[0])*scale,h/2-(y-origin[1])*scale];
   const path=t=>{
-    ctx.beginPath();t.points.forEach((v,k)=>k?ctx.lineTo(...to(v)):ctx.moveTo(...to(v)));ctx.closePath();
+    ctx.beginPath();outline(t,mode).forEach((v,k)=>k?ctx.lineTo(...to(v)):ctx.moveTo(...to(v)));ctx.closePath();
   };
   function tile(t,line=0.8,edge='#204448'){
     const [x,y]=to(t.center);
@@ -73,18 +103,22 @@ let visible=[];
 function drawPatch(){
   if(!selected)return;
   const canvas=$('patch');
-  const s=Math.max(canvas.clientWidth/23,Math.min(canvas.clientWidth/9,canvas.clientHeight/7))*zoom;
+  const s=Math.max(canvas.clientWidth/23,Math.min(canvas.clientWidth/9,canvas.clientHeight/7))*zoom*1.48;
   const scene=stage(canvas,selected.center,s);
   const {ctx,to,w,h,tile,segment}=scene;
   visible=[];
   for(const t of grid.tiles){
     const [x,y]=to(t.center);
     if(x < -s||y < -s||x>w+s||y>h+s)continue;
-    visible.push({t,points:t.points.map(to)});tile(t);
+    visible.push({t,points:outline(t,mode).map(to)});tile(t);
   }
   ctx.fillStyle='rgba(251,250,240,.49)';ctx.fillRect(0,0,w,h);
   for(const t of strip)tile(t,1.6,'#163743');
   tile(selected,5,'#fff');tile(selected,2.7,'#091e30');
+  if(mode!=='plain'){
+    drawMarks(ctx,visible.map(v=>v.t),to,s,mode,outgoing(selected));
+    return;
+  }
   for(const t of strip){
     const offset=mul(t.time/(2*grid.c),J(grid.e[d]));
     segment(plus(t.center,mul(-1,offset)),plus(t.center,offset),selected===t?3.4:1.8,'#102634',true);
@@ -93,9 +127,7 @@ function drawPatch(){
 $('patch').onclick=event=>{
   const rect=event.currentTarget.getBoundingClientRect();
   const x=event.clientX-rect.left,y=event.clientY-rect.top;
-  const pick=visible.find(({points:p})=>p.every(([u,v],k)=>{
-    const [r,s]=p[(k+1)%4];return (r-u)*(y-v)-(s-v)*(x-u)<=1e-6;
-  }));
+  const pick=visible.find(item=>inside([x,y],item.points));
   if(pick)chooseDirection(state(pick.t)?d:pick.t.i,pick.t);
 };
 $('minus').onclick=()=>{zoom=Math.max(.68,zoom/1.25);drawPatch()};
@@ -148,13 +180,17 @@ function drawPeriod(){
   const focus=tiles[0];
   const scene=stage(canvas,plus(focus.center,mul(.5,v)),scale);
   for(const t of tiles)scene.tile(t);
-  if(!period)return;
+  if(!period){
+    drawMarks(scene.ctx,tiles,scene.to,scale,mode);
+    return;
+  }
   const target=focus.coords[0].map((n,k)=>n+period[k]).join(',');
   const other=tiles.find(t=>t.keys[0]===target&&t.i===focus.i&&t.j===focus.j);
   if(!other)throw Error('Period partner is outside the displayed grid.');
   const {ctx,w,h}=scene;
   ctx.fillStyle='rgba(254,253,242,.5)';ctx.fillRect(0,0,w,h);
   for(const t of [focus,other])scene.tile(t,2.6,'#102634');
+  drawMarks(ctx,tiles,scene.to,scale,mode);
   scene.segment(focus.center,other.center,4,'white');
   scene.segment(focus.center,other.center,2,'#102634',true);
 }
@@ -169,7 +205,7 @@ function witness(n){
 function choose(key){
   id=key;grid=fourGrid(id,{radius:26});
   query.searchParams.set('tiling',id);history.replaceState(null,'',query);
-  $('openAtlas').href=$('atlas').href='./atlas.html?tiling='+id;
+  modeInfo();
   press('triples','id',id);chooseDirection(d);
   const {a,b,c,D,x,templates}=grid;
   update($('legend'),Object.keys(colors).map((kind,i)=>'<span><i style="background:'+colors[kind]+'"></i>'+names[kind]+' '+math([a,b,c][i])+' ticks</span>').join(''));
@@ -180,6 +216,10 @@ function choose(key){
 for(const b of $('triples').children)b.onclick=()=>choose(b.dataset.id);
 for(const b of $('directions').children)b.onclick=()=>chooseDirection(+b.dataset.d);
 for(const b of $('omit').children)b.onclick=()=>witness(+b.dataset.omit);
+for(const button of document.querySelectorAll('[data-mark]'))button.onclick=()=>{
+  mode=button.dataset.mark;query.searchParams.set('marks',mode);history.replaceState(null,'',query);
+  modeInfo();seam();drawPatch();drawPeriod();
+};
 choose(id);
 new ResizeObserver(drawPatch).observe($('patch'));
 new ResizeObserver(drawPeriod).observe($('repeat'));

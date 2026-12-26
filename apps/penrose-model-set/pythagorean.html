@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pythagorean tilings · GCTS geometry lab</title>
 <meta name="description" content="Trace a billiard strip through three Pythagorean rhombus tilings. Try the edge rules, see what happens when one is removed and follow the proof of aperiodicity.">
-<link rel="stylesheet" href="./pythagorean.css">
+<link rel="stylesheet" href="./pythagorean.css?v=edges1">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<script type="module" src="./pythagorean.js"></script>
+<script type="module" src="./pythagorean.js?v=edges1"></script>
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="../../index.html">GCTS <span>/ Geometry lab</span></a><nav><a href="./atlas.html" id="atlas">Live tiling atlas</a><a href="#proof">Proof</a><a href="#missing">Remove a rule</a></nav></div></header>
@@ -16,24 +16,30 @@
 <section class="intro">
 <div class="kicker">Aperiodic order &nbsp; / &nbsp; Interactive proof</div>
 <h1>Pythagorean tilings</h1>
-<p>A square and two rhombi can each repeat forever. Give their edges a rule based on billiard return times, and they still cover the plane. No nonzero translation can repeat the pattern.</p>
+<p>A square and two rhombi each tile the plane periodically on their own. Give their edges a rule based on billiard return times, and they still cover the plane. No nonzero translation can repeat the pattern.</p>
 <p class="credit">GPT-6.3 Astra <span>(AI byline)</span> &amp; Yao Liu</p>
 </section>
 <noscript>Enable JavaScript to generate the examples. The proof is given below.</noscript>
 <section class="experiment" aria-label="Explore a legal tiling">
 <div class="toolbar"><strong>Choose a triple</strong><div class="switch" id="triples" role="group" aria-label="Pythagorean triple">
 <button data-id="pyth-345">\(3,4,5\)</button><button data-id="pyth-51213">\(5,12,13\)</button><button data-id="pyth-81517">\(8,15,17\)</button>
-</div><a id="openAtlas" href="./atlas.html">Full patch in atlas ↗</a></div>
+</div><div class="edgeModes" role="group" aria-label="Edge markings"><button data-mark="plain">Plain</button><button data-mark="arrows">Arrows</button><button data-mark="notches">Notches</button></div><a id="openAtlas" href="./atlas.html">Full patch in atlas ↗</a></div>
+<div id="edgeNote"></div>
 <div class="stage">
 <div class="field"><canvas id="patch" aria-label="Patch with one highlighted strip. Select any rhombus to inspect its strip."></canvas>
 <div class="canvasbar"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset view</button></div></div>
 <aside>
 <div class="kicker">Follow a strip</div>
-<p>Select a tile or step along the highlighted strip. Each black segment is one round trip between parallel walls.</p>
+<p id="stripHelp">Select a tile or step along the highlighted strip.</p>
 <div class="switch" id="directions" role="group" aria-label="Wall direction"><button data-d="0">\(e_0\)</button><button data-d="1">\(e_1\)</button><button data-d="2">\(e_2\)</button><button data-d="3">\(e_3\)</button></div>
 <div class="readout" aria-live="polite"><div id="stepName"></div><div id="stepMath"></div><div id="range"></div></div>
 <div class="steps"><button id="prev" aria-label="Previous tile">←</button><button class="primary" id="play">Play strip</button><button id="next" aria-label="Next tile">→</button></div>
 </aside>
+</div>
+<div id="seam" hidden>
+<div><strong>Leaving this tile</strong><div id="leaving"></div></div>
+<svg viewBox="0 0 260 78" role="img" aria-label="Two copies of the highlighted edge, pulled apart to compare their markings" id="comparison"></svg>
+<div><strong>Entering the next</strong><div id="entering"></div></div>
 </div>
 <div id="legend" class="legend"></div>
 </section>
