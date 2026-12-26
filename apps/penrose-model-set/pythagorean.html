@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pythagorean tilings · GCTS geometry lab</title>
+<meta name="description" content="Trace a billiard strip through three Pythagorean rhombus tilings. Try the edge rules, see what happens when one is removed and follow the proof of aperiodicity.">
+<link rel="stylesheet" href="./pythagorean.css">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script type="module" src="./pythagorean.js"></script>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="../../index.html">GCTS <span>/ Geometry lab</span></a><nav><a href="./atlas.html" id="atlas">Live tiling atlas</a><a href="#proof">Proof</a><a href="#missing">Remove a rule</a></nav></div></header>
+<main>
+<section class="intro">
+<div class="kicker">Aperiodic order &nbsp; / &nbsp; Interactive proof</div>
+<h1>Pythagorean tilings</h1>
+<p>A square and two rhombi can each repeat forever. Give their edges a rule based on billiard return times, and they still cover the plane. No nonzero translation can repeat the pattern.</p>
+<p class="credit">GPT-6.3 Astra <span>(AI byline)</span> &amp; Yao Liu</p>
+</section>
+<noscript>Enable JavaScript to generate the examples. The proof is given below.</noscript>
+<section class="experiment" aria-label="Explore a legal tiling">
+<div class="toolbar"><strong>Choose a triple</strong><div class="switch" id="triples" role="group" aria-label="Pythagorean triple">
+<button data-id="pyth-345">\(3,4,5\)</button><button data-id="pyth-51213">\(5,12,13\)</button><button data-id="pyth-81517">\(8,15,17\)</button>
+</div><a id="openAtlas" href="./atlas.html">Full patch in atlas ↗</a></div>
+<div class="stage">
+<div class="field"><canvas id="patch" aria-label="Patch with one highlighted strip. Select any rhombus to inspect its strip."></canvas>
+<div class="canvasbar"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset view</button></div></div>
+<aside>
+<div class="kicker">Follow a strip</div>
+<p>Select a tile or step along the highlighted strip. Each black segment is one round trip between parallel walls.</p>
+<div class="switch" id="directions" role="group" aria-label="Wall direction"><button data-d="0">\(e_0\)</button><button data-d="1">\(e_1\)</button><button data-d="2">\(e_2\)</button><button data-d="3">\(e_3\)</button></div>
+<div class="readout" aria-live="polite"><div id="stepName"></div><div id="stepMath"></div><div id="range"></div></div>
+<div class="steps"><button id="prev" aria-label="Previous tile">←</button><button class="primary" id="play">Play strip</button><button id="next" aria-label="Next tile">→</button></div>
+</aside>
+</div>
+<div id="legend" class="legend"></div>
+</section>
+<article>
+<section id="proof">
+<div class="kicker">01 &nbsp; / &nbsp; The local rule</div>
+<h2>Turn a round trip into an edge label</h2>
+<p>Take a primitive Pythagorean triple \(a^2+b^2=c^2\) with \(0&lt;a&lt;b\). In a unit rhombus a particle moves from the center perpendicular to one wall, reflects at both walls and returns to the center with its original velocity. At unit speed this takes twice the altitude. A tick lasts \(2/c\) time units.</p>
+<figure><div class="flights" id="flights"></div><figcaption>Each dot starts at the center and moves at the same speed. The square takes the longest. <button id="bounce">Run the billiards</button></figcaption></figure>
+<p>Use the four unit edge directions</p>
+<div class="equation">\[ e_0=(1,0),\quad e_1=(b,a)/c,\quad e_2=(0,1),\quad e_3=(-a,b)/c. \]</div>
+<p>Write \(T_{ij}\) for the rhombus spanned by \(e_i,e_j\) with \(i&lt;j\). An \(i\)-strip crosses consecutive pairs of \(i\)-edges toward the left normal of \(e_i\). The outgoing label on each tile becomes the incoming label on its neighbor. The billiard restarts in each tile. The impacts need not line up. For these unit rhombi the round trip also equals twice the area. The choice of which times to add, subtract or skip is an extra matching rule.</p>
+<div class="tablewrap"><table><caption>Change in label across a tile. A dash means the edge direction is absent.</caption>
+<thead><tr><th>Strip</th><th>\(01\)</th><th>\(02\)</th><th>\(03\)</th><th>\(12\)</th><th>\(13\)</th><th>\(23\)</th></tr></thead>
+<tbody>
+<tr><th>\(0\)</th><td>\(+a\)</td><td>\(-c\)</td><td>\(0\)</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><th>\(1\)</th><td>\(+a\)</td><td>—</td><td>—</td><td>\(0\)</td><td>\(-c\)</td><td>—</td></tr>
+<tr><th>\(2\)</th><td>—</td><td>\(0\)</td><td>—</td><td>\(-b\)</td><td>—</td><td>\(+a\)</td></tr>
+<tr><th>\(3\)</th><td>—</td><td>—</td><td>\(-b\)</td><td>—</td><td>\(0\)</td><td>\(+a\)</td></tr>
+</tbody></table></div>
+<p>Set \(d_0=d_1=c\) and \(d_2=d_3=b\). Use only labels from \(0\) through \(a+d_i-1\). On a strip the respective steps \(+a,-d_i,0\) have \(d_i,a,a+d_i\) possible starting labels. Choose labels independently on the two pairs of sides, then sum over the six orientations. The number of marked tiles is</p>
+<div id="catalogue" class="equation"></div>
+</section>
+<section>
+<div class="kicker">02 &nbsp; / &nbsp; Existence</div>
+<h2>Build one tiling that obeys every rule</h2>
+<p>Count tile types in the table’s column order, calling their relative frequencies \(A,B,C,D,E,F\). When we sum label changes over a patch, interior edges cancel. This suggests four balances.</p>
+<div class="equation">\[ aA=cB,\qquad aA=cE,\qquad aF=bD,\qquad aF=bC. \]</div>
+<p>For a grid of four families of lines, crossing densities are the six two-row determinants of its matrix of normals. They satisfy the Plücker identity \(AF+CD=BE\). Substituting the balances and normalizing \(C=1\) gives, with \(r=c/a\) and \(s=b/a\),</p>
+<div class="equation">\[ G=(rx,x,1,1,x,s),\qquad x^2=rsx+1,\quad x&gt;0. \]</div>
+<p>For this tuple \(G\) take a matrix \(N\) with the following rows. Its last determinant is \((BE-CD)/A=F\).</p>
+<div class="equation">\[ (1,0),\quad (0,A),\quad (-D/A,B),\quad (-E/A,C). \]</div>
+<p>Draw lines \(n_i\cdot y\in\mathbb Z+\gamma_i\) with these normals and offsets avoiding triple crossings. Put a vertex in the dual for every cell. Crossing a line of family \(i\) toward \(n_i\) adds \(e_i\) to its position. Each intersection now gives a rhombus. The positive determinants preserve cyclic order, so faces fit around each vertex.</p>
+<details><summary>Why does the dual cover the whole plane once?</summary>
+<p>Let \(P\) have columns \(e_i\). Send a cell containing \(y\) to \(P\lfloor Ny-\gamma\rfloor\). Extend over the faces of the topological dual. The signed normals and edge vectors have the same circular order, so the sectors at each vertex make exactly one turn. This gives a local homeomorphism. The cells have uniformly bounded diameters and the floor errors are bounded, so the map stays a bounded distance from \(y\mapsto PNy\). Cauchy–Binet gives \(\det(PN)=\sum_{i&lt;j}\det(e_i,e_j)G_{ij}&gt;0\). Thus the map is proper, hence a covering. The plane is simply connected and the dual is connected.</p></details>
+<p>Each strip follows a grid line. Crossings with each other family form an arithmetic progression, so a count on an interval differs from its expected value by less than one. The two active streams have weighted rates that cancel by the balances. Thus every finite block changes the total by less than \(a+d_i\) in absolute value. Subtract the minimum of the two-sided integer totals on each strip to fit all labels in range.</p>
+</section>
+<section>
+<div class="kicker">03 &nbsp; / &nbsp; Rigidity</div>
+<h2>Why every legal tiling has the same ratio</h2>
+<p>The grid constructs one example. To control all tilings, lift each edge step to a signed coordinate step in \(\mathbb Z^4\). Each face closes, so the lift \(h\) is independent of the chosen path. Extend it affinely over tiles. The six minors of its derivative count the six types when integrated over whole tiles.</p>
+<figure class="measure"><div class="row"><strong>Squares per green rhombus</strong><label>Window size <input type="range" id="window" min="2" max="32" step="1" value="8"></label></div>
+<div id="counted"></div><div id="ratio"></div>
+<figcaption>Counts use tile centers in a square about the origin. The observed ratio can move in either direction as the window grows. The limit follows from the lift argument.</figcaption></figure>
+<p>We need the Plücker identity again. Averages of determinants need not satisfy it. Instead, rescale the lift about arbitrary centers \(z\), passing to a locally uniform limit \(H\) as \(R\) grows.</p>
+<div class="equation">\[ H_R(y)=\frac{h(z+Ry)-h(z)}R,\qquad PH(y)=y. \]</div>
+<details open><summary>Why the balances hold pointwise in the limit</summary>
+<p>The lifts have a common Lipschitz bound. On a rectangle \(U\), Stokes’ formula gives</p>
+<div class="equation">\[\int_U dH_{R,i}\wedge dH_{R,j}=\int_{\partial U} H_{R,i}\,dH_{R,j}.\]</div>
+<p>Uniform convergence and bounded variation give convergence of the boundary integral, using integration by parts for the second factor. The boundary error from tile counts and uncancelled labels grows as \(O(R)\) and is divided by \(R^2\). Differentiating the resulting rectangle identities, the minors of \(DH\) are nonnegative and obey all four balances almost everywhere.</p>
+</details>
+<p>These are minors of a single matrix, so they satisfy \(AF+CD=BE\). They cannot all vanish because \(P\,DH=I\). If \(C=0\), the balances and this identity would force them all to vanish. Thus we can normalize and recover the same tuple \(G\). The column space of \(DH\) is the one determined by \(N\), forcing \(DH=N(PN)^{-1}\). Every such limit is the same linear map. This proves uniform convergence of the relative counts, in particular \((B+E)/(C+D)=x\) in the limit.</p>
+</section>
+<section>
+<div class="kicker">04 &nbsp; / &nbsp; Aperiodicity</div>
+<h2>Rule out even a single period</h2>
+<p>A period \(p\) of the unmarked arrangement would preserve signed edge steps. Its lift \(u=h(z+p)-h(z)\) is a constant integer vector with \(Pu=p\). Repeating that step and rescaling shows \(u\in\operatorname{im}N\). Hence</p>
+<div class="equation">\[ u_2=-\frac{u_0}{rx}+\frac{u_1}{r},\qquad u_3=-\frac{u_0}{r}+\frac{u_1}{rx}. \]</div>
+<p>Since \(r\) is rational, an irrational \(x\) forces \(u_0=u_1=0\), hence \(u=0\) and \(p=0\). This excludes even a translation that repeats the tiling along just one direction.</p>
+<details open><summary>Where the right triangle enters the proof</summary>
+<p>The discriminant is \(b^2c^2+4a^4=b^4+a^2b^2+4a^4\). If it were \(z^2\), then \(X=b^2/a^2,\ Y=bz/a^3\) would give a rational point on</p>
+<div class="equation">\[Y^2=X^3+X^2+4X.\]</div>
+<p>The <a href="https://www.lmfdb.org/EllipticCurve/Q/120/a/4">rational group of this curve</a> has rank zero and order two. Its only affine rational point is \((0,0)\), contradicting \(X&gt;0\). Thus every primitive triple works.</p>
+</details>
+</section>
+<section id="missing">
+<div class="kicker">05 &nbsp; / &nbsp; A test of necessity</div>
+<h2>Remove one rule and a repeat appears</h2>
+<p>Choose a direction to omit. Each choice builds a different rational grid satisfying all three remaining equations. The highlighted tiles differ by the period shown. Reinstating all four rules returns to the aperiodic grid.</p>
+<figure class="witness">
+<div class="switch" id="omit" role="group" aria-label="Omitted direction"><button data-omit="-1">Keep all</button><button data-omit="0">Drop \(e_0\)</button><button data-omit="1">Drop \(e_1\)</button><button data-omit="2">Drop \(e_2\)</button><button data-omit="3">Drop \(e_3\)</button></div>
+<canvas id="repeat" aria-label="Period comparison for the selected grid"></canvas>
+<figcaption id="period" aria-live="polite"></figcaption></figure>
+<p>Put \(t=rs+1\). The displayed tuple obeys the Plücker identity. With a rule omitted, \(N\) has rational entries, so multiplying both grid basis vectors by a common denominator preserves every line family. Normalizing each strip by its minimum respects both translations. This proves existence of a doubly periodic example for each deletion.</p>
+</section>
+<section>
+<div class="kicker">06 &nbsp; / &nbsp; From labels to polygons</div>
+<h2>Cut the rule into the edge</h2>
+<p>Two shallow triangular deviations encode the direction and state by their slopes. One points outward and one inward. Their unequal positions along the edge prevent a reversed match. Both center-normal billiards still hit the straight portions.</p>
+<figure><svg viewBox="0 0 560 138" role="img" aria-label="Two small triangular deviations matching across a shared side, shown with exaggerated heights"><path fill="#339d92" d="M0 0H560V69H436L390 116L344 69H272L226 25L180 69H0Z"/><path fill="#efae47" d="M0 138H560V69H436L390 116L344 69H272L226 25L180 69H0Z"/><path fill="none" stroke="#173746" stroke-width="3" d="M0 69H180L226 25L272 69H344L390 116L436 69H560"/></svg><figcaption>Detail of a matched seam. The transverse scale is exaggerated.</figcaption></figure>
+<details><summary>Why partial contacts and reflections cannot bypass the rule</summary>
+<p>Set \(h_0=(1-b/c)/100\), \(M=\lceil4c/a\rceil\) and take rational \(0&lt;\epsilon\le\min(a/(100c),1/(2c^{M/2}))\). Center the deviations at \(5h_0,8h_0\) with half-base \(h_0\) and distinct rational slopes \(q\in[\epsilon,1.1\epsilon)\) for each direction, state and deviation index.</p>
+<p>For direction \(i\), label \(k\) and deviation index \(l=0,1\), choose</p>
+<div class="equation">\[ q_{ikl}=\epsilon\left(1+\frac{2(i(a+c)+k)+l}{80(a+c)}\right).\]</div>
+<p>Measure from the endpoint in the positive edge direction. The two deviations point to opposite sides. Each is at least \(4h_0\) along the side and at most \(1.1\epsilon h_0\) high, so it fits inside the neighboring corner sectors. The original impact points are at least \(50h_0\) from either corner. Each orbit stays at least \(50h_0a/c\) from the other two sides, beyond the cuts.</p>
+<p>A reflex apex leaves a gap \(\theta=\pi-2\arctan q\). A straight edge or a convex base angle is too large. Fewer than \(M\) old corners could fit, and their cosines and sines have denominator dividing \(c\). For any such sum below \(\pi\), \(1+\cos\theta\ge c^{-M}\), whereas the gap gives \(2q^2/(1+q^2)&lt;c^{-M}\). A convex apex leaves too little room for any other piece, so its slope must agree exactly. Reversal would put a base of the second deviation against a straight interior point, creating overlap or an impossibly small gap.</p>
+<p>Every side therefore matches in full. Straightening recovers the marked tiling in a common frame, preserving any period. A common dilation makes every vertex integral.</p>
+</details>
+</section>
+</article>
+<footer><h2>Further reading</h2>
+<p><a href="./atlas.html">Live tiling atlas</a> · <a href="../../docs/projects/spectral-tiling-study.html#billiards">Notes on spectra and tilings</a></p>
+<p><a href="https://arxiv.org/abs/1309.3686">Bédaride and Fernique on subperiods</a> · <a href="https://arxiv.org/abs/2205.13973">Porrier and Fernique on Ammann bars</a></p>
+<p>These illustrations compute finite patches with floating-point grid intersections. The argument above concerns infinite tilings. OpenAI Codex developed the construction, proofs and text under Yao Liu’s direction.</p></footer>
+</main>
+</body>
+</html>
