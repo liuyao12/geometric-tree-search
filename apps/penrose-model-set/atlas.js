@@ -1,3 +1,5 @@
+import {initialMode,drawMarks,outline,svgArrows,explanations} from './pythagorean-marks.js';
+let edgeMode=initialMode('plain');
 import {fourGrid,examples,colors} from './pythagorean-grid.js';
 const buildAtlas=(id,options)=>Object.hasOwn(examples,id)?fourGrid(id,options):cyclotomic(id,options);
 import {buildAtlas as cyclotomic,penroseArrows,inspectPatch} from './atlas-engine.js?v=20261002';
@@ -75,7 +77,27 @@ function makeLibrary(){let group='';for(const item of catalog){if(item.group!==g
   const mini=buildAtlas(item.id,{radius:3.5}),mc=button.querySelector('canvas').getContext('2d');
   mc.translate(49,44);mc.scale(10,-10);for(const t of mini.tiles){if(t.center[0]**2+t.center[1]**2>10)continue;mc.beginPath();t.points.forEach((p,i)=>i?mc.lineTo(...p):mc.moveTo(...p));mc.closePath();mc.fillStyle=color(t.kind);mc.fill();mc.strokeStyle='#496659';mc.lineWidth=.06;mc.stroke();}
 }}
+function updateMarks(){
+  $('edgePanel').hidden=!entry.pyth;
+  for(const key of ['arrows','overlay'])$(key).parentElement.hidden=!!entry.pyth;
+  if(!entry.pyth)return;
+  document.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mark===edgeMode)));
+  $('edgeNote').textContent=explanations[edgeMode];
+  entry.search[1]='./pythagorean.html?tiling='+entry.id+'&marks='+edgeMode;
+  const proof=$('sources').querySelector('a:last-child');
+  if(proof&&proof.href.includes('pythagorean.html'))proof.href=entry.search[1];
+}
+for(const button of document.querySelectorAll('[data-mark]'))button.onclick=()=>{
+  edgeMode=button.dataset.mark;
+  const url=new URL(location.href);url.searchParams.set('marks',edgeMode);history.replaceState(null,'',url);
+  if(edgeMode!=='plain'&&scale<34){
+    const previous=zoom;
+    zoom=Math.min(6,zoom*48/scale);pan=pan.map(v=>v*zoom/previous);
+  }
+  updateMarks();dirty=true;
+};
 function info(){
+  updateMarks();
   $('family').textContent=entry.group;$('name').textContent=entry.name;math([$('name')]);$('description').innerHTML=entry.description;$('relation').innerHTML=entry.relation;
   document.querySelector('.embedding').hidden=!!entry.pyth;
   if(entry.pyth){
@@ -96,7 +118,7 @@ function makeLegend(){const types=new Map();for(const t of model.tiles)if(!types
 }
 function choose(item){entry=item;selected=null;hover=null;filter=null;gained.clear();zoom=1;pan=[0,0];$('inspection').innerHTML='<p>Click a tile to see its shape and its exact cyclotomic address.</p>';
   for(const b of document.querySelectorAll('.tile-card'))b.setAttribute('aria-pressed',String(b.dataset.tiling===entry.id));
-  const url=new URL(location.href);url.searchParams.set('tiling',entry.id);history.replaceState(null,'',url);
+  const url=new URL(location.href);url.searchParams.set('tiling',entry.id);if(!entry.pyth)url.searchParams.delete('marks');else url.searchParams.set('marks',edgeMode);history.replaceState(null,'',url);
   construct(true);reveal=playing&&$('animation').value==='reveal'?0:1;$('reveal').value=String(Math.round(reveal*1000));updateTransport();
 }
 function construct(updateInfo=false){
@@ -113,7 +135,7 @@ function construct(updateInfo=false){
 }
 function updateTransport(){const count=Math.floor((model?.tiles.length||0)*reveal);$('reveal').value=String(Math.round(reveal*1000));$('count').value=`${count.toLocaleString()} / ${(model?.tiles.length||0).toLocaleString()} tiles`;$('play').textContent=playing?'Pause':'Play';$('empty').hidden=count>0;}
 function resize(){const rect=canvas.getBoundingClientRect();width=rect.width;height=rect.height;dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);internal.width=270;internal.height=224;dirty=true;}
-function path(context,t,transform){context.beginPath();t.points.forEach((p,i)=>{const q=transform(p);i?context.lineTo(...q):context.moveTo(...q);});context.closePath();}
+function path(context,t,transform){context.beginPath();outline(t,edgeMode).forEach((p,i)=>{const q=transform(p);i?context.lineTo(...q):context.moveTo(...q);});context.closePath();}
 function transform(p){return [width/2+pan[0]+scale*p[0],height/2+pan[1]-scale*p[1]];}
 function visible(){return model.tiles.slice(0,Math.floor(model.tiles.length*reveal));}
 function draw(){if(!model)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);scale=Math.min(width,height)/(2*(entry.id==='p1'?14:radius)+3)*zoom;
@@ -127,6 +149,7 @@ function draw(){if(!model)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect
     for(const t of tiles)for(const a of arrows.get(t.id)){const p=transform(t.points[a.from]),q=transform(t.points[a.to]),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,size=Math.min(3.4,scale*.15);
       for(let h=0;h<a.type;h++){const shift=(h-(a.type-1)/2)*size*1.4,c=[(p[0]+q[0])/2+ux*shift,(p[1]+q[1])/2+uy*shift];ctx.beginPath();ctx.moveTo(c[0]-ux*size-uy*size*.7,c[1]-uy*size+ux*size*.7);ctx.lineTo(...c);ctx.lineTo(c[0]-ux*size+uy*size*.7,c[1]-uy*size-ux*size*.7);ctx.stroke();}}
   }
+  if(entry.pyth)drawMarks(ctx,tiles,transform,scale,edgeMode);
   for(const t of [hover,selected])if(t&&tiles.some(v=>v.id===t.id)){path(ctx,t,transform);ctx.strokeStyle=selected?.id===t.id?'#174b42':'#fdfbe9';ctx.lineWidth=2.7;ctx.stroke();}
   drawInternal(tiles);updateTransport();dirty=false;
 }
@@ -139,7 +162,7 @@ function drawInternal(tiles){if(entry.pyth)return;ic.setTransform(2,0,0,2,0,0);i
 }
 function inside(point,polygon){let yes=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
 function at(event){const r=canvas.getBoundingClientRect();return [(event.clientX-r.left-width/2-pan[0])/scale,-(event.clientY-r.top-height/2-pan[1])/scale];}
-function hit(event){const p=at(event);return visible().find(t=>inside(p,t.points))||null;}
+function hit(event){const p=at(event);return visible().find(t=>inside(p,outline(t,edgeMode)))||null;}
 function inspect(tile){selected=tile;
   if(entry.pyth){
     const box=$('inspection');
@@ -165,8 +188,8 @@ $('arrows').onchange=$('overlay').onchange=()=>{dirty=true;};
 $('embeddingToggle').onclick=()=>{const hidden=!$('internalBody').hidden;$('internalBody').hidden=hidden;$('embeddingToggle').textContent=hidden?'Show':'Hide';$('embeddingToggle').setAttribute('aria-expanded',String(!hidden));dirty=true;};
 $('download').onclick=()=>{
   const points=model.tiles.flatMap(t=>t.points),xs=points.map(p=>p[0]),ys=points.map(p=>-p[1]),minX=Math.min(...xs)-.5,minY=Math.min(...ys)-.5,w=Math.max(...xs)-minX+.5,h=Math.max(...ys)-minY+.5;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${w} ${h}"><title>${entry.pyth?'Pythagorean tiling':entry.name.replaceAll('&','&amp;')}</title><desc>Construction from GCTS live atlas. Phase ${model.phase}. ${model.construction}. Colors indicate tile shapes/classes, not matching rules. Floating-point section selection; integer lift or cyclotomic vertex addresses.</desc><rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="#f9faf5"/>${model.tiles.map(t=>`<polygon points="${t.points.map(p=>`${p[0]},${-p[1]}`).join(' ')}" fill="${color(t.kind)}" stroke="#3b594b" stroke-width="0.025"/>`).join('')}</svg>`;
-  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),link=document.createElement('a');link.href=url;link.download=`${entry.id}-phase-${model.phase.toFixed(3)}.svg`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${w} ${h}"><title>${entry.pyth?'Pythagorean tiling':entry.name.replaceAll('&','&amp;')}</title><desc>Construction from GCTS live atlas. Phase ${model.phase}. ${model.construction}. Colors indicate shapes or classes. ${entry.pyth?explanations[edgeMode]:''} Floating-point section selection; integer lift or cyclotomic vertex addresses.</desc><rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="#f9faf5"/>${model.tiles.map(t=>`<polygon points="${outline(t,edgeMode).map(p=>`${p[0]},${-p[1]}`).join(' ')}" fill="${color(t.kind)}" stroke="#3b594b" stroke-width="0.025"/>`).join('')}${entry.pyth&&edgeMode==='arrows'?svgArrows(model.tiles):''}</svg>`;
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),link=document.createElement('a');link.href=url;link.download=`${entry.id}${entry.pyth?'-'+edgeMode:''}-phase-${model.phase.toFixed(3)}.svg`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 let last=0;
 function frame(now){const dt=last?Math.min(100,now-last):0;last=now;
@@ -174,6 +197,6 @@ function frame(now){const dt=last?Math.min(100,now-last):0;last=now;
     else if(now-phaseTick>180){phaseTick=now;phase+=phaseDirection*.008;if(phase>=1||phase<=0){phase=Math.max(0,Math.min(1,phase));phaseDirection*=-1;}$('phase').value=String(Math.round(phase*1000));$('phaseValue').value=phase.toFixed(3);construct();}}
   if(dirty)draw();requestAnimationFrame(frame);
 }
-makeLibrary();construct(true);if(entry.pyth)playing=false;if(!playing)reveal=1;new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(frame);
+makeLibrary();construct(true);if(entry.pyth){playing=false;if(edgeMode!=='plain')zoom=2.65;}if(!playing)reveal=1;new ResizeObserver(resize).observe(canvas);resize();requestAnimationFrame(frame);
 // Read-only diagnostics for reproducible browser checks and exported evidence.
 window.atlasSnapshot=()=>({id:entry.id,phase,radius,generation,playing,reveal,tiles:model?.tiles.length,visible:Math.floor((model?.tiles.length||0)*reveal),kinds:[...new Set(model?.tiles.map(t=>t.kind))],audit:model&&inspectPatch(model),selected:selected?.kind,signature:model?.tiles.map(t=>t.id).join(';')});
