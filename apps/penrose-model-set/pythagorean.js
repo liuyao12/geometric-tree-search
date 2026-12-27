@@ -1,11 +1,13 @@
 import {marks,profile,arrow,outline,inside,drawMarks,explanations,initialMode} from './pythagorean-marks.js';
-import {examples,colors,fourGrid,J,mul,plus} from './pythagorean-grid.js';
+import {examples,colors,pairKey,registerPair,fourGrid,J,mul,plus} from './pythagorean-grid.js?v=pair1';
 const $=id=>document.getElementById(id);
 const query=new URL(location.href);
-let id=Object.hasOwn(examples,query.searchParams.get('tiling'))?query.searchParams.get('tiling'):'pyth-345';
+registerPair(query.searchParams.get("tiling"));
+let id=Object.hasOwn(examples,query.searchParams.get('tiling'))?query.searchParams.get('tiling'):'pair-3-4-5';
 let mode=initialMode('arrows');
 let grid,strip,selected,d=0,omit=0,overlay,zoom=1,timer,flight=0;
-const names={'time-a':'Thin rhombus','time-b':'Wide rhombus','time-c':'Square'};
+const originalNames={'time-a':'Thin rhombus','time-b':'Wide rhombus','time-c':'Square'};
+const names=kind=>grid.fixed?({'time-a':'Gold rhombus','time-b':'Green rhombus','time-c':'Square'})[kind]:originalNames[kind];
 const math=s=>'\\('+s+'\\)';
 const display=s=>'<div class="equation">\\['+s+'\\]</div>';
 let typesetting=Promise.resolve();
@@ -35,8 +37,8 @@ function stop(){
 }
 function modeInfo(){
   document.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mark===mode)));
-  $('edgeNote').textContent=explanations[mode];
-  $('stripHelp').textContent=mode==='plain'?'Select a tile or step along the strip. Each black segment is a separate round trip.':
+  $('edgeNote').textContent=grid.fixed&&mode==='notches'?'Schematic notches encode edge labels. The shapes are counted before adding these marks.':explanations[mode];
+  $('stripHelp').textContent=mode==='plain'&&grid.fixed?'Follow the colored strip. The same square orbit sets the weights for every tile.':mode==='plain'?'Select a tile or step along the strip. Each black segment is a separate round trip.':
     'Select a tile or step along the strip. The red edge passes its label to the next tile. Compare the two sides below.';
   $('openAtlas').href=$('atlas').href='./atlas.html?tiling='+id+'&marks='+mode;
 }
@@ -63,7 +65,7 @@ function seam(){
 }
 function showStep(){
   const {start,end,max,change}=state(selected);
-  $('stepName').textContent=names[selected.kind]+(change===0?' · skip':'');
+  $('stepName').textContent=names(selected.kind)+(change===0?' · skip':'');
   update($('stepMath'),math(start+(change<0?change:'+'+change)+'='+end));
   update($('range'),'Allowed labels '+math('0\\ldots '+max));
   $('prev').disabled=selected===strip[0];$('next').disabled=selected===strip.at(-1);
@@ -119,6 +121,7 @@ function drawPatch(){
     drawMarks(ctx,visible.map(v=>v.t),to,s,mode,outgoing(selected));
     return;
   }
+  if(grid.fixed)return;
   for(const t of strip){
     const offset=mul(t.time/(2*grid.c),J(grid.e[d]));
     segment(plus(t.center,mul(-1,offset)),plus(t.center,offset),selected===t?3.4:1.8,'#102634',true);
@@ -145,7 +148,7 @@ function flights(){
   const {a,b,c}=grid;
   update($('flights'),[a,b,c].map((v,k)=>{
     const skew=[b,a,0][k]/c*90,high=v/c*90,left=100-(90+skew)/2;
-    return '<div><svg viewBox="0 0 200 120" aria-label="'+names[Object.keys(colors)[k]]+'"><path fill="'+Object.values(colors)[k]+'" stroke="#173746" stroke-width="1.5" d="M'+left+' '+(60+high/2)+'h90l'+skew+' '+(-high)+'h-90Z"/><path d="M100 '+(60-high/2)+'v'+high+'" stroke="#173746" stroke-width="2"/><circle cx="100" cy="60" r="5" fill="#102634" stroke="white" data-time="'+v+'"/></svg>'+math(v)+' ticks</div>';
+    return '<div><svg viewBox="0 0 200 120" aria-label="'+originalNames[Object.keys(colors)[k]]+'"><path fill="'+Object.values(colors)[k]+'" stroke="#173746" stroke-width="1.5" d="M'+left+' '+(60+high/2)+'h90l'+skew+' '+(-high)+'h-90Z"/><path d="M100 '+(60-high/2)+'v'+high+'" stroke="#173746" stroke-width="2"/><circle cx="100" cy="60" r="5" fill="#102634" stroke="white" data-time="'+v+'"/></svg>'+math(v)+' ticks</div>';
   }).join(''));
 }
 $('bounce').onclick=()=>{
@@ -168,6 +171,7 @@ function count(){
   const size=+$('window').value;
   const tiles=grid.tiles.filter(t=>t.center.every(x=>Math.abs(x)<size/2));
   const squares=tiles.filter(t=>t.kind==='time-c').length;
+  update($('sampleShare'),'Squares in this window '+math(squares+'/'+tiles.length+'\\approx '+(100*squares/tiles.length).toFixed(2)+'\\%')+' · limiting share '+math((100*grid.squareFraction).toFixed(2)+'\\%'));
   const greens=tiles.filter(t=>t.kind==='time-b').length;
   update($('counted'),math(examples[id].join(':'))+' triple &nbsp; · &nbsp; '+math(size+'\\times '+size)+' window &nbsp; · &nbsp; '+(greens?math(squares+'/'+greens+'\\approx '+(squares/greens).toFixed(4)):'No green tile yet'));
 }
@@ -176,6 +180,26 @@ function drawPeriod(){
   if(!overlay)return;
   const {tiles,period,project}=overlay;
   const canvas=$('repeat'),v=period?project(period):[0,0];
+  if(period&&overlay.c>17){
+    // Show both ends at readable magnification when the period is long.
+    const size=Math.min(canvas.clientWidth/12,canvas.clientHeight/6);
+    const focus=tiles[0];
+    const {ctx,w,h}=stage(canvas,focus.center,size);
+    for(const sign of [-1,1]){
+      ctx.save();
+      ctx.beginPath();ctx.rect(sign<0?0:w/2+2,0,w/2-2,h);ctx.clip();
+      ctx.translate(sign*w/4,0);
+      const to=([x,y])=>[w/2+size*(x-focus.center[0]),h/2-size*(y-focus.center[1])];
+      for(const t of tiles){
+        ctx.beginPath();outline(t,mode).forEach((p,k)=>k?ctx.lineTo(...to(p)):ctx.moveTo(...to(p)));
+        ctx.closePath();ctx.fillStyle=colors[t.kind];ctx.fill();ctx.strokeStyle='#204448';ctx.lineWidth=.8;ctx.stroke();
+      }
+      drawMarks(ctx,tiles,to,size,mode);
+      ctx.beginPath();ctx.arc(w/2,h/2,5,0,Math.PI*2);ctx.fillStyle='#173746';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.75;ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
   const scale=Math.min(canvas.clientWidth/(Math.abs(v[0])+5),canvas.clientHeight/(Math.abs(v[1])+4),45);
   const focus=tiles[0];
   const scene=stage(canvas,plus(focus.center,mul(.5,v)),scale);
@@ -196,24 +220,92 @@ function drawPeriod(){
 }
 function witness(n){
   omit=n;press('omit','omit',n);
-  overlay=omit<0?grid:fourGrid(id,{radius:38,omit});
+  overlay=omit<0?grid:fourGrid(id,{radius:grid.c>17?13:38,omit});
   const tuples=['r,t,1,1,1,s','r,1,1,1,t,s','rt,t,1,t,t,s','rt,t,t,1,t,s'];
   update($('period'),math(examples[id].join(':'))+' triple &nbsp; · &nbsp; '+(omit<0?'All four balances hold. No nonzero translation preserves this tiling.':
-    'Periodic grid with '+math('G=('+tuples[n]+')')+'. The line joins corresponding centers. Its translation is '+math('p=Pu')+' with lift '+math('u=('+overlay.period.join(',')+')')+'.'));
+    'Periodic grid with '+math('G=('+tuples[n]+')')+'. '+(grid.c>17?'The right window shows a translated copy of the left, omitting the space in between.':'The line joins corresponding centers.')+' The translation is '+math('p=Pu')+' with lift '+math('u=('+overlay.period.join(',')+')')+'.'));
   drawPeriod();
 }
 function choose(key){
-  id=key;grid=fourGrid(id,{radius:26});
+  const next=fourGrid(key,{radius:26});
+  id=key;grid=next;
+  $('customError').textContent='';
+  $('decoder').hidden=!grid.fixed;
+  $('geometryNote').textContent=grid.fixed?'One square and one rhombus. Two colors distinguish the rhombus orientations.':'A square and two different rhombi. Each tile supplies its own normal return time.';
+  press('geometries','shapes',grid.fixed?'two':'three');
+  for(const b of $('triples').children){
+    b.hidden=b.dataset.id.startsWith('pair-')&&!grid.fixed;
+    b.setAttribute('aria-pressed',String(examples[b.dataset.id].join()===examples[id].join()));
+  }
+  showOrbit();
   query.searchParams.set('tiling',id);history.replaceState(null,'',query);
   modeInfo();
-  press('triples','id',id);chooseDirection(d);
+  chooseDirection(d);
   const {a,b,c,D,x,templates}=grid;
-  update($('legend'),Object.keys(colors).map((kind,i)=>'<span><i style="background:'+colors[kind]+'"></i>'+names[kind]+' '+math([a,b,c][i])+' ticks</span>').join(''));
+  update($('legend'),Object.keys(colors).map((kind,i)=>'<span><i style="background:'+colors[kind]+'"></i>'+names(kind)+(grid.fixed?' · weight ':' ')+math([a,b,c][i])+(grid.fixed?'':' ticks')+'</span>').join(''));
   update($('catalogue'),display('c^2+b^2+2a(a+b)+2a(a+c)='+templates+'.'));
   update($('ratio'),display('x=\\frac{'+b*c+'+\\sqrt{'+D+'}}{'+2*a*a+'}\\approx '+x.toFixed(6)));
   flights();count();witness(omit);
 }
-for(const b of $('triples').children)b.onclick=()=>choose(b.dataset.id);
+let tracing=0;
+function showOrbit(){
+  cancelAnimationFrame(tracing);tracing=0;
+  if(!grid.fixed)return;
+  const {a,b,c,squareFraction}=grid,p=b-a,q=b+a;
+  $('legA').value=a;$('legB').value=b;
+  update($('shotRead'),'Triple '+math('('+[a,b,c].join(',')+')')+' · '+math('a^2+b^2=c^2'));
+  update($('shotSlope'),math('('+p+','+q+')'));
+  update($('shotTime'),math(2*c+'\\sqrt{2}'));
+  update($('shotHits'),math(4*b));
+  update($('shotShare'),math((100*squareFraction).toFixed(2)+'\\%'));
+  $('shareBar').style.width=(100*squareFraction)+'%';
+  // Start halfway up the left wall. Fold the exact wall event times.
+  const fold=z=>1-Math.abs(1-z%2);
+  const point=t=>[100*fold(2*p*t),100*(1-fold(.5+2*q*t))];
+  const times=[0];
+  for(let i=1;i<=2*p;i++)times.push(i/(2*p));
+  for(let i=1;i<=2*q;i++)times.push((i-.5)/(2*q));
+  times.sort((a,b)=>a-b);
+  const path=$('trajectory'),button=$('runOrbit');
+  path.setAttribute('d','M'+times.map(t=>point(t).join(',')).join('L'));
+  path.setAttribute('stroke-width',Math.max(.12,Math.min(1.6,45/q)));
+  path.setAttribute('pathLength','1');
+  path.setAttribute('stroke-dasharray','1 1');
+  function position(t){
+    const [x,y]=point(t);
+    $('particle').setAttribute('cx',x);$('particle').setAttribute('cy',y);
+    path.setAttribute('stroke-dashoffset',1-t);
+  }
+  function reset(){
+    cancelAnimationFrame(tracing);tracing=0;position(1);button.textContent='Trace orbit';
+  }
+  reset();
+  button.onclick=()=>{
+    if(tracing)return reset();
+    const start=performance.now();
+    button.textContent='Show all';
+    const run=now=>{
+      const t=Math.max(0,Math.min(1,(now-start)/8000));
+      position(t);
+      if(t<1)tracing=requestAnimationFrame(run);else reset();
+    };
+    tracing=requestAnimationFrame(run);
+  };
+}
+for(const b of $('triples').children)b.onclick=()=>{
+  const [a,leg]=examples[b.dataset.id];
+  choose(grid.fixed?pairKey(a,leg):b.dataset.id);
+};
+for(const b of $('geometries').children)b.onclick=()=>{
+  if(b.dataset.shapes==='two')choose(pairKey(grid.a,grid.b));
+  else choose(Object.keys(examples).find(k=>k.startsWith('pyth-')&&examples[k][0]===grid.a&&examples[k][1]===grid.b)||'pyth-345');
+};
+$('custom').onsubmit=event=>{
+  event.preventDefault();
+  const key=pairKey(+$('legA').value,+$('legB').value);
+  if(key)choose(key);
+  else $('customError').textContent='Enter coprime legs in increasing order with a whole hypotenuse within the demo range.';
+};
 for(const b of $('directions').children)b.onclick=()=>chooseDirection(+b.dataset.d);
 for(const b of $('omit').children)b.onclick=()=>witness(+b.dataset.omit);
 for(const button of document.querySelectorAll('[data-mark]'))button.onclick=()=>{

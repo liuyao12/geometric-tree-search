@@ -1,6 +1,7 @@
 import {initialMode,drawMarks,outline,svgArrows,explanations} from './pythagorean-marks.js';
 let edgeMode=initialMode('plain');
-import {fourGrid,examples,colors} from './pythagorean-grid.js';
+import {fourGrid,examples,colors,registerPair} from './pythagorean-grid.js?v=pair1';
+registerPair(new URL(location.href).searchParams.get('tiling'));
 const buildAtlas=(id,options)=>Object.hasOwn(examples,id)?fourGrid(id,options):cyclotomic(id,options);
 import {buildAtlas as cyclotomic,penroseArrows,inspectPatch} from './atlas-engine.js?v=20261002';
 
@@ -31,7 +32,13 @@ const catalog=[
   {id:'ttt',name:'Tübingen triangles',short:'A distinct pentagonal structure',group:'Pentagonal field',n:5,m:5,shapes:'2 outlines',inflation:'\\varphi',
     description:'Project the triangular Delaunay faces selected by a section of the root lattice \\(A_4\\). The two triangle outlines have golden-ratio side lengths. This view colors outlines, not the four handed substitution types.',
     relation:'The same number field as Penrose, but a different structure. Penrose is locally derivable from Tübingen; the reverse local reconstruction is not possible in general.',links:['ttt','root']},
-  ...Object.entries(examples).map(([id,[a,b,c]])=>({
+  ...Object.entries(examples).filter(([id])=>id.startsWith('pair-')).map(([id,[a,b,c]])=>({
+    id,pyth:true,fixed:true,name:'Square shot · \\('+[a,b,c].join(',')+'\\)',short:'Square and one rhombus',group:'Two fixed shapes',
+    description:'The shot \\(('+(b-a)+','+(b+a)+')\\) in a unit square returns in \\('+2*c+'\\sqrt{2}\\) time units after \\('+4*b+'\\) impacts. The two measurements set the strip weights. Gold and green distinguish orientations of one \\(45^\\circ\\) rhombus.',
+    relation:'The outlines stay fixed across triples. The square share counts squares among all tiles in the large-patch limit. The markings impose the rule.',
+    links:['grid'],search:['Trace this shot and follow a strip','./pythagorean.html?tiling='+id]
+  })),
+  ...Object.entries(examples).filter(([id])=>id.startsWith('pyth-')).map(([id,[a,b,c]])=>({
     id,pyth:true,name:'Pythagorean · \\('+[a,b,c].join(',')+'\\)',short:'Two rhombi and a square',group:'Billiard return times',
     description:'A square and two rhombi carry four families of integer labels. Click any tile to inspect both changes across it.',
     relation:'These are grid examples of the marked family. Removing any one directional constraint permits a periodic tiling.',
@@ -66,13 +73,14 @@ function math(elements){mathQueue=mathQueue.catch(()=>{}).then(async()=>{if(wind
 window.addEventListener('load',()=>math([$('name'),$('library'),$('facts'),$('description'),$('relation'),$('legend'),$('internalCaption')]));
 function frac(k,m){return k===m/2?'\\pi/2':`${k===1?'':k}\\pi/${m}`;}
 function shapeName(t){
+  if(t.time&&entry.fixed)return (t.kind==='time-c'?'Square':t.kind==='time-a'?'Gold rhomb':'Green rhomb')+' · weight \\('+t.time+'\\)';
   if(t.time)return (t.kind==='time-c'?'Square':'Rhomb')+' · \\('+t.time+'\\) ticks';
   if(t.kind.startsWith('rhomb-'))return t.angle===model.m/2?'Square':`Rhomb \\(${frac(t.angle,model.m)}\\)`;
   if(t.angles)return `Triangle \\((${t.angles.map(k=>frac(k,model.m)).join(',\\,')})\\)`;
   return ({kite:'Kite',dart:'Dart',acute:'Acute golden triangle',obtuse:'Obtuse golden triangle',p5:'Pentagon · class 5',p3:'Pentagon · class 3',p2:'Pentagon · class 2',diamond:'Diamond',boat:'Boat',star:'Star'})[t.kind]||t.kind;
 }
 function polynomial(c,n){let out='';c.forEach((v,i)=>{if(!v)return;const a=Math.abs(v);out+=(out?(v<0?' - ':' + '):(v<0?'-':''))+(i?(a===1?'':a)+(i===1?`\\zeta_{${n}}`:`\\zeta_{${n}}^{${i}}`):a);});return out||'0';}
-function makeLibrary(){let group='';for(const item of catalog){if(item.group!==group){group=item.group;const label=document.createElement('div');label.className='group-label';label.textContent=group;$('library').append(label);}
+function makeLibrary(){document.querySelector('.library-heading span').textContent=catalog.length+' constructions';let group='';for(const item of catalog){if(item.group!==group){group=item.group;const label=document.createElement('div');label.className='group-label';label.textContent=group;$('library').append(label);}
   const button=document.createElement('button');button.className='tile-card';button.dataset.tiling=item.id;button.setAttribute('aria-pressed',String(item===entry));button.innerHTML=`<canvas width="98" height="88" aria-hidden="true"></canvas><span><strong>${item.name}</strong><small>${item.short}</small></span>`;button.addEventListener('click',()=>choose(item));$('library').append(button);
   const mini=buildAtlas(item.id,{radius:3.5}),mc=button.querySelector('canvas').getContext('2d');
   mc.translate(49,44);mc.scale(10,-10);for(const t of mini.tiles){if(t.center[0]**2+t.center[1]**2>10)continue;mc.beginPath();t.points.forEach((p,i)=>i?mc.lineTo(...p):mc.moveTo(...p));mc.closePath();mc.fillStyle=color(t.kind);mc.fill();mc.strokeStyle='#496659';mc.lineWidth=.06;mc.stroke();}
@@ -82,7 +90,7 @@ function updateMarks(){
   for(const key of ['arrows','overlay'])$(key).parentElement.hidden=!!entry.pyth;
   if(!entry.pyth)return;
   document.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mark===edgeMode)));
-  $('edgeNote').textContent=explanations[edgeMode];
+  $('edgeNote').textContent=entry.fixed&&edgeMode==='notches'?'The notches illustrate edge labels on the two underlying shapes.':explanations[edgeMode];
   entry.search[1]='./pythagorean.html?tiling='+entry.id+'&marks='+edgeMode;
   const proof=$('sources').querySelector('a:last-child');
   if(proof&&proof.href.includes('pythagorean.html'))proof.href=entry.search[1];
@@ -101,8 +109,8 @@ function info(){
   $('family').textContent=entry.group;$('name').textContent=entry.name;math([$('name')]);$('description').innerHTML=entry.description;$('relation').innerHTML=entry.relation;
   document.querySelector('.embedding').hidden=!!entry.pyth;
   if(entry.pyth){
-    $('facts').innerHTML=[['Ticks',examples[entry.id].join(':')],['Edge directions',4],['Marked types',model.templates],['Limiting ratio',model.x.toFixed(5)+'\\ldots']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><strong>\\('+v+'\\)</strong></div>').join('');
-    $('relation').innerHTML+=' The ratio counts squares per green rhombus in the large-patch limit.';
+    $('facts').innerHTML=[[entry.fixed?'Weights':'Ticks',examples[entry.id].join(':')],['Edge directions',4],['Marked types',model.templates],entry.fixed?['Square share',(100*model.squareFraction).toFixed(2)+'\\%']:['Limiting ratio',model.x.toFixed(5)+'\\ldots']].map(([k,v])=>'<div class="fact"><span>'+k+'</span><strong>\\('+v+'\\)</strong></div>').join('');
+    if(!entry.fixed)$('relation').innerHTML+=' The ratio counts squares per green rhombus in the large-patch limit.';
     inspect(null);
   }else $('facts').innerHTML=`<div class="fact"><span>Coordinates</span><strong>\\(\\mathbb Z[\\zeta_{${entry.n}}]\\)</strong></div><div class="fact"><span>Field degree</span><strong>\\(${model.r.degree}\\)</strong></div><div class="fact"><span>Tile shapes</span><strong>${entry.shapes}</strong></div><div class="fact"><span>${entry.inflation?'Known inflation':'Construction'}</span><strong>${entry.inflation?`\\(${entry.n===5?'\\varphi=(1+\\sqrt5)/2':entry.inflation}\\)`:(entry.id==='p1'?'Finite reference':entry.id==='tri7'?'Root-lattice section':'Multigrid section')}</strong></div>`;
   $('sources').innerHTML=entry.links.map(k=>`<a href="${sources[k][1]}" target="_blank" rel="noreferrer">${sources[k][0]} ↗</a>`).join('')+(entry.search?`<a href="${entry.search[1]}">${entry.search[0]} →</a>`:'');

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pythagorean tilings · GCTS geometry lab</title>
-<meta name="description" content="Trace a billiard strip through three Pythagorean rhombus tilings. Try the edge rules, see what happens when one is removed and follow the proof of aperiodicity.">
-<link rel="stylesheet" href="./pythagorean.css?v=edges1">
+<meta name="description" content="Build Pythagorean tilings on a square and a single rhombus by tracing a closed square orbit. Try the edge rules, see what happens when one is removed and follow the proof of aperiodicity.">
+<link rel="stylesheet" href="./pythagorean.css?v=pair1">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<script type="module" src="./pythagorean.js?v=edges1"></script>
+<script type="module" src="./pythagorean.js?v=pair1"></script>
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="../../index.html">GCTS <span>/ Geometry lab</span></a><nav><a href="./atlas.html" id="atlas">Live tiling atlas</a><a href="#proof">Proof</a><a href="#missing">Remove a rule</a></nav></div></header>
@@ -16,14 +16,34 @@
 <section class="intro">
 <div class="kicker">Aperiodic order &nbsp; / &nbsp; Interactive proof</div>
 <h1>Pythagorean tilings</h1>
-<p>A square and two rhombi each tile the plane periodically on their own. Give their edges a rule based on billiard return times, and they still cover the plane. No nonzero translation can repeat the pattern.</p>
+<p>Every primitive Pythagorean triple gives an aperiodic tiling on the same two shapes. Change the billiard shot in a unit square and watch the balance between squares and \(45^\circ\) rhombi change.</p>
 <p class="credit">GPT-6.3 Astra <span>(AI byline)</span> &amp; Yao Liu</p>
 </section>
 <noscript>Enable JavaScript to generate the examples. The proof is given below.</noscript>
 <section class="experiment" aria-label="Explore a legal tiling">
+<div class="toolbar" id="variant"><strong>Geometry</strong>
+<div class="switch" id="geometries" role="group" aria-label="Tile geometry"><button data-shapes="two">Two fixed shapes</button><button data-shapes="three">Original three shapes</button></div>
+<span id="geometryNote"></span></div>
 <div class="toolbar"><strong>Choose a triple</strong><div class="switch" id="triples" role="group" aria-label="Pythagorean triple">
 <button data-id="pyth-345">\(3,4,5\)</button><button data-id="pyth-51213">\(5,12,13\)</button><button data-id="pyth-81517">\(8,15,17\)</button>
+<button data-id="pair-16-63-65">\(16,63,65\)</button><button data-id="pair-33-56-65">\(33,56,65\)</button>
 </div><div class="edgeModes" role="group" aria-label="Edge markings"><button data-mark="plain">Plain</button><button data-mark="arrows">Arrows</button><button data-mark="notches">Notches</button></div><a id="openAtlas" href="./atlas.html">Full patch in atlas ↗</a></div>
+<div id="decoder" hidden>
+<div class="shotBox"><svg viewBox="-5 -5 110 110" role="img" aria-label="One closed trajectory in the square"><rect x="0" y="0" width="100" height="100" fill="#fff3d8" stroke="#173746" stroke-width="1.4"/><path id="trajectory" stroke="#067b71" fill="none"/><circle id="particle" r="3.3" fill="#b0391c" stroke="white"/></svg>
+<button id="runOrbit">Trace orbit</button></div>
+<div class="shotData">
+<div class="kicker">One square orbit</div><div id="shotRead" aria-live="polite"></div>
+<div class="statLine"><span>Direction<strong id="shotSlope"></strong></span><span>Return time<strong id="shotTime"></strong></span><span>Wall hits<strong id="shotHits"></strong></span><span>Square share in the limit<strong id="shotShare"></strong></span></div>
+<div class="fractionBar"><i id="shareBar"></i></div>
+<p>Try both triples ending in \(65\). The ball takes the same time, but the number of hits changes. Gold and green show different orientations of the same rhombus. <a href="#pairProof">How it works</a></p>
+</div>
+<form id="custom"><div class="kicker">Try your own legs</div>
+<div><label>\(a\)<input id="legA" aria-label="Short leg" type="number" min="1" max="1000" value="3" required></label>
+<label>\(b\)<input id="legB" aria-label="Long leg" type="number" min="2" max="1000" value="4" required></label>
+<button>Draw</button></div>
+<span>Primitive triples with \(a&lt;b\) and \(c\le1000\) in this demo.</span>
+<div id="customError" role="alert"></div></form>
+</div>
 <div id="edgeNote"></div>
 <div class="stage">
 <div class="field"><canvas id="patch" aria-label="Patch with one highlighted strip. Select any rhombus to inspect its strip."></canvas>
@@ -44,14 +64,27 @@
 <div id="legend" class="legend"></div>
 </section>
 <article>
+<section id="pairProof">
+<div class="kicker">Two shapes &nbsp; / &nbsp; The square experiment</div>
+<h2>Read the triple from one orbit</h2>
+<p>Give the ball unit speed in a unit square. For a primitive triple \(0&lt;a&lt;b&lt;c\) launch in direction \((p,q)=(b-a,b+a)\). The two odd numbers are coprime. Start halfway along the left wall, moving right and up. The path misses corners because \(p\) is odd. Unfold the reflections. At the first return with the original velocity the displacement is \((2p,2q)\).</p>
+<div class="equation">\[T=2\sqrt{p^2+q^2}=2\sqrt2\,c,\qquad H=2(p+q)=4b.\]</div>
+<p>Count the last wall hit but omit the launch. From the duration \(T\) and impact count \(H\) recover \(c=T/(2\sqrt2)\), \(b=H/4\) and \(a=\sqrt{c^2-b^2}\). For example, the slope \(7\) shot gives \(3,4,5\). The animation fits each orbit into the same viewing interval.</p>
+<p>Keep the strip table below and use \(e_j=(\cos(j\pi/4),\sin(j\pi/4))\) for \(j=0,1,2,3\). All six orientations now give just two outlines. The orbit supplies the three numbers. The table supplies the matching rule. The proof works because the four directions keep their circular order. The colors, arrows and schematic notches let you see what passes between neighbors. Removing the rules would let squares tile periodically by themselves.</p>
+<details><summary>Can the finished pattern tell us which shot was used?</summary>
+<p>Yes, given the exact limiting fraction \(F\) of squares in this family. With \(r=c/a,\ s=b/a\) and \(x^2=rsx+1,\ x&gt;0\), the counts proved below give</p>
+<div class="equation">\[ F=\frac{2x}{(r+2)x+s+2},\qquad Y=\frac{2(1-F)}F=r+\frac{s+2}{x}. \]</div>
+<p>The other root is \(-1/x\). Replacing \(x\) by that root gives the algebraic conjugate \(Y'\). Their sum is \(-\sqrt{1+s^2}(s^2+2s-2)\), strictly decreasing for \(s&gt;1\). Thus the exact fraction fixes \(s\). Reduce \(s=b/a\) to recover both legs and the direction up to symmetry. The fraction measured in a finite patch is only an estimate.</p></details>
+</section>
 <section id="proof">
 <div class="kicker">01 &nbsp; / &nbsp; The local rule</div>
-<h2>Turn a round trip into an edge label</h2>
+<h2>The original three-shape experiment</h2>
 <p>Take a primitive Pythagorean triple \(a^2+b^2=c^2\) with \(0&lt;a&lt;b\). In a unit rhombus a particle moves from the center perpendicular to one wall, reflects at both walls and returns to the center with its original velocity. At unit speed this takes twice the altitude. A tick lasts \(2/c\) time units.</p>
 <figure><div class="flights" id="flights"></div><figcaption>Each dot starts at the center and moves at the same speed. The square takes the longest. <button id="bounce">Run the billiards</button></figcaption></figure>
-<p>Use the four unit edge directions</p>
+<p>For these three shapes use the four unit edge directions</p>
 <div class="equation">\[ e_0=(1,0),\quad e_1=(b,a)/c,\quad e_2=(0,1),\quad e_3=(-a,b)/c. \]</div>
-<p>Write \(T_{ij}\) for the rhombus spanned by \(e_i,e_j\) with \(i&lt;j\). An \(i\)-strip crosses consecutive pairs of \(i\)-edges toward the left normal of \(e_i\). The outgoing label on each tile becomes the incoming label on its neighbor. The billiard restarts in each tile. The impacts need not line up. For these unit rhombi the round trip also equals twice the area. The choice of which times to add, subtract or skip is an extra matching rule.</p>
+<p>Write \(T_{ij}\) for the rhombus spanned by \(e_i,e_j\) with \(i&lt;j\). An \(i\)-strip crosses consecutive pairs of \(i\)-edges toward the left normal of \(e_i\). The outgoing label on each tile becomes the incoming label on its neighbor. In this version the billiard restarts in each tile. The impacts need not line up. For these unit rhombi the round trip also equals twice the area. The choice of which times to add, subtract or skip is an extra matching rule.</p>
+<p>Both experiments use the same table. In the two-shape version the entries are decoded weights, even though the gold and green rhombi now have equal altitudes.</p>
 <div class="tablewrap"><table><caption>Change in label across a tile. A dash means the edge direction is absent.</caption>
 <thead><tr><th>Strip</th><th>\(01\)</th><th>\(02\)</th><th>\(03\)</th><th>\(12\)</th><th>\(13\)</th><th>\(23\)</th></tr></thead>
 <tbody>
@@ -82,7 +115,7 @@
 <h2>Why every legal tiling has the same ratio</h2>
 <p>The grid constructs one example. To control all tilings, lift each edge step to a signed coordinate step in \(\mathbb Z^4\). Each face closes, so the lift \(h\) is independent of the chosen path. Extend it affinely over tiles. The six minors of its derivative count the six types when integrated over whole tiles.</p>
 <figure class="measure"><div class="row"><strong>Squares per green rhombus</strong><label>Window size <input type="range" id="window" min="2" max="32" step="1" value="8"></label></div>
-<div id="counted"></div><div id="ratio"></div>
+<div id="counted"></div><div id="sampleShare"></div><div id="ratio"></div>
 <figcaption>Counts use tile centers in a square about the origin. The observed ratio can move in either direction as the window grows. The limit follows from the lift argument.</figcaption></figure>
 <p>We need the Plücker identity again. Averages of determinants need not satisfy it. Instead, rescale the lift about arbitrary centers \(z\), passing to a locally uniform limit \(H\) as \(R\) grows.</p>
 <div class="equation">\[ H_R(y)=\frac{h(z+Ry)-h(z)}R,\qquad PH(y)=y. \]</div>
@@ -117,8 +150,8 @@
 </section>
 <section>
 <div class="kicker">06 &nbsp; / &nbsp; From labels to polygons</div>
-<h2>Cut the rule into the edge</h2>
-<p>Two shallow triangular deviations encode the direction and state by their slopes. One points outward and one inward. Their unequal positions along the edge prevent a reversed match. Both center-normal billiards still hit the straight portions.</p>
+<h2>Cut the original rule into the edge</h2>
+<p>For the original three shapes, two shallow triangular deviations encode the direction and state by their slopes. One points outward and one inward. Their unequal positions along the edge prevent a reversed match. Both center-normal billiards still hit the straight portions.</p>
 <figure><svg viewBox="0 0 560 138" role="img" aria-label="Two small triangular deviations matching across a shared side, shown with exaggerated heights"><path fill="#339d92" d="M0 0H560V69H436L390 116L344 69H272L226 25L180 69H0Z"/><path fill="#efae47" d="M0 138H560V69H436L390 116L344 69H272L226 25L180 69H0Z"/><path fill="none" stroke="#173746" stroke-width="3" d="M0 69H180L226 25L272 69H344L390 116L436 69H560"/></svg><figcaption>Detail of a matched seam. The transverse scale is exaggerated.</figcaption></figure>
 <details><summary>Why partial contacts and reflections cannot bypass the rule</summary>
 <p>Set \(h_0=(1-b/c)/100\), \(M=\lceil4c/a\rceil\) and take rational \(0&lt;\epsilon\le\min(a/(100c),1/(2c^{M/2}))\). Center the deviations at \(5h_0,8h_0\) with half-base \(h_0\) and distinct rational slopes \(q\in[\epsilon,1.1\epsilon)\) for each direction, state and deviation index.</p>
