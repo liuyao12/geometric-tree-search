@@ -3,6 +3,23 @@
 export const examples = {
   'pyth-345': [3,4,5], 'pyth-51213': [5,12,13], 'pyth-81517': [8,15,17]
 };
+// The same counters can also act on fixed octagonal edge directions.
+export function pairKey(a,b){
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||a>=b||b>1000)return null;
+  const c=Math.sqrt(a*a+b*b);
+  if(c>1000||!Number.isInteger(c))return null;
+  const gcd=(u,v)=>v?gcd(v,u%v):u;
+  if(gcd(a,b)!==1)return null;
+  const key='pair-'+a+'-'+b+'-'+c;
+  examples[key]=[a,b,c];
+  return key;
+}
+export const pairPresets=[[3,4],[5,12],[8,15],[16,63],[33,56]].map(([a,b])=>pairKey(a,b));
+export function registerPair(key){
+  const match=/^pair-(\d{1,4})-(\d{1,4})-(\d{1,4})$/.exec(key);
+  return !!match && Math.hypot(+match[1],+match[2]).toFixed(0)===match[3] &&
+    pairKey(+match[1],+match[2])===key;
+}
 export const colors = {'time-a':'#efae47','time-b':'#339d92','time-c':'#fff3d8'};
 export const det = ([u,v],[x,y])=>u*y-v*x;
 export const plus = ([x,y],[a,b])=>[x+a,y+b];
@@ -13,24 +30,24 @@ const frac = x=>x-Math.floor(x);
 const pairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
 const positive = [1,0,3,2], negative = [2,3,1,0];
 
-export function parameters([a,b,c],omit=-1){
+export function parameters([a,b,c],omit=-1,fixed=false){
   const r=c/a, s=b/a, D=b*b*c*c+4*a**4, x=(b*c+Math.sqrt(D))/(2*a*a), t=r*s+1;
   const G = [[r,t,1,1,1,s],[r,1,1,1,t,s],[r*t,t,1,t,t,s],[r*t,t,t,1,t,s]][omit] || [r*x,x,1,1,x,s];
   const [A,B,C,F,E]=G;
   const N=[[1,0],[0,A],[-F/A,B],[-E/A,C]];
-  const basis=[[c,0],[b,a],[0,c],[-a,b]];
+  const basis=fixed?[[c,0],[c*Math.SQRT1_2,c*Math.SQRT1_2],[0,c],[-c*Math.SQRT1_2,c*Math.SQRT1_2]]:[[c,0],[b,a],[0,c],[-a,b]];
   const e=basis.map(v=>mul(1/c,v));
   const project=u=>mul(1/c, basis.reduce((sum,v,i)=>plus(sum,mul(u[i],v)),[0,0]));
   const p=project(N.map(v=>v[0])), q=project(N.map(v=>v[1]));
   // N(PN)^(-1) makes the image of a grid cell close to the cell itself.
   const L=N.map(([u,v])=>mul(1/det(p,q),[u*q[1]-v*p[1],v*p[0]-u*q[0]]));
   const period=omit<0?null:omit%2?[0,c,a,a]:[c,0,-a,-a];
-  return {a,b,c,D,x,G,L,e,project,period,templates:c*c+b*b+2*a*(2*a+b+c)};
+  return {a,b,c,D,x,G,L,e,project,period,fixed,squareFraction:2*x/((r+2)*x+s+2),templates:c*c+b*b+2*a*(2*a+b+c)};
 }
 
 export function fourGrid(id,{radius=12,phase=0,omit=-1}={}){
   const triple=examples[id];
-  const par=parameters(triple,omit), {a,b,c,L,e,project}=par;
+  const par=parameters(triple,omit,id.startsWith('pair-')), {a,b,c,L,e,project}=par;
   const shifts=[.137,.419,.793,.263].map((v,i)=>v+phase*[.21731,-.38217,.41323,-.16871][i]);
   const tiles=[], bound=radius+9;
   const ranges=L.map(n=>Math.ceil(bound*Math.hypot(...n)+2));
@@ -67,5 +84,5 @@ export function fourGrid(id,{radius=12,phase=0,omit=-1}={}){
     }
   }
   tiles.sort((p,q)=>dot(p.center,p.center)-dot(q.center,q.center));
-  return {...par,tiles,construction:'Pythagorean four-grid',phase};
+  return {...par,tiles,construction:par.fixed?'Two-shape four-grid':'Pythagorean four-grid',phase};
 }
